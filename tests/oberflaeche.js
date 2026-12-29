@@ -223,7 +223,7 @@ lauf(async () => {
     await seite(x.page, 'nacht'); t = await x.page.$eval('#v-gewicht .mnav b', e => e.textContent); p.ok('Abends 1:30 geschlafen (Tag von morgen): die letzte Nacht bleibt', t === 'Letzte Nacht', t); await x.browser.close();
     x = await mit(naechte(30, (i, y) => i ? y : nacht(0, {}, [4, 30], [6, 40]))); await seite(x.page, 'nacht');
     t = await x.page.$eval('#v-gewicht .mnav b', e => e.textContent); p.ok('Gegenfall: eine kurze Nacht, die morgens endet, zählt', t === 'Letzte Nacht', t); await x.browser.close();
-    const erh = async kp => { const y = await mit(kp); await seite(y.page, 'erholung'); const z = await y.page.$eval('#v-gewicht .er-ring b', e => e.textContent); await y.browser.close(); return z; };
+    const erh = async kp => { const y = await mit(kp); await seite(y.page, 'erholung'); const z = await y.page.$eval('#v-gewicht .kp b', e => e.textContent); await y.browser.close(); return z; };
     t = [await erh(naechte(30, (i, y) => i === 3 ? nacht(3, NICK, [13, 0], [14, 20]) : y)), await erh(naechte(30, (i, y) => i === 3 ? { sc: 8000 } : y))];
     p.ok('Mittagsschlaf vor drei Tagen ändert die Erholung von heute nicht (gleich wie ein Tag ohne Nacht)', t[0] === t[1] && /%/.test(t[0]), t.join(' / '));
 

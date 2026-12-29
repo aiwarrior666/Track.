@@ -8,10 +8,10 @@ const pad = n => String(n).padStart(2, '0'), keyOf = d => d.getFullYear() + '-' 
 const parseKey = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); }, addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const dayNum = k => { const p = k.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000; }, isKey = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k);
 
-/* 200 Tage gleichbleibend: Ruhepuls 55, 9.000 Schritte, 30 Ring-Minuten (an Gym-Tagen 90, der Ring zählt das Gym mit), 6:50 h Schlaf um 23:00–6:00 (jede Nacht gleich), VO2max 50 jede Woche, Gym Mo und Do je 60 min */
+/* 214 Tage (genug für 26 Wochen Verlauf) gleichbleibend: Ruhepuls 55, 9.000 Schritte, 30 Ring-Minuten (an Gym-Tagen 90, der Ring zählt das Gym mit), 6:50 h Schlaf um 23:00–6:00 (jede Nacht gleich), VO2max 50 jede Woche, Gym Mo und Do je 60 min */
 function tage(f) {
   const kp = {}, vo = {}, log = {}, meta = {};
-  for (let i = 0; i < 200; i++) { const dt = new Date(2026, 11, 10 - i, 12), d = keyOf(dt), b = dt.getTime() - 12 * 36e5;
+  for (let i = 0; i < 214; i++) { const dt = new Date(2026, 11, 10 - i, 12), d = keyOf(dt), b = dt.getTime() - 12 * 36e5;
     kp[d] = Object.assign({ rp: 55, sc: 9000, ex: dt.getDay() === 1 || dt.getDay() === 4 ? 90 : 30, sl: 410, na: b - 1 * 36e5, nb: b + 6 * 36e5 }, f ? f(i) : {});
     if (i % 7 === 0) vo[d] = 50; if (dt.getDay() === 1 || dt.getDay() === 4) { log[d] = { x1: [[80, 8]] }; meta[d] = { dur: 3600 }; } }
   return { kp, vo, log, meta };
@@ -26,9 +26,9 @@ lauf(async () => {
   {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
     const st = ['nNick', 'slDazu', 'slVoll', 'kDauer', 'clamp', 'schnitt', 'erMed'].map(n => (new RegExp('^const ' + n + ' = .*$', 'm').exec(src) || [''])[0]).join('\n') + '\n' + src.slice(src.indexOf('/* ---------- Gesundheit: Track.-Alter'), src.indexOf('/* Ansicht „Alter“'));
-    const mk = (E, t) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', 'const istAn = k => !(E.weg && E.weg[k]); const todayKey = () => "' + TK + '", NAM = {}, kg = String, slHM = String;' + st + '; return { alRechne, alWerte, alVerlauf, alStand, alWoche, alRhythmus, AL_TEILE, AL_NORM, AL_G, AL_SP };')(
+    const mk = (E, t, jetzt) => new Function('E', 'T', 'K', 'kDay', 'svGymTage', 'isKey', 'keyOf', 'addDays', 'parseKey', 'dayNum', 'slMin', 'Date', 'const istAn = k => !(E.weg && E.weg[k]); const todayKey = () => "' + (jetzt ? jetzt[0] : TK) + '", NAM = {}, kg = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ","), slHM = String;' + st + '; return { alRechne, alWerte, alVerlauf, alStand, alWoche, alNeuIn, alRate, alDaten, alSpanne, alTx, alRhythmus, AL_TEILE, AL_NORM, AL_G, AL_SP };')(
       E, { kp: t.kp, vo: t.vo }, { log: t.log, meta: t.meta, uhr: {} }, d => Object.keys(t.log[d] || {}), () => Object.keys(t.log).sort(), isKey, keyOf, addDays, parseKey, dayNum,
-      x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); });   // slMin wie in der App (seit dem Audit 21.12. rechnet das Alter mit dem Hauptschlaf)
+      x => { const ph = ['pr', 'pk', 'pt'].every(k => typeof x[k] === 'number') ? x.pr + x.pk + x.pt : 0; return Math.round(ph || x.sl || (x.nb - x.na) / 6e4); }, class extends Date { constructor(...a) { if (a.length) super(...a); else { super(); if (jetzt) { const k = jetzt[0].split('-').map(Number); this.setTime(new Date(k[0], k[1] - 1, k[2], ...jetzt[1]).getTime()); } } } });   // slMin wie in der App (seit dem Audit 21.12. rechnet das Alter mit dem Hauptschlaf)
     const r = mk({ geb: '2001-03-15', sex: 'm' }, tage()), q = k => r.AL_TEILE.find(x => x.k === k), a25 = { j: 25, sex: 'm' };
     /* v347: Rechnung neu (PLAN-BELASTUNG.md, „Alter“). Sollwerte von Hand, nicht aus dem Code. Zuerst Apples Tabelle: Mediane nach Alter und Geschlecht, Apples eigenes Beispiel (Frau 30: VO2max 38 → −2,9; Ruhepuls-Median 67,5) */
     const m = (j, sex) => ({ j, sex: sex || 'm' }), j = (k, x, a) => q(k).j(x, a || m(30));
@@ -100,8 +100,24 @@ lauf(async () => {
       const l = mk({ geb: '2001-03-15', sex: 'm' }, tage(i => i % 3 ? { rp: null } : {})).alRechne(TK); gleich('nur jeden dritten Tag Werte: vorläufig', [l.tage, l.vorl], [20, true]); }
     /* nach dem Kalender: am 18. Geburtstag genau 18 (bis v347 bei der Hälfte der Geburtstage 17,999), am Tag davor nicht; Schalttag */
     { const an18 = (g, t) => { const o = tage(), a = mk({ geb: g, sex: 'm' }, o).alRechne(t); return a && a.echt; }; gleich('18. Geburtstag: ab diesem Tag', [an18('2008-12-10', TK), an18('2008-12-11', TK)], [18, null]); nah('… halbes Jahr später 18,5', an18('2008-06-11', TK), 18.5, 0.003); gleich('… Schalttag', Math.floor(mk({ geb: '2004-02-29', sex: 'm' }, tage()).alRechne(TK).echt), 22); }
-    /* neu jeden Montag: Donnerstag, 10.12. → Stand vom Sonntag, 6.12.; Verlauf nur Sonntage, ohne Wochen, in denen ein Teil noch fehlte (VO2max erst seit 30 Tagen) */
-    gleich('Stand der letzten vollen Woche', r.alWoche(), '2026-12-06'); nah('… das Alter ist das vom Sonntag', r.alStand().alter, r.alRechne('2026-12-06').alter, 1e-9);
+    /* neu jeden Sonntag um 12 Uhr (v357, sein Wort 29.12.; bis v356 montags): Donnerstag, 10.12. → gerechnet am Sonntag, 6.12., mit den Tagen bis Samstag, 5.12.; Verlauf nur Sonntage, ohne Wochen, in denen ein Teil noch fehlte (VO2max erst seit 30 Tagen) */
+    gleich('Stand bis zum Samstag vor dem letzten Sonntag', [r.alWoche(), r.alNeuIn()], ['2026-12-05', 3]); nah('… das Alter ist das von diesem Samstag', r.alStand().alter, r.alRechne('2026-12-05').alter, 1e-9);
+    { const w = (d, ...h) => { const x = mk({ geb: '2001-03-15', sex: 'm' }, tage(), [d, h]); return [x.alWoche(), x.alNeuIn()]; };
+      gleich('Sonntag 11:59 noch die alte Woche, 12:00 die neue, Montag und Samstag dieselbe', [w('2026-12-13', 11, 59), w('2026-12-13', 12, 0), w('2026-12-14', 0, 5), w('2026-12-19', 23, 0)], [['2026-12-05', 0], ['2026-12-12', 7], ['2026-12-12', 6], ['2026-12-12', 1]]);
+      gleich('Zeitumstellung (So 25.10. und 29.3.) und Jahreswechsel: derselbe Samstag', [w('2026-10-25', 12, 0), w('2027-03-28', 12, 0), w('2027-01-01', 9, 0)], [['2026-10-24', 7], ['2027-03-27', 7], ['2026-12-26', 2]]); }
+    gleich('Verlauf: Punkte sind Sonntage, mit echtem Alter und StrideAge', (l => [l.length, l[l.length - 1].d, Math.abs(l[0].e + l[0].v - l[0].b) < 1e-9])(r.alVerlauf(8)), [9, '2026-12-06', true]);
+    /* Alterungsrate (v357): Steigung des Abstands über 26 bis 52 Wochen, zur 1 hin gedämpft (0,22 · 0,40 · 0,61). Von Hand: 420 Tage gleiche Werte → 1,0. VO2max sinkt gleichmäßig um 3,25 im Jahr = 1 Jahr Abstand
+       je Jahr (4 ÷ 13 · 3,25), der Nullpunkt sinkt mit dem Alter um 14,4 ÷ 60,5 = 0,238 mit, also 3,488 statt 3,25 → Rate roh 2, gezeigt 1 + 0,61 · 1 = 1,61. Steigt er genauso: 1 − 0,61 = 0,39 */
+    { const lang = (n, vo) => { const t = tage(), T2 = { kp: {}, vo: {}, log: {}, meta: {} }; for (let i = 0; i < n; i++) { const dt = new Date(2026, 11, 10 - i, 12), d = keyOf(dt), b = dt.getTime() - 12 * 36e5; T2.kp[d] = Object.assign({}, t.kp[TK], { ex: 90, na: b - 36e5, nb: b + 6 * 36e5 }); T2.vo[d] = vo(i); if (dt.getDay() === 1) { T2.log[d] = { x1: [[80, 8]] }; T2.meta[d] = { dur: 3600 }; } } return mk({ geb: '2001-03-15', sex: 'm' }, T2).alRate(); };
+      const jahr = 365.25, mit = f => i => 44 + (f * 3.25 + 14.4 / 60.5) * i / jahr, gerade = lang(460, mit(0)), alt = lang(460, mit(1)), jung = lang(460, mit(-1));
+      gleich('Alterungsrate: 52 Wochen gleich → 1,0x', [gerade.w, gerade.x.toFixed(2)], [52, '1.00']); nah('… VO2max fällt um 1 Jahr je Jahr → 1,61', alt.x, 1.61, 0.03); nah('… steigt er so → 0,39', jung.x, 0.39, 0.03);
+      const halb = lang(60 + 7 * 26, mit(1)), wenig = lang(60 + 7 * 10, mit(1)), extrem = lang(460, i => 44 - 8 * i / jahr * 2);
+      p.ok('… nach 26 bis 30 Wochen vorsichtiger (gedämpft auf rund 1,2)', halb.w >= 26 && halb.w <= 34 && halb.x > 1.15 && halb.x < 1.4, JSON.stringify(halb)); p.ok('… unter 26 Wochen keine Zahl, nur die Wochen', wenig.x === null && wenig.w > 10 && wenig.w < 26, JSON.stringify(wenig)); p.ok('… nie über 3 oder unter −1', extrem.x >= -1 && extrem.x <= 3, JSON.stringify(extrem)); }
+    gleich('Schreibweise der Rate: 0,7x · −0,2x · kein −0,0x', [r.alTx(0.7), r.alTx(-0.2), r.alTx(-0.04)], ['0,7x', '−0,2x', '0,0x']);
+    /* Sicherheit: Tage mit der Uhr und Nächte von 60, VO2max-Werte von 4 (mehr zählen nicht mehr); ± wächst, wenn etwas fehlt */
+    { const d = (f, g) => { const t = tage(f); if (g) g(t); const x = mk({ geb: '2001-03-15', sex: 'm' }, t); return x.alDaten('2026-12-05'); }, voll = d(), teil = d(i => i > 34 ? { rp: null, na: null, nb: null, sl: null } : {}), ohne = d(null, t => { t.vo = {}; });
+      gleich('Sicherheit: alles da → hoch, 60 · 60 · 4', [voll.wort, voll.l.map(q => q[0])], ['hoch', [60, 60, 4]]); gleich('… 30 von 60 Tagen → gut (½, ½ und voll = 0,67)', [teil.wort, teil.l.map(q => q[0]), teil.g.toFixed(2)], ['gut', [30, 30, 4], '0.67']); gleich('… ohne VO2max', [ohne.l[2][0], ohne.g.toFixed(2)], [0, '0.67']);
+      nah('± mit allem 3,2', r.alSpanne([], 60), 3.17, 0.01); nah('± ohne VO2max 4,4: 1,96 · √(0,5² + 2,2²)', r.alSpanne(['vo'], 60), 4.42, 0.01); p.ok('± mit 14 Tagen etwas größer', r.alSpanne([], 14) > r.alSpanne([], 60) && r.alSpanne([], 14) < 3.5); }
     /* Verlauf: Jede Woche rechnet mit den Teilen von heute; kommt einer dazu oder fällt weg, springt nichts, und nichts verschwindet */
     { const v = (f, n) => { const o = tage(); f(o); const l = mk({ geb: '2001-03-15', sex: 'm' }, o).alVerlauf(n || 20).map(x => x.v); return [l.length, Math.max(...l.slice(1).map((x, i) => Math.abs(x - l[i]))) < 0.05]; }, vor = n => keyOf(addDays(parseKey(TK), -n));
       gleich('Verlauf gerade: erster VO2max vor 20 Tagen', v(o => { for (const d in o.vo) if (d < vor(20)) delete o.vo[d]; }), [21, true]); gleich('… letzter VO2max vor 246 Tagen, läuft gerade ab', v(o => { o.vo = { [vor(246)]: 50 }; }), [21, true]);
@@ -130,10 +146,16 @@ lauf(async () => {
     gleich('gespeichert: Geburtstag und Geschlecht', await gespeichert(page).then(d => [d.E.geb, d.E.sex]), ['2001-03-15', 'w']);
     await page.click('#es-body [data-h="sex"][data-v="m"]');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-    const z = await page.$eval('#v-gewicht .al', e => e.innerText.replace(/\s+/g, ' '));
-    p.ok('Ring mit Zahl, „Biologisches Alter“ und „Jahre jünger“', /\d+,\d Biologisches Alter \d+,\d Jahre (jünger|älter)/i.test(z), z);
-    gleich('Ring: Canvas da', await page.$$eval('#v-gewicht .al canvas', l => l.length), 1);
-    gleich('kein Tempo mehr, dafür der Verlauf in Jahren mit Ablesen', await page.evaluate(() => [/Tempo/.test(document.querySelector('#v-gewicht').innerText), document.querySelectorAll('#v-gewicht .w-graph svg.scrub').length, JSON.parse(document.querySelector('#v-gewicht .w-graph svg.scrub').dataset.pts).length]), [false, 1, 27]);   // 26 Wochen zurück und die letzte
+    const z = await page.$eval('#v-gewicht .hero', e => e.innerText.replace(/\s+/g, ' '));
+    p.ok('Kopf: „StrideAge“, die Zahl und „Jahre jünger“', /^StrideAge \d+,\d \d+,\d Jahre (jünger|älter)$/i.test(z), z);
+    gleich('keine Kugel mehr', await page.$$eval('#v-gewicht canvas', l => l.length), 0);
+    gleich('ein Verlauf mit Ablesen: 27 Sonntage und die drei Abschnitte 30, 35, 40', await page.evaluate(() => { const l = JSON.parse(document.querySelector('#v-gewicht .w-graph svg.scrub').dataset.pts); return [document.querySelectorAll('#v-gewicht .w-graph svg.scrub').length, l.length, l.slice(-3).map(q => q[2].split(' · ')[0])]; }), [1, 30, ['mit 30', 'mit 35', 'mit 40']]);
+    /* 214 Tage Beispiel: 26 Wochen mit Werten, also gerade genug für die Rate; gleiche Werte → rund 1 */
+    gleich('Reihenfolge: Zahl, Verlauf, Alterungsrate, Sicherheit, Teile', await page.evaluate(() => { const y = q => document.querySelector('#v-gewicht ' + q).getBoundingClientRect().top; const l = [y('.hero'), y('.w-graph'), y('.al-rt'), y('.al-si'), y('.alq')]; return l.every((v, i) => !i || v > l[i - 1]); }), true);
+    { const t = await page.evaluate(() => [document.querySelector('.al-rt').innerText.replace(/\s+/g, ' '), document.querySelector('.al-si').innerText.replace(/\s+/g, ' '), document.querySelectorAll('.al-sk i.an').length, parseFloat((document.querySelector('.al-rl em') || { style: {} }).style.left)]);
+      p.ok('Alterungsrate rund 1,0x, nur „normal“ beschriftet, Punkt an der Stelle der Zahl', /^Alterungsrate (0,9|1,0|1,1)x normal$/.test(t[0]) && Math.abs(t[3] - (parseFloat(t[0].split(' ')[1].replace(',', '.')) + 1) * 25) < 1.4, JSON.stringify(t)); gleich('Sicherheit: hoch, ± 3 Jahre, 60 · 60 · 4, alle 20 Felder, neu am Sonntag', [t[1].replace(/(\d)von/g, '$1 von'), t[2]], ['Sicherheit: hoch ± 3 Jahre 60 von 60 Tage mit der Uhr 60 von 60 Nächte 4 von 4 VO2max-Werte Neu jeden Sonntag, 12 Uhr in 3 Tagen', 20]); }
+    { const w = await page.evaluate(() => { const h = document.querySelector('#v-gewicht .hero').innerText.match(/\d+,\d/g).map(x => +x.replace(',', '.')), g = [...document.querySelectorAll('#v-gewicht .w-graph text.al-n')].map(e => e.textContent), z = s => +s.replace(',', '.'); return [h, g]; });
+      const alt = w[1].filter(t => /^\d+,\d$/.test(t)).map(t => +t.replace(',', '.')); p.ok('im Verlauf steht dieselbe Zahl wie oben, und Alter minus Abstand ergibt sie', alt.includes(w[0][0]) && alt.some(x => Math.abs(x - w[0][1] - w[0][0]) < 0.001), JSON.stringify(w)); }
     const zeilen = await page.$$eval('#v-gewicht .al-l [data-g="alteil"]', l => l.map(b => b.dataset.v)), bal = await page.$$eval('#v-gewicht .al-l [data-g="alteil"]', l => Object.fromEntries(l.map(b => [b.dataset.v, [b.querySelector('b').textContent, parseFloat(b.querySelector('.alb em').style.left), b.querySelector('.alb i').className]])));
     gleich('sieben Teile, die stärksten Verjünger oben', [zeilen.length, zeilen.slice(0, 2)], [7, ['vo', 'ry']]);
     /* gemeinsame Skala ±4 Jahre, Mitte 50 %, rechts jünger: VO2max −3,67 → 50 + 3,67 ÷ 4 · 50 = 95,9 %; Training 0 → genau Mitte */
@@ -153,16 +175,16 @@ lauf(async () => {
       gleich('Quellen: Schritte aus 14 Studien und bis 10.000; Schlaf 13 % je Stunde über 7; Kraft über 120 min; Rhythmus mehr als eine Studie', [/14 Studien/.test(sc) && !/57/.test(sc) && /10\.000/.test(sc), /je Stunde mehr als 7 um 13 %/.test(sl) && !/über 9 um 13/.test(sl), /120 Minuten/.test(kr) && !/ist offen/.test(kr), /Windred/.test(ry) && !/nur eine Studie/.test(ry)], [true, true, true, true]);
       gleich('Gewicht mit Grund', [/Zählt halb, weil regelmäßige Zeiten mehr aussagen/.test(sl), /Zählt zu drei Vierteln/.test(ry), /Zählt zu drei Vierteln, weil es sich mit anderen Teilen überschneidet/.test(rp)], [true, true, true]); await txt('sc'); }
     await page.click('#al-close'); await page.waitForTimeout(300);
-    p.ok('Wolke ist ein echter Knopf ohne tabindex (v282: sonst blauer Fokusrahmen am iPhone nach dem Tippen)', await page.$eval('#v-gewicht .al', e => e.tagName === 'BUTTON' && !e.hasAttribute('tabindex') && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(e).borderTopWidth === '0px'));
-    await page.click('#v-gewicht .al'); await page.waitForTimeout(250);
-    p.ok('Tipp auf den Ring: „Wie gerechnet“ mit Nullpunkt, 60 Tagen und Genauigkeit', await page.evaluate(() => { const t = document.querySelector('#al-body').innerText; return document.querySelector('#al-title').textContent === 'Wie gerechnet' && /Nullpunkt/.test(t) && /60 Tage/.test(t) && /± 3 Jahre/.test(t) && /19 von 20/.test(t) && /Verlauf ist verlässlicher/.test(t) && !/vorläufig/i.test(t); }));
-    gleich('Zeile „Wie gerechnet“: ± 3 J', await page.$eval('#v-gewicht .al-l > li > [data-g="alwie"] b', e => e.textContent.trim()), '± 3 J');
+    p.ok('Alterungsrate und Sicherheit sind echte Knöpfe ohne tabindex (v282: sonst blauer Fokusrahmen am iPhone nach dem Tippen)', await page.$$eval('#v-gewicht .al-rt, #v-gewicht .al-si', l => l.length === 2 && l.every(e => e.tagName === 'BUTTON' && !e.hasAttribute('tabindex') && getComputedStyle(e).borderTopWidth === '0px' && e.getBoundingClientRect().height >= 44)));
+    await page.click('#v-gewicht .al-si'); await page.waitForTimeout(250);
+    p.ok('Tipp auf „Sicherheit“: „Wie gerechnet“ mit Nullpunkt, 60 Tagen, Sonntag, Alterungsrate und Genauigkeit', await page.evaluate(() => { const t = document.querySelector('#al-body').innerText; return document.querySelector('#al-title').textContent === 'Wie gerechnet' && /Nullpunkt/.test(t) && /60 Tage bis Samstag, neu jeden Sonntag um 12 Uhr/.test(t) && /Alterungsrate/.test(t) && /keine Vorhersage/.test(t) && /± 3 Jahre/.test(t) && /19 von 20/.test(t) && /Verlauf ist verlässlicher/.test(t) && !/vorläufig/i.test(t); }));
+    gleich('Zeile „Wie gerechnet“ ohne ± (steht bei Sicherheit)', await page.$eval('#v-gewicht .al-l > li > [data-g="alwie"]', e => e.innerText.trim()), 'Wie gerechnet');
     await page.click('#al-close'); await page.waitForTimeout(300);
     /* Server: track-heute mit track_alter, track-koerper mit Schritten */
     await page.evaluate(() => { window.TrackHuelle.info({ app: '3.9', server: { t: 0, s: 0 } }); window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); });
     await page.evaluate(() => window.TrackHuelle.hochladen()); await page.waitForTimeout(400);
     const docs = await page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && { h: JSON.parse(m.docs['track-heute']), k: JSON.parse(m.docs['track-koerper']) }; });
-    p.ok('Server: track-heute.track_alter mit sieben Teilen und Nullpunkt, ohne Tempo', !!docs && docs.h.track_alter && docs.h.track_alter.teile.length === 7 && docs.h.track_alter.teile.find(x => x.teil === 'Schritte').null_bei === 7000 && !('tempo' in docs.h.track_alter) && !('vorlaeufig_tage_von_60' in docs.h.track_alter), JSON.stringify(docs && docs.h.track_alter));
+    p.ok('Server: track-heute.track_alter mit sieben Teilen und Nullpunkt, Sicherheit und Alterungsrate', !!docs && docs.h.track_alter && docs.h.track_alter.teile.length === 7 && docs.h.track_alter.teile.find(x => x.teil === 'Schritte').null_bei === 7000 && docs.h.track_alter.sicherheit === 'hoch' && Math.abs(docs.h.track_alter.alterungsrate - 1) <= 0.1 && !('vorlaeufig_tage_von_60' in docs.h.track_alter), JSON.stringify(docs && docs.h.track_alter));
     const zl = docs && docs.k.tage.find(x => x[0] === TK);
     gleich('Server: track-koerper hat Schritte und Ring-Minuten samt Gym, wie Health', zl && zl.slice(18, 20), [9000, 90]);   // feste Plätze 18 und 19 (bis v297 von hinten gezählt; seit v298 hängt nacht_ruhepuls dahinter, die alten Spalten bleiben an ihrem Platz)
     gleich('keine Fehler', fehler, []);
@@ -186,30 +208,30 @@ lauf(async () => {
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
-  /* v347: Fortschritt zeigt den Abstand zum echten Alter (bis v346 das Tempo), je volle Woche (Mo–So); die Zahl ändert sich erst montags und ist dieselbe wie unter Gesundheit */
+  /* v347: Fortschritt zeigt den Abstand zum echten Alter (bis v346 das Tempo); die Zahl ändert sich nur sonntags um 12 Uhr (v357) und ist dieselbe wie unter Gesundheit */
   {
     const t = tage(i => i < 20 ? { sc: 3000, rp: 70 } : {}), wert = async uhr => { const { browser, page, fehler } = await oeffnen({ uhr, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) });
       await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(150);
       const r = await page.evaluate(() => { const b = document.querySelector('#v-training [data-t="feb"][data-v="al"]'); return b ? { n: b.querySelector('span').textContent, z: b.querySelector('b').firstChild.textContent.trim() } : null; });
       await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await page.waitForTimeout(150); const g = await page.$eval('#v-gewicht .al-d', e => e.textContent);
       await browser.close(); return Object.assign({ fehler, g }, r); };
-    const [mi, so, mo] = await Promise.all([new Date(2026, 11, 9, 20, 0), new Date(2026, 11, 13, 20, 0), new Date(2026, 11, 14, 20, 0)].map(wert));
-    gleich('Fortschritt: Zeile heißt „Biologisches Alter“', mi.n, 'Biologisches Alter');
+    const [mi, so, mo] = await Promise.all([new Date(2026, 11, 9, 20, 0), new Date(2026, 11, 13, 11, 50), new Date(2026, 11, 13, 12, 10)].map(wert));
+    gleich('Fortschritt: Zeile heißt „StrideAge“', mi.n, 'StrideAge');
     p.ok('… Wert in Jahren, dieselbe Zahl wie unter Gesundheit → Alter', /^−\d,\d J$/.test(mi.z) && mi.g === mi.z.replace('−', '').replace(' J', '') + ' Jahre jünger', mi.z + ' / ' + mi.g);
-    gleich('… Mittwoch und Sonntag derselben Woche: dieselbe Zahl (letzte volle Woche)', [so.z, so.g], [mi.z, mi.g]);
-    p.ok('… Montag: die neue Woche zählt (Zahl anders, weil die schlechten Tage weiterlaufen)', mo.z !== so.z && mo.g !== so.g, mi.z + ' / ' + so.z + ' / ' + mo.z);
+    gleich('… Mittwoch und Sonntag vor 12 Uhr: dieselbe Zahl', [so.z, so.g], [mi.z, mi.g]);
+    p.ok('… Sonntag nach 12 Uhr: die neue Woche zählt (Zahl anders, weil die schlechten Tage weiterlaufen)', mo.z !== so.z && mo.g !== so.g, mi.z + ' / ' + so.z + ' / ' + mo.z);
     gleich('keine Fehler', [].concat(mi.fehler, so.fehler, mo.fehler), []);
   }
   /* v347: seit 43 Tagen mit der Uhr: „vorläufig“; älter als das echte Alter: rote Balken nach links */
   {
     const { browser, page, fehler } = await oeffnen({ uhr: UHR, skript: huelle, daten: daten((() => { const t = tage(i => i >= 47 ? { rp: null, na: null, nb: null, sl: null, ex: null, sc: null } : { rp: 80, sc: 3000, ex: 5 }); for (const d in t.vo) t.vo[d] = 30; t.log = {}; t.meta = {}; return t; })(), { geb: '2001-03-15', sex: 'm' }) });
     await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await page.waitForTimeout(200);
-    const r = await page.evaluate(() => ({ vor: (document.querySelector('#v-gewicht').innerText.match(/vorläufig, Werte von \d+ der letzten 60 Tage/) || [''])[0], alt: /älter$/.test(document.querySelector('#v-gewicht .al-d').textContent), li: [...document.querySelectorAll('#v-gewicht [data-g="alteil"]')].filter(b => ['vo', 'rp', 'sc', 'ex'].includes(b.dataset.v)).every(b => parseFloat(b.querySelector('.alb em').style.left) < 50 && !b.querySelector('.alb i').className && /^rgb\((255, 69, 58|255, 214, 10)\)$/.test(getComputedStyle(b.querySelector('b')).color)), kraft: document.querySelector('#v-gewicht [data-v="kr"] small').textContent, fehlt: /Fehlt noch/.test(document.querySelector('#v-gewicht').innerText) }));
-    gleich('43 Tage bis zum letzten Sonntag: vorläufig; schlechte Werte links; Kraft 0 min', [r, fehler], [{ vor: 'vorläufig, Werte von 43 der letzten 60 Tage', alt: true, li: true, kraft: '0 min/Woche', fehlt: false }, []]); await browser.close();
+    const r = await page.evaluate(() => ({ vor: document.querySelector('#v-gewicht .al-si').innerText.replace(/\s+/g, ' ').replace(/(\d)von/g, '$1 von').replace(/ Neu .*/, '') + ' | ' + document.querySelector('#v-gewicht .al-rt').innerText.replace(/\s+/g, ' '), alt: /älter$/.test(document.querySelector('#v-gewicht .al-d').textContent), li: [...document.querySelectorAll('#v-gewicht [data-g="alteil"]')].filter(b => ['vo', 'rp', 'sc', 'ex'].includes(b.dataset.v)).every(b => parseFloat(b.querySelector('.alb em').style.left) < 50 && !b.querySelector('.alb i').className && /^rgb\((255, 69, 58|255, 214, 10)\)$/.test(getComputedStyle(b.querySelector('b')).color)), kraft: document.querySelector('#v-gewicht [data-v="kr"] small').textContent, fehlt: /Fehlt noch/.test(document.querySelector('#v-gewicht').innerText) }));
+    gleich('42 Tage bis zum letzten Samstag: Sicherheit nur gut, Rate noch nicht; schlechte Werte links; Kraft 0 min', [r, fehler], [{ vor: 'Sicherheit: gut ± 3 Jahre 42 von 60 Tage mit der Uhr 42 von 60 Nächte 4 von 4 VO2max-Werte | Alterungsrate noch 22 Wochen', alt: true, li: true, kraft: '0 min/Woche', fehlt: false }, []]); await browser.close();
   }
 
-  /* Großer Umbau (25.12., „immer so, wie es gerade ist: rot, gelb, grün oder Signatur“): Satz unter der Kugel, Zeile im Fortschritt und ihre Zahl tragen die Farbe der Stufe. Rot ab 3 Jahre älter, gelb älter,
-     grün ab dem echten Alter, Signatur (Verlauf) ab 3 Jahre jünger; gelesen wird die Zahl, die dasteht. Die Kugel ist eine gezeichnete Fläche (canvas), keine Jahresringe */
+  /* Großer Umbau (25.12., „immer so, wie es gerade ist: rot, gelb, grün oder Signatur“): Satz unter der Zahl, StrideAge im Verlauf, Zeile im Fortschritt und ihre Zahl tragen die Farbe der Stufe. Rot ab 3 Jahre älter, gelb älter,
+     grün ab dem echten Alter, Signatur (Verlauf) ab 3 Jahre jünger; gelesen wird die Zahl, die dasteht. Ist er älter, steht StrideAge im Verlauf oben, sonst unten */
   {
     const ALLES = { rot: 'rgb(255, 69, 58)', gelb: 'rgb(255, 214, 10)', gruen: 'rgb(48, 209, 88)', signatur: 'rgba(0, 0, 0, 0)' }, soll = j => j >= 3 ? 'rot' : j > 0 ? 'gelb' : j > -3 ? 'gruen' : 'signatur', funde = [], stufen = new Set();
     for (const [vo, rp, sc, ex] of [[50, 55, 9000, 30], [39, 62, 7000, 20], [36, 64, 6000, 10], [42, 62, 8000, 20], [40, 60, 8500, 25], [30, 80, 3000, 5]]) {
@@ -217,11 +239,11 @@ lauf(async () => {
       const { browser, page, fehler } = await oeffnen({ uhr: UHR, skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) }), farbe = sel => page.$eval(sel, e => { const c = getComputedStyle(e); return c.color + (/gradient/.test(c.backgroundImage) ? '*' : ''); });
       await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await page.waitForTimeout(200);
       const satz = await page.$eval('#v-gewicht .al-d', e => e.textContent), m = /^(\d+,\d) Jahre (älter|jünger)$/.exec(satz), j = m ? parseFloat(m[1].replace(',', '.')) * (m[2] === 'älter' ? 1 : -1) : 0, s = soll(j), f1 = await farbe('#v-gewicht .al-d'); stufen.add(s); if (process.env.ZEIG) console.log(satz, s);
-      const kugel = await page.$eval('#v-gewicht .al-cv', c => { const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 20) n++; return c.tagName + (n > 200 ? ' gezeichnet' : ' leer ' + n); });
-      const ringe = await page.$$eval('#v-gewicht .al svg', l => l.length);
+      /* im Verlauf: Beschriftung „StrideAge“ in der Farbe der Stufe (Signatur: helles Indigo) und auf der richtigen Seite der grauen Linie */
+      const vl = await page.evaluate(() => { const t = [...document.querySelectorAll('#v-gewicht .w-graph text.al-n')], a = t.find(e => e.textContent === 'StrideAge'), b = t.find(e => e.textContent === 'dein Alter'); return [getComputedStyle(a).fill, a.getBoundingClientRect().top < b.getBoundingClientRect().top]; }), vok = vl[0] === (s === 'signatur' ? 'rgb(129, 140, 248)' : ALLES[s]) && vl[1] === j > 0;
       await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(200); const f2 = await farbe('#v-training .f-z[data-v="al"] .f-al');
-      const erw = ALLES[s] + (s === 'signatur' ? '*' : ''); if (f1 !== erw || f2 !== erw || kugel !== 'CANVAS gezeichnet' || ringe || fehler.length) funde.push([satz, s, f1, f2, kugel, ringe, fehler.join()].join(' / ')); await browser.close(); }
-    gleich('Alter in den Farben der Stufe (alle vier gesehen), Kugel gezeichnet', [funde, [...stufen].sort()], [[], ['gelb', 'gruen', 'rot', 'signatur']]);
+      const erw = ALLES[s] + (s === 'signatur' ? '*' : ''); if (f1 !== erw || f2 !== erw || !vok || fehler.length) funde.push([satz, s, f1, f2, vl, fehler.join()].join(' / ')); await browser.close(); }
+    gleich('StrideAge in den Farben der Stufe (alle vier gesehen), auch im Verlauf', [funde, [...stufen].sort()], [[], ['gelb', 'gruen', 'rot', 'signatur']]);
   }
 
   /* Jenseits der Grenze: Der Rat nennt die größte Baustelle und sagt, ab wann es zählt (bis v347 schwieg er dort). VO2max 19 bei Median 33,4 (45 Jahre): Grenze 20,4; 950 Schritte: von 2.000 auf 3.000 HR 1 → 0,906 → 0,49; 0 auf 30 min Training HR 1 → 0,92 → 0,42.
@@ -229,7 +251,7 @@ lauf(async () => {
   {
     const seite = async (t, E) => { const o = await oeffnen({ uhr: UHR, skript: huelle, daten: daten(t, E) }); await bereich(o.page, 'gewicht'); await o.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await o.page.waitForTimeout(150); return o; };
     { const t = tage(() => ({ sc: 950, ex: 0, rp: 64 })); for (const d in t.vo) t.vo[d] = 19; const o = await seite(t, { geb: '1981-10-01', sex: 'm' }); await o.page.click('#v-gewicht .alq [data-v="vo"]'); await o.page.waitForTimeout(150);
-      gleich('weit unter der Grenze: Schritte, mit der Schwelle', [await o.page.$eval('#v-gewicht .al-he', e => e.innerText.replace(/\s+/g, ' ')), (await o.page.$eval('#al-body .al-q', e => e.innerText)).replace(/^.*älter \([^)]*\)\. /, '')], ['Am meisten bringt gerade: Schritte. Bis 2.000 am Tag ändert sich nichts, danach machen dich 1.000 mehr am Tag rund 0,5 Jahre jünger.', 'Bis 20,4 ml/kg/min ändert sich nichts, danach macht dich 1 Punkt mehr rund 0,3 Jahre jünger.']); gleich('keine Fehler', o.fehler, []); await o.browser.close(); }
+      gleich('weit unter der Grenze: Schritte, mit der Schwelle', [await o.page.$eval('#v-gewicht .al-he', e => e.innerText.replace(/\s+/g, ' ')), (await o.page.$eval('#al-body .al-q', e => e.innerText)).replace(/^.*älter \([^)]*\)\. /, '')], ['Am meisten bringt gerade: Schritte. Bis 2.000 am Tag ändert sich nichts, danach machen dich 1.000 mehr am Tag rund 0,5 Jahre jünger.', 'Bis 20,5 ml/kg/min ändert sich nichts, danach macht dich 1 Punkt mehr rund 0,3 Jahre jünger.']); gleich('keine Fehler', o.fehler, []); await o.browser.close(); }
     { const t = tage(i => ({ sl: 580, nb: new Date(2026, 11, 10 - i, 0).getTime() + 8.7 * 36e5 })), o = await seite(t, { geb: '1990-06-15', sex: 'm' }); await o.page.click('#v-gewicht .alq [data-v="sl"]'); await o.page.waitForTimeout(150);
       const r = await o.page.evaluate(() => { const b = document.querySelector('#v-gewicht .alq [data-v="sl"] .alb'), u = b.querySelector('u').style, x = parseFloat(b.querySelector('em').style.left); return [x >= parseFloat(u.left) && x <= parseFloat(u.left) + parseFloat(u.width), document.querySelector('#al-body .al-q').innerText]; });
       gleich('zu langer Schlaf (9:40): Punkt auf der Bahn, passender Satz', r, [true, 'Zählt 0 von 6:30 bis 8:30 Std. Höchstens 0,9 Jahre älter (10:00 Std). 30 min weniger machen dich rund 0,3 Jahre jünger.']); gleich('keine Fehler', o.fehler, []); await o.browser.close(); }
@@ -268,10 +290,29 @@ lauf(async () => {
     await o.browser.close();
   }
 
-  /* Kugel (25.12.): läuft nur, solange sie zu sehen ist. Gezählt werden die Bilder in einer halben Sekunde: sichtbar viele, unter einem Blatt und herausgescrollt fast keine */
-  { const x = await oeffnen({ uhr: UHR, bewegung: true, daten: daten(tage(), { geb: '2001-03-15', sex: 'm' }), skript: () => { window.__raf = 0; const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => r(t => { window.__raf++; f(t); }); } }), q = x.page;
-    await bereich(q, 'gewicht'); await q.click('#v-gewicht .subtabs [data-v="alter"]'); await q.waitForTimeout(900); const zahl = async () => { const a = await q.evaluate(() => window.__raf); await q.waitForTimeout(800); return (await q.evaluate(() => window.__raf)) - a; };
-    const an = await zahl(); await q.click('#gear'); await q.waitForTimeout(700); const zu = await zahl(); await q.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await q.waitForTimeout(700); const wieder = await zahl();
-    p.ok('Kugel: sichtbar läuft sie, unter den Einstellungen steht sie, danach läuft sie weiter', an > 8 && zu <= 4 && wieder > 8, JSON.stringify([an, zu, wieder])); x.fehler.forEach(f => p.ok(f, false)); await x.browser.close(); }
+  /* Seit v357 ohne Kugel: Die Seite steht still, nichts zeichnet im Hintergrund weiter (Akku). Bilder in einer halben Sekunde */
+  { const x = await oeffnen({ uhr: UHR, bewegung: true, daten: daten(tage(), { geb: '2001-03-15', sex: 'm' }), skript: () => { window.__raf = 0; const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { window.__raf++; return r(f); }; } });
+    await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await x.page.waitForTimeout(900); const n = await x.page.evaluate(async () => { const a = window.__raf; await new Promise(r => setTimeout(r, 500)); return window.__raf - a; });
+    p.ok('die Seite Alter steht still, wenn nichts passiert', n <= 4, n); x.fehler.forEach(f => p.ok(f, false)); await x.browser.close(); }
+
+  /* Blick nach vorn (v357, sein Wort 29.12.: „es muss halt für jeden passen“): Leute von 18 bis 95, jünger, älter, sich nähernd; bei 390 und 320 px. Abschnitte sind die nächsten drei runden Alter in
+     Fünferschritten, der erste mindestens 2,6 Jahre voraus. Nichts überlappt, nichts ragt hinaus. Ohne Rate bleibt der Abstand: Zahl = Abschnitt + Abstand. Mit Rate läuft er auf das zu, was alle Teile
+     zusammen höchstens bringen, und nie darüber hinaus */
+  {
+    const leute = { 'jung und fit, 26': [2000, 'm', 44, 50, 58, 9000, 440], 'Mitte 41': [1985, 'w', 30, 30, 66, 7500, 440], 'wird älter, 58': [1968, 'm', 30, 24, 78, 3500, 440], 'gerade 18': [2008, 'm', 45, 45, 60, 8000, 100], '95': [1931, 'w', 18, 18, 70, 2500, 440], 'wird jünger, 34': [1992, 'm', 28, 45, 75, 6000, 440], 'zwei Wochen Uhr, 29': [1997, 'w', 33, 34, 64, 8000, 40] };
+    const bau = ([jahr, sex, vo0, vo1, rp, sc, n]) => { const kp = {}, vo = {}, log = {}, meta = {}; for (let i = 0; i < n; i++) { const dt = new Date(2026, 11, 10 - i, 12), d = keyOf(dt), b = dt.getTime() - 12 * 36e5; kp[d] = { rp: rp + Math.round(2 * Math.sin(i)), sc, ex: 60, sl: 430, na: b - 36e5, nb: b + 6.3 * 36e5 };
+      if (i % 6 === 0) vo[d] = Math.round((vo1 + (vo0 - vo1) * i / n + Math.sin(i) * 0.5) * 10) / 10; if (dt.getDay() === 1) { log[d] = { x1: [[80, 8]] }; meta[d] = { dur: 3600 }; } } return daten({ kp, vo, log, meta }, { geb: jahr + '-08-01', sex }); };
+    const funde = [], raten = {}; await Promise.all(Object.keys(leute).map(async name => { for (const breite of [390, 320]) {
+      const x = await oeffnen({ uhr: UHR, skript: huelle, daten: bau(leute[name]), breite }); await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await x.page.waitForTimeout(250);
+      const q = await x.page.evaluate(() => { const k = document.querySelector('#v-gewicht .w-graph'); if (!k) return null; const kb = k.getBoundingClientRect(), t = [...k.querySelectorAll('text')].map(e => [e.textContent, e.getBoundingClientRect()]), o = []; t.forEach((a, i) => t.slice(i + 1).forEach(b => { if (a[1].left < b[1].right - 1 && b[1].left < a[1].right - 1 && a[1].top < b[1].bottom - 3 && b[1].top < a[1].bottom - 3) o.push(a[0] + ' × ' + b[0]); }));
+        const z = s => +s.replace(',', '.').replace('−', '-'), pts = JSON.parse(k.querySelector('svg').dataset.pts), kopf = document.querySelector('#v-gewicht .hero').innerText, rt = document.querySelector('#v-gewicht .al-rt').innerText;
+        return { o, raus: t.filter(a => a[1].left < kb.left || a[1].right > kb.right - 1 || a[1].top < kb.top || a[1].bottom > kb.bottom).map(a => a[0]), breit: document.documentElement.scrollWidth > innerWidth, vor: pts.slice(-3).map(a => a[2].match(/mit (\d+) · StrideAge ([\d,]+)/).slice(1).map(z)), alter: z(pts[pts.length - 4][2].match(/Alter ([\d,]+)$/)[1]), jahre: z(kopf.match(/(\d+,\d) Jahre/)[1]) * (/älter/.test(kopf) ? 1 : -1), rate: (m => m ? z(m[1]) : null)(rt.match(/(−?\d,\d)x/)), satz: /wenn (−?\d,\dx so|der Abstand) bleibt/.test(k.textContent) }; });
+      if (!q) { funde.push(name + ': kein Verlauf'); await x.browser.close(); continue; }
+      raten[name] = q.rate; const s0 = q.vor[0][0], ab = q.vor.map(v => Math.round((v[1] - v[0]) * 10) / 10), soll = (s0 % 5 === 0 && s0 - q.alter >= 2.55 && s0 - q.alter < 7.65 && q.vor[1][0] === s0 + 5 && q.vor[2][0] === s0 + 10);
+      const richtig = q.rate == null || q.rate === 1 ? ab.every(v => Math.abs(v - q.jahre) < 0.16) : q.rate < 1 ? ab[0] <= q.jahre + 0.05 && ab[2] <= ab[0] + 0.05 && ab[2] > -14 : ab[0] >= q.jahre - 0.05 && ab[2] >= ab[0] - 0.05 && ab[2] < 22;
+      if (q.o.length || q.raus.length || q.breit || !soll || !richtig || !q.satz || x.fehler.length) funde.push(name + ' ' + breite + ': ' + JSON.stringify([q, ab, x.fehler])); await x.browser.close(); } }));
+    gleich('Blick nach vorn: sieben Leute, 390 und 320 px, Abschnitte, Zahlen und Beschriftung stimmen', funde, []);
+    p.ok('… dabei waren Rate unter 1, über 1 und noch keine', raten['wird jünger, 34'] < 0.7 && raten['wird älter, 58'] > 1.3 && raten['gerade 18'] === null && raten['zwei Wochen Uhr, 29'] === null, JSON.stringify(raten));
+  }
   p.ende();
 });

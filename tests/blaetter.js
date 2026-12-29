@@ -10,14 +10,14 @@ const N0 = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 /* Familien: [Farbe, kräftiger, heller]; steht so in DESIGN.md. Ändert er eine Farbe, hier mit ändern. */
 const FAM = { herz: ['#FF375F', '#FF0436', '#F691A6'], atmung: ['#22D3EE', '#00C0DD', '#7AD9E8'], schlaf: ['#8B5CF6', '#6420FF', '#C5B0F3'], belastung: ['#0A84FF', '#006BD6', '#68ADF3'],
   gewicht: ['#C9D3E3', '#A9BBD8', '#E4E9F1'], koerper: ['#F97316', '#DC5A00', '#EFA571'], erholung: ['#30D158', '#11BD3C', '#80D394'], training: ['#3E9BFF', '#0A74F5', '#8CC4FF'] };
-/* Schlafphasen seit dem großen Umbau (25.12., seine Wahl A): wach, REM, Kern, Tief */
-const PHASEN = ['#FFB36B', '#8FD0FF', '#3E8BFF', '#2347D9'];
+/* Schlafphasen in den Farben von Apple Health (sein Wort 29.12., am offiziellen Bild gemessen): wach, REM, Kern, Tief */
+const PHASEN = ['#FF826B', '#00C0E8', '#0088FF', '#3634A3'];
 const rgb = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
 
 /* 70 Tage. Trainingsminuten 30, vor 3 Tagen 90, vor 10 Tagen 12, vor 25 Tagen 120; Schritte 10.000, vor 3 Tagen 4.000, vor 20 Tagen 16.000.
-   Ruhepuls am Tag wandert, damit der Graph im Fortschritt oben, Mitte und unten hat. Nächte wechseln stark, damit die Bögen rot, gelb, grün und „optimal“ zeigen. */
+   Ruhepuls am Tag wandert, damit der Graph im Fortschritt oben, Mitte und unten hat. Nächte wechseln stark, damit die Kappen rot, gelb, grün und „optimal“ zeigen. */
 const EX = i => i === 3 ? 90 : i === 10 ? 12 : i === 25 ? 120 : 30, SC = i => i === 3 ? 4000 : i === 20 ? 16000 : 10000;
-/* Feste Uhrzeit (24.12.): Mit der echten galt die erfundene Nacht zwischen rund 5 und 7 Uhr als „noch unterwegs“, und der Bogen stand auf „–“ */
+/* Feste Uhrzeit (24.12.): Mit der echten galt die erfundene Nacht zwischen rund 5 und 7 Uhr als „noch unterwegs“, und die Zahl stand auf „–“ */
 const UHR = () => { const d = new Date(); d.setHours(14, 55, 0, 0); return d; };
 function daten(gut) {   // gut: lauter gute Nächte (Schlafscore „optimal“)
   const kp = {}, we = {}, log = {}, meta = {}, vo = {};
@@ -34,17 +34,15 @@ function daten(gut) {   // gut: lauter gute Nächte (Schlafscore „optimal“)
   return { S: { routines: [], running: null }, LY: {}, W: { entries: we }, T: { runs: {}, kp, vo, rp: 54 }, E: { geb: '2001-03-15', sex: 'm' },
     K: { ex: { e1: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Oberkörper', items: [{ id: 'e1', sets: 2 }] } }, log, meta, live: null } };
 }
-/* Ein Bogen, wie er gezeichnet ist: Zahl, Anteil der Füllung (Ende des letzten Stücks), Stelle des Punkts, Ziel, Farbe am Anfang und am Ende */
-const BOGEN = b => {
-  const s = b.querySelector('svg'), n = (e, a) => +(e.getAttribute(a) || '').split(' ')[0], voll = 2 * Math.PI * 40 * .75;
-  const st = [...s.querySelectorAll('.tr-fg')], ende = Math.max(...st.map(e => (n(e, 'stroke-dasharray') - n(e, 'stroke-dashoffset')) / voll * 100)), pk = s.querySelector('.tr-pkt'), zl = s.querySelector('.tr-zl');
-  let w = Math.atan2(n(pk, 'cy') - 50, n(pk, 'cx') - 50) * 180 / Math.PI - 135; while (w < -20) w += 360;
-  const v2 = 2 * Math.PI * 47.5 * .75, von = zl && -n(zl, 'stroke-dashoffset') / v2 * 100;
-  return { p: +(/\d+/.exec(b.textContent) || [NaN])[0], ende, punkt: w / 270 * 100, zl: zl ? [von, von + n(zl, 'stroke-dasharray') / v2 * 100] : null, a: getComputedStyle(st[0]).stroke, z: getComputedStyle(st[st.length - 1]).stroke };
+/* Kappen, wie sie gezeichnet sind (v357, bis v356 Bögen): Zahl, Höhe des Balkens von heute und Stelle der Kappe (beide in Prozent von 60), Farbe von Kappe und Balken, die sechs Tage davor (Höhe, Farbe), Zahl der Balken */
+const KAPPEN = b => {
+  const k = b.querySelector('.kp'), n = (e, a) => +e.getAttribute(a), f = e => getComputedStyle(e).fill, proz = h => Math.round(h / 60 * 1000) / 10, body = k.querySelector('.kp-b.heute'), kp = k.querySelector('.kp-k.heute');
+  const vor = [...k.querySelectorAll('.kp-b:not(.heute)')].map(e => { const c = [...k.querySelectorAll('.kp-k')].find(q => q.getAttribute('x') === e.getAttribute('x')); return e.classList.contains('leer') ? null : [proz(n(e, 'height')), c ? f(c) : '']; });
+  return { p: +(/\d+/.exec(k.querySelector('b').textContent) || [NaN])[0], text: k.querySelector('b').textContent, hoch: body && proz(n(body, 'height')), kappe: kp && proz(60 - n(kp, 'y')), a: kp && f(kp), z: body && f(body), vor, n: k.querySelectorAll('.kp-b').length, kreise: k.querySelectorAll('circle, path').length };
 };
 
 lauf(async () => {
-  const p = pruefer('Kacheln, Bögen, Blätter' + (URL ? ' (ALT)' : ''));
+  const p = pruefer('Kacheln, Kappen, Blätter' + (URL ? ' (ALT)' : ''));
   const { browser, page, fehler } = await oeffnen({ uhr: UHR(), daten: daten(), skript: huelle, url: URL });
   await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(page, 400);
   const zuB = () => page.evaluate(() => { const d = document.querySelector('dialog[open]:not(.zu)'); if (d) d.close(); });
@@ -72,27 +70,31 @@ lauf(async () => {
     const st = await page.evaluate(() => { const l = [...document.querySelectorAll('dialog[open]:not(.zu) svg linearGradient')].filter(g => g.children.length === 4); return l.length ? [...l[l.length - 1].children].map(c => getComputedStyle(c).stopColor) : null; }); await zuB();
     p.ok('Kurve HRV der Nächte: oben kräftiger, im Bereich Familie Herz, unten heller', !!st && st.join() === [1, 0, 0, 2].map(i => rgb(FAM.herz[i])).join(), JSON.stringify(st));
     const x = await oeffnen({ uhr: UHR(), daten: daten(true), skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 400);
-    const b = await x.page.evaluate(B => { const e = document.querySelector('#v-heute .tr-k[data-v="schlaf"]'); return e ? [eval(B)(e), e.innerText.replace(/\s+/g, ' ')] : null; }, '(' + BOGEN + ')');
-    p.ok('ab 90 „optimal“: der Bogen läuft von Blau nach Violett (Signatur)', !!b && b[0].p >= 90 && /optimal/.test(b[1]) && b[0].a === rgb('#3B82F6') && b[0].z === rgb('#8B5CF6') && nah(b[0].ende, b[0].p, 1.2) && nah(b[0].punkt, b[0].p, 1.2), JSON.stringify(b));
+    const b = await x.page.evaluate(B => { const e = document.querySelector('#v-heute .tr-k[data-v="schlaf"]'); return e ? [eval(B)(e), e.innerText.replace(/\s+/g, ' ')] : null; }, '(' + KAPPEN + ')');
+    p.ok('ab 90 „optimal“: Kappe und Balken im Signatur-Verlauf', !!b && b[0].p >= 90 && /optimal/.test(b[1]) && /#kp-sig/.test(b[0].a) && /#kp-sig/.test(b[0].z) && nah(b[0].hoch, b[0].p, 0.3) && nah(b[0].kappe, b[0].p, 0.3), JSON.stringify(b));
+    p.ok('… den Verlauf gibt es einmal, von Blau nach Violett', await x.page.evaluate(() => { const g = document.querySelectorAll('#kp-sig'); return g.length === 1 && [...g[0].children].map(c => c.getAttribute('stop-color').toUpperCase()).join() === '#3B82F6,#8B5CF6'; }));
     await x.browser.close();
   }
 
-  /* 2. Bögen: Füllung und Punkt an der Stelle der Zahl, Farbe nach 30/60/90, Ziel dort, wo es steht. Heute und die Köpfe von Erholung und Belastung; über zwölf Nächte alle Stufen */
+  /* 2. Kappen (v357): Balken und Kappe von heute genau so hoch wie die Zahl, Farbe nach 30/60/90, Belastung immer im Blau der Familie; sieben Balken; kein Prozent. Heute und die Köpfe von Erholung und Belastung;
+        die sechs Balken davor sind die Zahlen der sechs Nächte davor */
   {
-    const pruef = (q, art) => { const f = art === 'belastung' ? null : q.p >= 90 ? null : rgb(q.p >= 60 ? '#30D158' : q.p >= 30 ? '#FFD60A' : '#FF453A');
-      return nah(q.ende, q.p, 1.2) && nah(q.punkt, q.p, 1.2) && (art === 'belastung' ? true : f ? q.a === f && q.z === f : q.a === rgb('#3B82F6') && q.z === rgb('#8B5CF6')); };
-    const h = await page.evaluate(B => { const f = eval(B); return [...document.querySelectorAll('#v-heute .tr-k')].map(b => [b.dataset.v, f(b), b.innerText]); }, '(' + BOGEN + ')');
-    p.ok('Heute: drei Bögen, Füllung und Punkt an der Stelle der Zahl, Farbe nach der Stufe', h.length === 3 && h.every(q => pruef(q[1], q[0])), JSON.stringify(h));
-    const bel = h.find(q => q[0] === 'belastung'), z = bel && /(\d+)–(\d+)/.exec(bel[2]);
-    p.ok('… das Ziel am Bogen der Belastung liegt, wo es steht', !!z && !!bel[1].zl && nah(bel[1].zl[0], +z[1], 1) && nah(bel[1].zl[1], +z[2], 1), JSON.stringify(bel));
+    const farbe = v => v >= 90 ? null : rgb(v >= 60 ? '#30D158' : v >= 30 ? '#FFD60A' : '#FF453A'), gleichF = (f, v, art) => art === 'belastung' ? f === rgb(FAM.belastung[0]) : farbe(v) ? f === farbe(v) : /#kp-sig/.test(f);
+    const pruef = (q, art) => q.n === 7 && q.kreise === 0 && q.text === String(q.p) && nah(q.hoch, Math.max(q.p, 6.7), 0.3) && nah(q.kappe, Math.max(q.p, 6.7), 0.3) && gleichF(q.a, q.p, art) && gleichF(q.z, q.p, art) && q.vor.every(v => !v || gleichF(v[1], v[0], art));
+    const h = await page.evaluate(B => { const f = eval(B); return [...document.querySelectorAll('#v-heute .tr-k')].map(b => [b.dataset.v, f(b), b.innerText]); }, '(' + KAPPEN + ')');
+    p.ok('Heute: Erholung, Schlaf, Belastung in dieser Folge, Balken und Kappe so hoch wie die Zahl, Farbe nach der Stufe, ohne Prozent', h.map(q => q[0]).join() === 'erholung,schlaf,belastung' && h.every(q => pruef(q[1], q[0])) && !h.some(q => /%/.test(q[2])), JSON.stringify(h));
+    const bel = h.find(q => q[0] === 'belastung');
+    p.ok('… das Ziel der Belastung steht als Satz darunter, kein Band und keine Linie im Bild', !!bel && /Ziel \d+–\d+/.test(bel[2]), JSON.stringify(bel));
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs button[data-v="erholung"]'); await kurz(page, 300);
-    const seite = B => page.evaluate(B => { const s = document.querySelector('#v-gewicht svg .tr-bg'); return s ? eval(B)(s.closest('svg').parentElement) : null; }, '(' + B + ')');
-    const alle = [], erh = await seite(BOGEN);
-    for (let i = 0; i < 11; i++) { alle.push(await seite(BOGEN)); await page.evaluate(() => { const b = document.querySelector('#v-gewicht [data-g="prev"]'); if (b) b.click(); }); await kurz(page, 60); }
+    const seite = B => page.evaluate(B => { const s = document.querySelector('#v-gewicht .er-kopf'); return s && s.querySelector('.kp') ? eval(B)(s) : null; }, '(' + B + ')');
+    const alle = [], erh = await seite(KAPPEN);
+    for (let i = 0; i < 11; i++) { alle.push(await seite(KAPPEN)); await page.evaluate(() => { const b = document.querySelector('#v-gewicht [data-g="prev"]'); if (b) b.click(); }); await kurz(page, 60); }
     const da = alle.filter(Boolean), stufen = new Set(da.map(q => q.p >= 90 ? 3 : q.p >= 60 ? 2 : q.p >= 30 ? 1 : 0));
-    p.ok('Erholung, elf Nächte: jeder Bogen stimmt mit seiner Zahl, mindestens drei Stufen dabei', da.length === 11 && da.every(q => pruef(q, 'erholung')) && stufen.size >= 3 && erh.p === h.find(q => q[0] === 'erholung')[1].p, JSON.stringify([...stufen]) + JSON.stringify(da.filter(q => !pruef(q, 'erholung'))));
-    await page.click('#v-gewicht .subtabs button[data-v="belastung"]'); await kurz(page, 300); const b2 = await seite(BOGEN);
-    p.ok('Kopf der Belastung: Füllung, Punkt und Ziel wie auf Heute', !!b2 && pruef(b2, 'belastung') && b2.p === bel[1].p && !!b2.zl && nah(b2.zl[0], +z[1], 1) && nah(b2.zl[1], +z[2], 1), JSON.stringify(b2));
+    p.ok('Erholung, elf Nächte: Balken und Kappe stimmen mit der Zahl, mindestens drei Stufen dabei', da.length === 11 && da.every(q => pruef(q, 'erholung')) && stufen.size >= 3 && erh.p === h.find(q => q[0] === 'erholung')[1].p, JSON.stringify([...stufen]) + JSON.stringify(da.filter(q => !pruef(q, 'erholung'))));
+    /* Die Balken davor sind wirklich die Nächte davor: Nacht i zeigt an Stelle 5 − j die Zahl der Nacht i + 1 + j */
+    p.ok('… die sechs Balken davor sind die Zahlen der sechs Nächte davor', [0, 1, 2, 3, 4].every(i => [0, 1, 2, 3, 4, 5].every(j => { const v = da[i].vor[5 - j], n = da[i + 1 + j]; return !n || (v && nah(v[0], Math.max(n.p, 6.7), 0.3)); })), JSON.stringify([da[0].vor, da.map(q => q.p)]));
+    await page.click('#v-gewicht .subtabs button[data-v="belastung"]'); await kurz(page, 300); const b2 = await seite(KAPPEN);
+    p.ok('Kopf der Belastung: Balken und Kappe wie auf Heute', !!b2 && pruef(b2, 'belastung') && JSON.stringify(b2) === JSON.stringify(bel[1]), JSON.stringify(b2));
   }
 
   /* 3. Blatt eines Werts gegen die Handrechnung: 4 Wochen (seit 6A, vorher 30 Tage). Minuten: 25 × 30 + 90 + 12 + 120 = 972 / 28 = 34,7 → 35. Schritte: 26 × 10.000 + 4.000 + 16.000 = 280.000 / 28 = 10.000 */

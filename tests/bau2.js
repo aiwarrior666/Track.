@@ -35,7 +35,7 @@ lauf(async () => {
     const y = () => page.evaluate(() => { const v = document.querySelector('#v-heute .vw'); return v ? Math.round(v.getBoundingClientRect().top) : null; });
     const a = await y(); await kurz(page, 2200); const b = await y();
     p.ok('1. Vitalwerte springen nicht, wenn der Stress geladen ist', a != null && a === b, 'beim Laden ' + a + ', danach ' + b);
-    p.ok('1. danach steht der Stress in der Karte', await page.evaluate(() => !!document.querySelector('#v-heute .st-card.st-kB svg path.st-l')));
+    p.ok('1. danach steht der Stress in der Karte', await page.evaluate(() => !!document.querySelector('#v-heute .st-card .st-mini svg path.st-l')));
     if (fehler.length) p.ok('1. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }
@@ -50,10 +50,9 @@ lauf(async () => {
       const d = await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color);
       p.ok('2. Titelpunkt blau (' + b + ')', d === 'rgb(59, 130, 246)', d); }
     await bereich(page, 'heute'); await kurz(page);
-    /* Farbe des Werts am Bogen (--t1, auch bei 0 % gesetzt) und das Blau der Leiste auf der Seite Belastung */
-    const bel = await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute .tr-k[data-v="belastung"]')).getPropertyValue('--t1').trim());
-    const blau = c => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ''); return !!m && parseInt(m[3], 16) > parseInt(m[1], 16) + 60; };
-    p.ok('2. Bogen der Belastung blau (kein Orange mehr)', blau(bel), bel);
+    /* Farbe der Kappe von heute (auch bei 0 gezeichnet) */
+    const bel = await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute .tr-k[data-v="belastung"] .kp-k.heute')).fill);
+    p.ok('2. Kappe der Belastung im Blau ihrer Familie (kein Orange)', bel === 'rgb(10, 132, 255)', bel);
     if (fehler.length) p.ok('2. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }
@@ -75,14 +74,14 @@ lauf(async () => {
     await browser.close();
   }
 
-  /* 5. Bögen (seine Wahl 1A): überall der Dreiviertel-Bogen; die Seite Belastung bekommt oben die Kopf-Karte wie die Erholung (Bogen links, Wort und Satz rechts) */
+  /* 5. Köpfe von Erholung und Belastung: dieselbe Karte (seit v357 Zahl und Kappen links, bis v356 Dreiviertel-Bogen), Wort und Satz rechts; nirgends mehr ein Bogen */
   {
     const { browser, page, fehler } = await auf();
-    const dreiviertel = sel => page.evaluate(q => { const b = document.querySelector(q); return !!b && /^188\.5 /.test(b.getAttribute('stroke-dasharray') || ''); }, sel);
+    const kappen = sel => page.evaluate(q => { const b = document.querySelector(q); return !!b && b.querySelectorAll('.kp-b').length === 7 && /^\d+$/.test(b.querySelector('b').textContent) && !document.querySelector('#v-gewicht circle[stroke-dasharray], .tr-bg, .tr-fg'); }, sel);
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs [data-v="erholung"]'); await kurz(page, 400);
-    p.ok('5. Kopf der Erholung: Dreiviertel-Bogen (kein voller Ring)', await dreiviertel('#v-gewicht .er-kopf .er-ring .tr-bg'));
+    p.ok('5. Kopf der Erholung: Zahl und sieben Kappen, kein Bogen und kein Ring', await kappen('#v-gewicht .er-kopf .kp'));
     await page.click('#v-gewicht .subtabs [data-v="belastung"]'); await kurz(page, 400);
-    p.ok('5. Kopf der Belastung: Karte mit Dreiviertel-Bogen, Wort und Satz', await dreiviertel('#v-gewicht .bl-hero.er-kopf .er-ring .tr-bg') && await page.evaluate(() => { const k = document.querySelector('#v-gewicht .bl-hero .er-kt'); return !!k && !!k.querySelector('b').textContent && !!k.querySelector('.sub').textContent; }));
+    p.ok('5. Kopf der Belastung: Karte mit Zahl und Kappen, Wort und Satz', await kappen('#v-gewicht .bl-hero.er-kopf .kp') && await page.evaluate(() => { const k = document.querySelector('#v-gewicht .bl-hero .er-kt'); return !!k && !!k.querySelector('b').textContent && !!k.querySelector('.sub').textContent; }));
     p.ok('5. keine Leiste mehr auf der Seite Belastung', await page.evaluate(() => !document.querySelector('#v-gewicht .bl-ls')));
     if (fehler.length) p.ok('5. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
@@ -136,9 +135,9 @@ lauf(async () => {
   {
     const { browser, page, fehler } = await auf();
     await bereich(page, 'heute'); await kurz(page);
-    p.ok('8. Bögen auf Heute heißen Belastung, Erholung, Schlafscore', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' ') === 'Belastung Erholung Schlafscore', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' '));
+    p.ok('8. die drei Werte auf Heute heißen Erholung, Schlafscore, Belastung (Folge seit v357)', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' ') === 'Erholung Schlafscore Belastung', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' '));
     p.ok('8. Abschnitt Stress heißt Stress', await page.evaluate(() => [...document.querySelectorAll('#v-heute h2.sec')].some(h => h.textContent === 'Stress')));
-    const sichtbar = async ort => { const t = await page.evaluate(() => document.body.innerText); const m = t.match(/.{0,40}(Whoop|WHOOP|Bevel|Oura|Garmin|Strava|Stride(?:Age|Recovery|Load|Sleep|Stress)).{0,40}/); return m ? ort + ': „' + m[0] + '“' : ''; };
+    const sichtbar = async ort => { const t = await page.evaluate(() => document.body.innerText); const m = t.match(/.{0,40}(Whoop|WHOOP|Bevel|Oura|Garmin|Strava|Stride(?:Recovery|Load|Sleep|Stress)).{0,40}/); return m ? ort + ': „' + m[0] + '“' : ''; };
     const funde = [];
     for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) {
       await bereich(page, b); await kurz(page); if (v) { await page.click('#v-' + b + ' .subtabs [data-v="' + v + '"]'); await kurz(page, 350); }

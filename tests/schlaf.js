@@ -142,9 +142,9 @@ lauf(async () => {
     await bereich(page, 'heute');
     /* sein Wort 19.12. abends: Vitalwerte einzeln verschiebbar, eigene Schlüssel (Prüfer 19.12.: vorher alle „gw-undefined“) */
     gleich('Vitalwerte: je Kachel ein eigener Block', await page.$$eval('#v-heute .vw .gwk', l => l.map(b => b.dataset.blk)), ['vw-nq', 'vw-nv', 'vw-sl']);
-    gleich('Heute: Karte Stress mit 100 hoch, höchster 100, niedrigster 15, Ø 60', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['100', 'hoch', ['100', '15', '60']]);
+    gleich('Heute: Karte Stress mit 100 angespannt und der Linie, ohne Höchster, Tiefster, Ø (v357)', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl', l => l.length), await page.$$eval('#v-heute .st-card .st-mini .st-l', l => l.length)], ['100', 'angespannt', 0, 1]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-    gleich('Blatt Stress: Bogen mit 100, Zeit je Stufe 56, 8 und 36 %', [await text(page, '#an-title'), await text(page, '#an-body .st-bogen b'), await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent))], ['Stress', '100', ['56%', '8%', '36%']]);
+    gleich('Blatt Stress: 100 frei ohne Bogen, Zeit je Stufe 1:05, 0:15 und 1:40', [await text(page, '#an-title'), await text(page, '#an-body .hero .num'), await text(page, '#an-body .st-wort'), await page.$$eval('#an-body circle, #an-body .st-zz', l => l.length), await page.$$eval('#an-body .st-zeit .fig', l => l.map(b => b.innerText.replace(/\s+/g, ' ')))], ['Stress', '100', 'angespannt', 0, ['1:05 ruhig', '0:15 erhöht', '1:40 angespannt']]);
     /* Prüfer 19.12.: Ein Kommentar verschluckte die halbe Zeile (letzter Puls, Satz fehlten, alles stand in einem Raster); die Karte auf der Seite Belastung tat nichts */
     gleich('Blatt Stress: letzter Puls, Satz, Linie des Tages und Zeit je Stufe untereinander (nicht im Raster der Kacheln)', await page.evaluate(() => { const f = document.querySelector('#an-body .figs');
       return [!!f && /Letzter Puls · 10:55/.test(f.textContent), !!document.querySelector('#an-body > .st-satz'), !!document.querySelector('#an-body > .st-tag'), !!document.querySelector('#an-body > .st-zeit')]; }), [true, true, true, true]);
@@ -541,29 +541,29 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 12), skript: huelle, daten: daten(kp) });
     await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stress', hr: [[a, 60], [a + 3e5, 95], [a + 6e5, 60]], hz: [[a + 42e4, 40]], hv: [], st: [] }), a8); await page.waitForTimeout(150);
     await bereich(page, 'heute'); await page.waitForTimeout(100);
-    const karte = () => page.evaluate(() => { const c = document.querySelector('#v-heute .st-card'); return c ? [c.querySelector('.st-z b').textContent, [...c.querySelectorAll('.st-zl b')].map(b => b.textContent).join(' '), (c.querySelector('.st-mini .st-l').getAttribute('d').match(/[ML]/g) || []).length + (c.querySelector('.st-mini .st-l').getAttribute('d').match(/C/g) || []).length] : null; });
+    const karte = () => page.evaluate(() => { const c = document.querySelector('#v-heute .st-card'); return c ? [c.querySelector('.st-z b').textContent, (c.querySelector('.st-mini .st-l').getAttribute('d').match(/[ML]/g) || []).length + (c.querySelector('.st-mini .st-l').getAttribute('d').match(/C/g) || []).length] : null; });
     const k1 = await karte(), x1 = (await gespeichert(page)).T.kp[TK];
-    gleich('jede Messung ein Punkt: jetzt 21 (8:10 mit der HRV von 8:07), höchster 31, niedrigster 15, Ø 22; drei Punkte in der Linie', k1, ['21', '31 15 22', 3]);
+    gleich('jede Messung ein Punkt: jetzt 21 (8:10 mit der HRV von 8:07), drei Punkte in der Linie (höchster 31, niedrigster 15, Ø 22: in der Zeile darunter gespeichert)', k1, ['21', 3]);
     gleich('Gegenfall: Ø und Minuten nach Zeit gewichtet (Ø 22; 15 min gering, 0 mittel)', [x1.sz, x1.sm], [[22, 22, null, 31, 15], [15, 0, 0]]);
     await page.clock.runFor(6e3); await page.waitForTimeout(50);   // der Takt fragt das Neue nach (stressN), die Antwort bringt 8:11
     await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stressN', hr: [[a + 66e4, 95]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
-    gleich('neue Messung um 8:11: die Zahl springt sofort auf 24, vier Punkte', (await karte()).filter((_, i) => i !== 1), ['24', 4]);
+    gleich('neue Messung um 8:11: die Zahl springt sofort auf 24, vier Punkte', await karte(), ['24', 4]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
   /* Dichte Messungen (alle 10 s, 8:00–12:00 = 1440) mit einem Ausschlag (10:00 bis 10:05 Puls 130, sonst 60 → 22; ein einzelner von 10 s ginge in der Glättung unter: höchster 23): Die Linie zeichnet höchstens zwei Punkte je Spalte
-     (Karte 140, Blatt 360 breit), der Ausschlag bleibt sichtbar; Zahl, Höchster und Niedrigster rechnen mit jeder Messung. Gegenfall: wenige Messungen werden nicht ausgedünnt (oben, drei Punkte). */
+     (Karte 326, Blatt 330 breit), der Ausschlag bleibt sichtbar; Zahl, Höchster und Niedrigster rechnen mit jeder Messung. Gegenfall: wenige Messungen werden nicht ausgedünnt (oben, drei Punkte). */
   {
     const kp = naechte(); kp[TK].nq = 50; const a8 = new Date(2026, 11, 9, 8, 0).getTime();
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(kp) });
     await page.evaluate(a => { const hr = []; for (let t = a; t < a + 4 * 36e5; t += 1e4) hr.push([t, t >= a + 2 * 36e5 && t < a + 2 * 36e5 + 3e5 ? 130 : 60]); window.TrackHuelle.nacht({ tag: 'stress', hr, hv: [], st: [] }); }, a8); await page.waitForTimeout(200);
     await bereich(page, 'heute'); await page.waitForTimeout(100);
     const zaehl = sel => page.evaluate(q => { const d = document.querySelector(q).getAttribute('d'), n = (d.match(/[MLC]/g) || []).length, ys = (d.match(/-?[\d.]+ -?[\d.]+/g) || []).map(x => +x.split(' ')[1]); return [n, Math.min(...ys)]; }, sel);
-    const k = await zaehl('#v-heute .st-card .st-mini .st-l'), zl = await text(page, '#v-heute .st-card .st-zl b');
+    const k = await zaehl('#v-heute .st-card .st-mini .st-l');
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
     const b = await zaehl('#an-body .st-tag .st-l');
-    /* Y in der Karte: 44 − 2 − 65 ÷ 100 · 40 = 16; im Blatt 120 − 4 − 65 ÷ 100 · 112 = 43,2 */
-    gleich('1440 Messungen: Karte höchstens 281, Blatt höchstens 721 Punkte; der Ausschlag 78 ist in beiden Linien (oberster Punkt)', [k[0] <= 281, k[1] <= 16.1, b[0] <= 721, b[1] <= 43.3], [true, true, true, true]);
+    /* Y in der Karte: 72 − 8 − 65 ÷ 100 · 60 = 25; im Blatt 120 − 4 − 65 ÷ 100 · 112 = 43,2 */
+    gleich('1440 Messungen: Karte höchstens 653, Blatt höchstens 721 Punkte; der Ausschlag 78 ist in beiden Linien (oberster Punkt)', [k[0] <= 653, k[1] <= 25.1, b[0] <= 721, b[1] <= 43.3], [true, true, true, true]);
     gleich('… Höchster 71 und Niedrigster 15 aus allen Messungen', zl.split(' | ').slice(0, 2), ['71', '15']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
@@ -588,15 +588,15 @@ lauf(async () => {
       await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const r = await page.evaluate(() => { const s = document.querySelector('#an-body .st-tag svg'), z = q => [...s.querySelectorAll(q)].map(e => [Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]);
         const k = document.querySelector('#an-body .st-tag').getBoundingClientRect(), zt = document.querySelector('#an-body .st-zeit').getBoundingClientRect(), sy = [...s.querySelectorAll('g.st-sy')];
-        return { fl: z('rect.st-bd'), sym: sy.map(e => e.classList[1]), kanten: s.querySelectorAll('rect.st-bk').length, worte: s.querySelectorAll('text.st-bt, text.st-nt').length,
+        return { fl: z('rect.st-bk:not(.bett)'), flaechen: s.querySelectorAll('rect.st-bd, rect.st-nacht').length, sym: sy.map(e => e.classList[1]), kanten: s.querySelectorAll('rect.st-bk').length, worte: s.querySelectorAll('text.st-bt, text.st-nt').length,
           linien: s.querySelectorAll('path.st-l').length, abstand: Math.round(zt.top - k.bottom), imBild: sy.every(e => { const b = e.getBoundingClientRect(); return b.top >= k.top && b.bottom <= k.bottom && b.left >= k.left && b.right <= k.right; }) }; });
       await browser.close(); return [r, fehler.length]; };
     const m = await blatt({ luecke: true, zt: [[a8 + 2.5 * H, a8 + 3 * H]] });
-    gleich('Blatt Stress: Flächen genau über dem Training (10:30–11:00) und über der Zeit ohne Messung (8:55–10:00)', [m[0].fl, m[1]], [[[122.6, 14.9], [144.4, 6.9]], 0]);
-    gleich('… Symbole Mond, Uhr und Hantel über dem Feld und in der Karte, je Zeitraum eine Kante, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['mond', 'uhr', 'tr'], 3, 0, 1, true]);
+    gleich('Blatt Stress: Leiste genau so lang wie das Training (10:30–11:00) und die Zeit ohne Messung (8:55–10:00), keine Fläche hinter der Linie (v357)', [m[0].fl, m[0].flaechen, m[1]], [[[122.6, 14.9], [144.4, 6.9]], 0, 0]);
+    gleich('… Symbole Bett, Uhr und Hantel unter der Linie und in der Karte, je Zeitraum eine Leiste, keine Wörter, eine Linie', [m[0].sym, m[0].kanten, m[0].worte, m[0].linien, m[0].imBild], [['bett', 'uhr', 'tr'], 3, 0, 1, true]);
     gleich('… 12 px zwischen Tageslinie und der Karte „Hoch, Mittel, Gering“', m[0].abstand, 12);
-    const nurMond = async (n, o) => { const g = await blatt(o); gleich('Gegenfall: ' + n + ' → nur der Mond über dem Schlaf, keine Fläche', [g[0].fl, g[0].sym, g[0].kanten, g[0].linien, g[1]], [[], ['mond'], 1, 1, 0]); };
-    await nurMond('durchgehend gemessen, kein Training'); { const g = await blatt({ ab8: true }); gleich('Uhr nach dem Aufwachen abgelegt: Fläche vom Aufwachen bis zur ersten Messung, nicht über dem Schlaf', [g[0].fl, g[0].sym, g[0].kanten, g[1]], [[[73.3, 36.7]], ['mond', 'uhr'], 2, 0]); } await nurMond('30 Minuten Gehen mit ruhigem Puls', { gehen: true });
+    const nurMond = async (n, o) => { const g = await blatt(o); gleich('Gegenfall: ' + n + ' → nur das Bett unter dem Schlaf', [g[0].fl, g[0].sym, g[0].kanten, g[0].linien, g[1]], [[], ['bett'], 1, 1, 0]); };
+    await nurMond('durchgehend gemessen, kein Training'); { const g = await blatt({ ab8: true }); gleich('Uhr nach dem Aufwachen abgelegt: Fläche vom Aufwachen bis zur ersten Messung, nicht über dem Schlaf', [g[0].fl, g[0].sym, g[0].kanten, g[1]], [[[73.3, 36.7]], ['bett', 'uhr'], 2, 0]); } await nurMond('30 Minuten Gehen mit ruhigem Puls', { gehen: true });
     gleich('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche bleibt so lang wie das Training', (await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 }))[0].fl, [[144.4, 6.9]]);
     gleich('Lauf aus Health: Fläche über dem Lauf', (await blatt({ lauf: [a8 + 3.25 * H, a8 + 3.25 * H + 12e5] }))[0].fl, [[154.7, 4.6]]);
     const g5 = await blatt({ dicht: true }); gleich('Training, das nur die Uhr kennt (dicht gemessen): Fläche mit Hantel', [g5[0].fl, g5[0].sym], [[[123.8, 4.6]], ['mond', 'tr']]);
@@ -621,7 +621,7 @@ lauf(async () => {
   }
   /* 14e. Lücke vor dem Einschlafen, Audit 20./21.12. (Fund T1b-11): Bett erst nach Mitternacht (Schlaf 01:00–07:00), jetzt 08:00. Puls 00:00, 00:05, 00:10 (wach), dann die Uhr
           50 Minuten am Ladegerät, ab 01:05 wieder alle 5 min. Seit v341 bekommt die Lücke keine Fläche mehr (sein Wort 24.12.: nur Training und Schlaf; v321 bis v340 „ohne Uhr“).
-          Gegenfall: Uhr durchgehend am Arm (00:00–00:55 alle 5 min) → keine Fläche, nur der Mond. */
+          Gegenfall: Uhr durchgehend am Arm (00:00–00:55 alle 5 min) → keine Leiste „ohne Uhr“, nur das Bett. */
   {
     const U = (h, m) => new Date(2026, 11, 9, h, m).getTime(), kp = naechte(); kp[TK] = Object.assign(kp[TK], { nq: 50, na: U(1, 0), nb: U(7, 0), sl: 340 });
     const blatt = async durch => {
@@ -629,10 +629,10 @@ lauf(async () => {
       const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 8, 0), skript: huelle, daten: daten(kp) });
       await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [], hv: [], st: [] }), hr); await page.waitForTimeout(150);
       await bereich(page, 'heute'); await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-      const r = await page.evaluate(() => { const sv = document.querySelector('#an-body .st-tag svg'); return [[...sv.querySelectorAll('rect.st-bd')].map(e => [e.classList[1], Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]), [...sv.querySelectorAll('g.st-sy')].map(e => e.classList[1])]; });
+      const r = await page.evaluate(() => { const sv = document.querySelector('#an-body .st-tag svg'); return [[...sv.querySelectorAll('rect.st-bk:not(.bett)')].map(e => [e.classList[1], Math.round(+e.getAttribute('x') * 10) / 10, Math.round(+e.getAttribute('width') * 10) / 10]), [...sv.querySelectorAll('g.st-sy')].map(e => e.classList[1])]; });
       await browser.close(); return r.concat([fehler]); };
-    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: keine Fläche, nur der Mond', await blatt(false), [[], ['mond'], []]);
-    gleich('Gegenfall: Uhr durchgehend am Arm → keine Fläche, nur der Mond', await blatt(true), [[], ['mond'], []]);
+    gleich('Uhr 50 Minuten vor dem Einschlafen abgelegt: keine Leiste „ohne Uhr“, nur das Bett', await blatt(false), [[], ['bett'], []]);
+    gleich('Gegenfall: Uhr durchgehend am Arm → keine Leiste „ohne Uhr“, nur das Bett', await blatt(true), [[], ['bett'], []]);
   }
   /* 14f. Blatt Stress, Audit 20./21.12. (Funde T2a-2, T2a-1). Daten wie in 14 (8:00 Puls 60, 8:05 Puls 95, 8:10 Puls 60), jetzt 8:12.
           Ablesen: Tipp auf die Kurve zeigt das Schild; kommt danach eine neue Messung (8:11), zeichnet das Blatt neu und das Schild bleibt stehen (bis v320 war es weg).
@@ -647,7 +647,7 @@ lauf(async () => {
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
       const farben = await page.evaluate(() => { const rgb = e => { const c = getComputedStyle(e).color, m = c.match(/[\d.]+/g).slice(0, 3).map(Number); return /^color\(/.test(c) ? m.map(v => v * 255) : m; };
-        document.body.insertAdjacentHTML('beforeend', '<span id="__st"><b class="st-zl"><b class="st0">1</b><b class="st1">1</b></b></span>'); const r = [...document.querySelectorAll('#__st b b')].map(rgb); document.querySelector('#__st').remove(); return r; });
+        return [...document.querySelectorAll('#v-heute .st-card .st-z span')].map(rgb); });
       const kontrast = farben.map(c => hell ? 1.05 / (lum(c) + 0.05) : (lum(c) + 0.05) / 0.05);
       await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const schild = () => page.evaluate(() => [...document.querySelectorAll('#an-body .g-scrub text')].map(t => t.textContent).join(' '));
@@ -655,13 +655,13 @@ lauf(async () => {
       const vor = await schild(), hap0 = await page.evaluate(() => window.__post.filter(m => m.art === 'haptik').length);
       await page.clock.runFor(6e3); await page.waitForTimeout(50);
       await page.evaluate(a => window.TrackHuelle.nacht({ tag: 'stressN', hr: [[a + 66e4, 95]], hz: [], hv: [], st: [] }), a8); await page.waitForTimeout(150);
-      const hap = await page.evaluate(() => window.__post.filter(m => m.art === 'haptik').length) - hap0, balken = await page.evaluate(() => [...document.querySelectorAll('#an-body .st-zz em')].map(e => getComputedStyle(e).backgroundColor));
-      const r = [vor, await schild(), await page.evaluate(() => JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts).length), fehler.length]; await browser.close(); return [r, kontrast, hap, balken]; };
+      const hap = await page.evaluate(() => window.__post.filter(m => m.art === 'haptik').length) - hap0;
+      const r = [vor, await schild(), await page.evaluate(() => JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts).length), fehler.length]; await browser.close(); return [r, kontrast, hap]; };
     const m = await blatt(true, true), g = await blatt(false, false);
     p.ok('abgelesener Wert bleibt nach einer neuen Messung stehen (Blatt hat danach vier Punkte)', m[0][0] !== '' && m[0][1] === m[0][0] && m[0][2] === 4 && m[0][3] === 0, JSON.stringify(m[0]));
     gleich('Gegenfall: nichts abgelesen → kein Schild, Blatt zeichnet neu', g[0], ['', '', 4, 0]);
     gleich('zweiter Durchgang (zweit4-1): das wieder hingestellte Schild schickt keinen Haptik-Impuls', m[2], 0);
-    p.ok('Gegenfall dunkel: „gering“ und „mittel“ bleiben hell (über 7 : 1 gegen Schwarz)', g[1].every(k => k >= 7), g[1].map(k => k.toFixed(2)).join(' · '));
+    p.ok('Das Wort („ruhig“, „erhöht“, „angespannt“) ist gut lesbar, seit v357 grau statt farbig (über 7 : 1 gegen Schwarz)', g[1].length === 1 && g[1].every(k => k >= 7), g[1].map(k => k.toFixed(2)).join(' · '));
   }
   /* 14g. Stress des Tages löst die Sicherung von selbst nicht aus (Audit 21.12., T6-2). iPhone-App mit Sicherung (info mit sicherung), nichts eingetragen; dann kommt der Stress
           des Tages und wird gespeichert (sz). Nach 305 s (die App wartet fünf Minuten nach einer Änderung): keine Sicherung. Am Stand v320 ging eine hinaus. Gegenfall: sz steht im Speicher. */
@@ -679,7 +679,7 @@ lauf(async () => {
   /* 14h. Messung von gestern in der Antwort (seine Bilder 23.12.: Die Linie stand um ihre eigene Breite rechts neben der Karte). Health liefert zu „ab Mitternacht“ auch eine Messung, die
           davor begann und danach endete. Bis v333 nahm die Zeichnung den Tag der ersten Messung als Tagesanfang: alles lag 140 (Karte) und 330 (Blatt) zu weit rechts, und der Wert von gestern
           zählte bei Höchster und Ø mit. Hier: 8.12. 23:58 Puls 113 (Ruhepuls 50, Pulsmax 190: 45 % → 93), dann 00:02 bis 07:32 alle 5 min Puls 60 (9), jetzt 07:36.
-          Richtig: letzter Punkt bei 452 ÷ 1440 · 140 = 43,9 und · 330 = 103,6, Höchster 9. Dasselbe, wenn die alte Messung erst mit dem Nachladen (stressN) kommt.
+          Richtig: letzter Punkt bei 452 ÷ 1440 · 326 = 102,3 (Karte, seit v357 über die ganze Breite) und · 330 = 103,6, Höchster 9. Dasselbe, wenn die alte Messung erst mit dem Nachladen (stressN) kommt.
           Gegenfall: eine Messung genau um 00:00 gehört zu heute und zählt. */
   {
     const kp = naechte(); kp[TK].nq = 50; const m0 = new Date(2026, 11, 9, 0, 0).getTime(), M = 6e4;
@@ -690,18 +690,18 @@ lauf(async () => {
       if (spaet) { await page.clock.runFor(6e3); await page.waitForTimeout(50); await page.evaluate(h => window.TrackHuelle.nacht({ tag: 'stressN', hr: h, hv: [], hz: [], st: [] }), [erste, [m0 + 454 * M, 60]]); await page.waitForTimeout(150); }
       await bereich(page, 'heute'); await page.waitForTimeout(100);
       const k = await page.evaluate(() => { const c = document.querySelector('#v-heute .st-card').getBoundingClientRect(), l = document.querySelector('#v-heute .st-card .st-l'), r = l.getBoundingClientRect(), b = l.getBBox();
-        return [Math.round((b.x + b.width) * 10) / 10, r.left >= c.left && r.right <= c.right, document.querySelector('#v-heute .st-card .st-zl b').textContent]; });
+        return [Math.round((b.x + b.width) * 10) / 10, r.left >= c.left && r.right <= c.right]; });
       await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
       const b = await page.evaluate(() => { const p = JSON.parse(document.querySelector('#an-body .st-tag svg').dataset.pts); return [Math.round(p[0][0] * 10) / 10, Math.round(p[p.length - 1][0] * 10) / 10]; });
       const sz = (await gespeichert(page)).T.kp[TK].sz; await browser.close(); return [...k, ...b, sz[3], fehler.length]; };
     const g = [m0 - 2 * M, 113];
-    gleich('Messung von gestern 23:58: die Linie liegt in der Karte und im Blatt an ihrer Uhrzeit, Höchster nur von heute', await karte(g), [43.9, true, '15', 0.5, 103.6, 15, 0]);
-    gleich('… auch wenn sie erst beim Nachladen kommt', await karte(g, true), [44.1, true, '15', 0.5, 104, 15, 0]);
-    gleich('Gegenfall: eine Messung um 00:00 gehört zu heute', await karte([m0, 113]), [43.9, true, '100', 0, 103.6, 100, 0]);
+    gleich('Messung von gestern 23:58: die Linie liegt in der Karte und im Blatt an ihrer Uhrzeit, Höchster nur von heute', await karte(g), [102.3, true, 0.5, 103.6, 15, 0]);
+    gleich('… auch wenn sie erst beim Nachladen kommt', await karte(g, true), [102.8, true, 0.5, 104, 15, 0]);
+    gleich('Gegenfall: eine Messung um 00:00 gehört zu heute', await karte([m0, 113]), [102.3, true, 0, 103.6, 100, 0]);
   }
   /* 14c. Tageslinie am Tag der Zeitumstellung, Audit 20./21.12. (Fund T1b-5), Zone Europe/Berlin. So 25.10.2026 hat 25 Stunden: Messungen in Ruhe 17:00–23:45 Winterzeit
           alle 5 min, jetzt 23:50. Die Linie teilt den Tag durch seine wahre Länge: 18:00 Uhr liegt 19 Stunden nach Mitternacht → X = 19 ÷ 25 × 330 = 250,8, genau über der
-          Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 326,7, also im Bild; auf der Karte von Heute (140 breit) bei 138,6. Am Stand v320 (feste 24 Stunden):
+          Beschriftung „18:00“; der letzte Punkt (23:45, 24,75 Std) bei 326,7, also im Bild; auf der Karte von Heute (326 breit seit v357) bei 24,75 ÷ 25 × 326 = 322,7. Am Stand v320 (feste 24 Stunden, Karte 140 breit):
           Punkt bei 285, Beschriftung bei 270, letzter Punkt bei 371,3 (rechts aus der Karte), auf Heute 144,4.
           So 28.3.2027 hat 23 Stunden: 12:00 Uhr liegt 11 Stunden nach Mitternacht → X = 11 ÷ 23 × 330 = 157,8 (v320: Punkt 165, Beschriftung 180).
           Gegenfall: ein gewöhnlicher Tag (9.12.2026): 12:00 Uhr bei 180,0 und über „12:00“, wie bisher. */
@@ -720,7 +720,7 @@ lauf(async () => {
     };
     const reihe = (a, b) => { const l = []; for (let t = a; t <= b; t += 3e5) l.push([t, 60]); return l; };
     let r = await zeig(Date.UTC(2026, 9, 25, 22, 50), '2026-10-25', Date.UTC(2026, 9, 24, 21, 30), reihe(Date.UTC(2026, 9, 25, 16, 0), Date.UTC(2026, 9, 25, 22, 45)));
-    gleich('25-Stunden-Tag: Punkt von 18:00 über der Beschriftung „18:00“ (250,8), letzter Punkt im Bild (326,7), auf Heute 138,6', [r.z.p['18:00'], r.z.t['18:00'], r.z.letzter, r.mini, r.fehler], [250.8, 250.8, 326.7, 138.6, []]);
+    gleich('25-Stunden-Tag: Punkt von 18:00 über der Beschriftung „18:00“ (250,8), letzter Punkt im Bild (326,7), auf Heute 322,7', [r.z.p['18:00'], r.z.t['18:00'], r.z.letzter, r.mini, r.fehler], [250.8, 250.8, 326.7, 322.7, []]);
     r = await zeig(Date.UTC(2027, 2, 28, 10, 5), '2027-03-28', Date.UTC(2027, 2, 27, 22, 30), reihe(Date.UTC(2027, 2, 28, 6, 0), Date.UTC(2027, 2, 28, 10, 0)));
     gleich('23-Stunden-Tag: Punkt von 12:00 über der Beschriftung „12:00“ (157,8)', [r.z.p['12:00'], r.z.t['12:00'], r.fehler], [157.8, 157.8, []]);
     r = await zeig(Date.UTC(2026, 11, 9, 11, 5), '2026-12-09', Date.UTC(2026, 11, 8, 22, 30), reihe(Date.UTC(2026, 11, 9, 7, 0), Date.UTC(2026, 11, 9, 11, 0)));

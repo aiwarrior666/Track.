@@ -63,9 +63,9 @@ lauf(async () => {
     await bereich(page, 'heute'); gleich('Heute: Vitalwerte, Schlaf wie die große Zahl beim Schlaf', [await page.$$eval('#v-heute .vw .gwk > .nw-n', l => l.map(b => b.textContent)), await text(page, '#v-heute .vw .gwk[data-v="sl"] b')],
       [['Atemfrequenz', 'Ruhepuls', 'HRV', 'SpO₂', 'Temperatur', 'Schlaf', 'Gewicht'], '6:50Std']);   // seit Bausitzung 2 (6B) steht Gewicht im selben Raster
     /* Seine Wahl B 19.12.: Schlaf zeigt die Phasen der Nacht (vier Stücke, darunter Tief 1:25 und REM 1:35) statt einer Kurve; Erholung, wo es sie gibt, ihre Teile statt Kurve und Satz; Linien leuchten (#g-schein) */
-    /* Seine Wahl 4A 19.12.: oben Erholung und Schlaf(-score) als Bögen, die im Lichtpunkt enden; ohne Puls des Tages keine Belastung; Linie beim Gewicht mit Schein */
-    gleich('Heute: Bögen Erholung und Schlaf, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
-      return [[...document.querySelectorAll('#v-heute .tr-k')].map(k => k.dataset.v), document.querySelectorAll('#v-heute .tr-pkt').length, !document.querySelector('#v-heute .hk-schlaf, #v-heute .hk-erholung'), !g || getComputedStyle(g).filter.includes('g-schein')]; }), [['erholung', 'schlaf'], 2, true, true]);
+    /* Seine Wahl 4A 19.12.: oben Erholung und Schlaf(-score) mit Kappen (bis v356 Bögen); ohne Puls des Tages keine Belastung; Linie beim Gewicht mit Schein */
+    gleich('Heute: Erholung und Schlaf mit Kappen, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
+      return [[...document.querySelectorAll('#v-heute .tr-k')].map(k => k.dataset.v), document.querySelectorAll('#v-heute .kp-k.heute').length, !document.querySelector('#v-heute .hk-schlaf, #v-heute .hk-erholung'), !g || getComputedStyle(g).filter.includes('g-schein')]; }), [['erholung', 'schlaf'], 2, true, true]);
     await bereich(page, 'gewicht');
     /* Fund 3: die Anordnung der Seite Schlaf bleibt gespeichert (E.lay.schlaf) */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.E = Object.assign({}, o.E, { lay: { schlaf: { o: [], h: ['div-ph-card'] } } }); localStorage.setItem('takt.v1', JSON.stringify(o)); });
@@ -487,17 +487,17 @@ lauf(async () => {
     p.ok('v271: keine Karte Erholung auf Heute (seit 19.12. der Bogen oben)', !(await q.$('#v-heute .er')));
     await bereich(q, 'gewicht'); await q.waitForTimeout(150);
     gleich('Gesundheit öffnet bei der letzten Nacht', [await q.evaluate(() => !document.querySelector('#v-gewicht').hidden), await text(q, '#v-gewicht .mnav b')], [true, 'Letzte Nacht']);
-    gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .er-ring b')), soll);
+    gleich('Ring: die eigene Zahl, nur aus der Watch', parseInt(await text(q, '#v-gewicht .kp b')), soll);
     gleich('Ring: Stufe, vier Teile', [await text(q, '#v-gewicht .er-kt b'), await q.$eval('#v-gewicht .er-kopf', e => e.dataset.farbe.split('|'))],
       [['wenig erholt', 'mäßig erholt', 'gut erholt', 'optimal erholt'][rech.erStufe(soll)], ['HRV:aus', 'Ruhepuls:aus', 'Atmung:gut', 'Schlaf']]);
     /* v291: Die Erholung nimmt als Schlaf die geschlafene Zeit der Nacht (REM + Kern + Tief = 410 min) wie die große Zahl darunter, nicht sl (430, alle Schlafzeiten des Tages);
        Gegenfall: Eine Nacht ohne Phasen zählt weiter mit sl (420) */
     gleich('Schlaf in der Erholung = „Geschlafen“ darunter (6:50); Nacht ohne Phasen weiter mit sl', [await q.$eval('#v-gewicht .er-kopf', e => e.dataset.teile.split('|').pop().replace('Schlaf ', '')), await (async () => { await seite(q, 'nacht'); const t = await text(q, '#v-gewicht .n-hero .num'); await seite(q, 'erholung'); return t; })(), rech.erTeile('2026-12-08').teile.find(t => t.q.k === 'sl').v], ['6:50', '6:50', 420]);
     p.ok('Ring in der Farbe der Stufe', await q.evaluate(s => document.querySelector('#v-gewicht .er-kopf').classList.contains('er-s' + s), rech.erStufe(soll)));
-    /* v257 prüfte hier den eigenen Verlauf des vollen Rings; seit Bausitzung 2 (seine Wahl 1A) ist der Kopf ein Dreiviertel-Bogen wie auf Heute, gefüllt in der Farbe der Stufe */
-    p.ok('Bausitzung 2 (1A): Kopf der Erholung ist ein Dreiviertel-Bogen mit Füllung und Endpunkt', await q.evaluate(() => { const r = document.querySelector('#v-gewicht .er-kopf .er-ring'); return !!r && !!r.querySelector('.tr-bg') && !!r.querySelector('.tr-fg') && !!r.querySelector('.tr-pkt') && /188\.5/.test(r.querySelector('.tr-bg').getAttribute('stroke-dasharray')); }));
+    /* v257 prüfte hier den eigenen Verlauf des vollen Rings; seit v357 stehen dort die Kappen wie auf Heute */
+    p.ok('v357: Kopf der Erholung mit sieben Kappen, die von heute hervorgehoben', await q.evaluate(() => { const r = document.querySelector('#v-gewicht .er-kopf .kp'); return !!r && r.querySelectorAll('.kp-b').length === 7 && r.querySelectorAll('.kp-k.heute').length === 1 && !r.querySelector('circle'); }));
     p.ok('v257 (seit 19.12. Ring als Kopf der Seite „Erholung“, seine Wahl 2B): mit derselben Zahl, ohne Tipp, mit dem Satz daneben', await q.evaluate(z => { const e = document.querySelector('#v-gewicht .er-kopf');
-      return !!e && e.tagName === 'DIV' && parseInt(e.querySelector('.er-ring b').textContent) === z && !!e.querySelector('.er-kt > span').textContent; }, soll));
+      return !!e && e.tagName === 'DIV' && parseInt(e.querySelector('.kp b').textContent) === z && !!e.querySelector('.er-kt > span').textContent; }, soll));
     p.ok('keine Whoop-Zeile mehr auf der Nacht-Seite', !(await q.$('#v-gewicht [data-g="whoop"]')) && !(await text(q, '#v-gewicht')).includes('Whoop'));
     /* Server: je Tag die eigene Zahl, die alte Whoop-Zahl bleibt daneben */
     await q.evaluate(() => { window.TrackHuelle.info({ app: '3.8', server: { t: 0, s: 0 }, kalender: 'an' }); window.TrackHuelle.lernplan({ verbunden: true, status: 200, doc: { name: 'lernuhr-heute', geaendert: 1, inhalt: { tag: '2026-12-09', stand: 1, aufgaben: [] } } }); });
@@ -658,7 +658,7 @@ lauf(async () => {
       await info(page);
       gleich('Gegenfall: eine Auskunft ohne Nachfrage (Zurückkommen) zeichnet Training wie bisher neu', await probe(), false);
       await form(page, alle);
-      gleich('die Nacht kommt: Gesundheit zeigt sie mit der Erholung, ohne die App zu verlassen', [await text(page, '#v-gewicht .mnav b'), !!(await page.$('#v-gewicht .er-ring b'))], ['Letzte Nacht', true]);
+      gleich('die Nacht kommt: Gesundheit zeigt sie mit der Erholung, ohne die App zu verlassen', [await text(page, '#v-gewicht .mnav b'), !!(await page.$('#v-gewicht .kp b'))], ['Letzte Nacht', true]);
       gleich('gespeichert: die Nacht von heute mit ihren Werten', sortiert((await gespeichert(page)).T.kp[TK]), sortiert((({ nq, ...r }) => r)(kp[TK])));   // v298: Den Ruhepuls der Nacht liefert die iPhone-App nicht, ihn rechnet Track. aus den Messungen
       const n = await fragen(page);
       await vor(page, 200);

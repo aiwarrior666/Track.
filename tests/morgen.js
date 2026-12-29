@@ -40,7 +40,7 @@ lauf(async () => {
     await page.click('#mg-zur'); gleich('zurück: die erste Antwort steht noch (6)', await text(page, '.mg-z'), '6'); await page.click('[data-mg="ok"]');
     await tippe(page, 0.78); await page.click('[data-mg="ok"]'); await page.waitForTimeout(300);
     gleich('gespeichert mit den Zahlen dieses Morgens', (await gespeichert(page)).T.mg, { [TK]: { s: 6, e: 8, sc: 100, er: 75 } });
-    gleich('Blatt zu, die Zahlen sind da', [await offen(page), await bogen(page)], [false, ['75% gut', '100% optimal']]);
+    gleich('Blatt zu, die Zahlen sind da', [await offen(page), await bogen(page)], [false, ['75 gut', '100 optimal']]);
     await page.reload(); await page.waitForTimeout(250); await page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an', server: { t: 0, s: 0 } })); await page.waitForTimeout(750);
     gleich('nach dem Neuladen: keine zweite Frage, Antwort noch da', [await offen(page), (await gespeichert(page)).T.mg[TK].e], [false, 8]);
     await page.evaluate(() => { window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300);
@@ -116,7 +116,7 @@ lauf(async () => {
     await page.click('#v-gewicht [data-g="prev"]'); await page.waitForTimeout(100); gleich('Gegenfall: die Nacht davor ist nicht verdeckt', await text(page, '#v-gewicht .sb-breit .sb-bz b'), '100');
     await bereich(page, 'heute'); await page.click('#v-heute .tr-k[data-v="erholung"]'); await page.waitForTimeout(150); gleich('Tipp auf den Bogen öffnet die Fragen', await offen(page), true);
     await page.click('[data-mg="x"]'); await page.waitForTimeout(250);
-    gleich('Übersprungen: aufgedeckt, gemerkt, ohne Antwort', [await bogen(page), (await gespeichert(page)).T.mg], [['75% gut', '100% optimal'], { [TK]: { x: 1 } }]);
+    gleich('Übersprungen: aufgedeckt, gemerkt, ohne Antwort', [await bogen(page), (await gespeichert(page)).T.mg], [['75 gut', '100 optimal'], { [TK]: { x: 1 } }]);
     await einstSeite(page, 'gewicht'); p.ok('Einstellungen: übersprungene Tage zählen nicht („Bisher 0“)', /Bisher 0\./.test(await text(page, '#es-body')), await text(page, '#es-body'));
     gleich('keine Fehler', fehler, []); await browser.close();
   });
@@ -155,20 +155,20 @@ lauf(async () => {
     await seite(page, 'nacht'); gleich('dieselbe Frage auf der Seite Schlaf', [!!(await page.$('#v-gewicht .nfr')), await text(page, '#v-gewicht .sb-breit .sb-bz')], [true, '– offen']);
     await page.click('#v-gewicht [data-nfr="nu"]'); await page.waitForTimeout(150);
     gleich('„Noch geschlafen“: der Score entfällt, die Bilanz lässt die Nacht weg', [await text(page, '#v-gewicht .sb-breit .sb-bz'), await text(page, '#v-gewicht .gwk[data-v="bil"] b')], ['– unvollständig', '±0:00Std']);
-    await seite(page, 'erholung'); gleich('Erholung: nur der Körper (75), der Satz sagt es', [await text(page, '#v-gewicht .er-ring b'), await text(page, '#v-gewicht .er-kt > span')], ['75%', 'Nacht unvollständig, nur der Körper zählt · bereit für hartes Training | Körper 75']);
+    await seite(page, 'erholung'); gleich('Erholung: nur der Körper (75), der Satz sagt es', [await text(page, '#v-gewicht .kp b'), await text(page, '#v-gewicht .er-kt > span')], ['75', 'Nacht unvollständig, nur der Körper zählt · bereit für hartes Training | Körper 75']);
     await page.click('#toast button'); await page.waitForTimeout(200); gleich('Rückgängig: die Frage steht wieder da', [!!(await page.$('#v-gewicht .nfr')), (await gespeichert(page)).T.kp[TK].nu], [true, undefined]);
     await page.click('#v-gewicht [data-nfr="nw"]'); await page.waitForTimeout(150); const nb = nacht(0, 4).nb;
     /* 4 von 8 Std → 75 · 0,5 = 37,5 → 38; Score: 50 % → −100 */
-    gleich('„Ja, wach“: die Nacht zählt als kurz (38), gemerkt für dieses Ende', [await text(page, '#v-gewicht .er-ring b'), (await gespeichert(page)).T.kp[TK].nw === nb], ['38%', true]);
+    gleich('„Ja, wach“: die Nacht zählt als kurz (38), gemerkt für dieses Ende', [await text(page, '#v-gewicht .kp b'), (await gespeichert(page)).T.kp[TK].nw === nb], ['38', true]);
     await page.evaluate(([d, na, nb]) => window.TrackHuelle.form({ kp: [{ d, na, nb, sl: 480, pr: 120, pk: 240, pt: 120 }] }), [TK, nacht(0).na, nacht(0).nb]); await page.waitForTimeout(200);
-    gleich('Liefert die Uhr den Rest der Nacht nach, gilt die volle Nacht', await text(page, '#v-gewicht .er-ring b'), '75%');
+    gleich('Liefert die Uhr den Rest der Nacht nach, gilt die volle Nacht', await text(page, '#v-gewicht .kp b'), '75');
     gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* 7. Gegenfälle der Frage: Puls läuft weiter (wirklich früh wach) · nur 80 min früher · Nacht zu Ende, Puls kommt gleich danach */
   teil('gegen', async () => {
     const fall = async (std, l) => { const x = await auf(daten(naechte(nacht(0, std))), um(8, 30), { morgen: false }); await puls(x.page, l); await x.page.waitForTimeout(150); const r = [!!(await x.page.$('#v-heute .nfr')), (await bogen(x.page))[0]]; await x.browser.close(); return r; };
     const [a, b, c] = await Promise.all([fall(4, reihe(0, 505)), fall(8 - 80 / 60, reihe(0, 345).concat(reihe(480, 505))), fall(6.4, reihe(0, 330))]);
-    gleich('früh wach, Puls läuft weiter: keine Frage, die Nacht zählt', a, [false, '38% mäßig']);
+    gleich('früh wach, Puls läuft weiter: keine Frage, die Nacht zählt', a, [false, '38 mäßig']);
     gleich('nur 80 min früher wach: keine Frage', b[0], false); gleich('96 min früher und danach kommt gar nichts mehr (Akku leer): Frage', c[0], true);
   });
   /* 8. Noch unterwegs: kurz nach dem Aufwachen fehlt die HRV, dann nur die halbe Pulskurve; Gegenfall: 90 min nach dem Aufwachen zeigt die App, was da ist */
@@ -180,10 +180,10 @@ lauf(async () => {
     const kurve = bis => page.evaluate(([d, a, n]) => window.TrackHuelle.nacht({ tag: d, hr: Array.from({ length: n }, (_, i) => [a + i * 5 * 6e4, 52]), hv: [[a + 6e6, 50]], hz: [], o2: [], rr: [], ph: [[a, a + 6e5, 2]] }), [TK, halb.na, bis]);
     await page.evaluate(d => window.TrackHuelle.form({ kp: [{ d, nv: 50 }] }), TK); await kurve(60); await page.waitForTimeout(200);
     gleich('HRV da, Puls erst bis zur Mitte der Nacht: weiter unterwegs', await text(page, '#v-gewicht .er-kt b'), 'Wird noch übertragen');
-    await kurve(98); await page.waitForTimeout(200); gleich('Puls bis zum Ende: die Zahl steht da (75), HRV-Messungen gezählt', [await text(page, '#v-gewicht .er-ring b'), (await gespeichert(page)).T.kp[TK].nm], ['75%', 1]);
+    await kurve(98); await page.waitForTimeout(200); gleich('Puls bis zum Ende: die Zahl steht da (75), HRV-Messungen gezählt', [await text(page, '#v-gewicht .kp b'), (await gespeichert(page)).T.kp[TK].nm], ['75', 1]);
     gleich('keine Fehler', fehler, []); await browser.close();
     const x = await auf(daten(naechte(halb)), um(8, 45), { morgen: false }); await seite(x.page, 'erholung');
-    gleich('Gegenfall: nach 95 min ohne HRV zählt der Ruhepuls allein, mit Vermerk', [await text(x.page, '#v-gewicht .er-ring b'), /ohne HRV/.test(await text(x.page, '#v-gewicht .er-kt'))], ['75%', true]); await x.browser.close();
+    gleich('Gegenfall: nach 95 min ohne HRV zählt der Ruhepuls allein, mit Vermerk', [await text(x.page, '#v-gewicht .kp b'), /ohne HRV/.test(await text(x.page, '#v-gewicht .er-kt'))], ['75', true]); await x.browser.close();
   });
   /* 9. Geteilte Nacht: Hauptschlaf 23:00–03:10, dann über 90 min wach, noch 3 Std Schlaf (sl 420). Vormittags zählt beides; Gegenfall: derselbe Schlaf erst am Nachmittag (Mittagsschlaf) zählt nicht */
   teil('geteilt', async () => {
@@ -219,9 +219,9 @@ lauf(async () => {
   teil('fund2', async () => {
     /* HRV heute 30 statt um 50 (Schwankung ln 1,25 · 1,2533 · 2/3 = 0,18645 → −2,74 → halb −1,37 → 75 − 20,5 = 54). Ältere Uhr: 5 Messungen je Nacht, heute 1. Neue Uhr: 90 gegen 3 → ohne HRV 75.
        Dichte Uhr, eine Nacht mit nur 10 statt 90: zählt trotzdem */
-    const uhr = async (h, f) => { const kp = naechte(nacht(0, 8, { nv: 30, nm: h })); for (const d in kp) if (d !== TK) kp[d].nm = f; const x = await auf(daten(kp), um(13)); await seite(x.page, 'erholung'); const r = [await text(x.page, '#v-gewicht .er-ring b'), /ohne HRV/.test(await text(x.page, '#v-gewicht .er-kt'))]; await x.browser.close(); return r; };
+    const uhr = async (h, f) => { const kp = naechte(nacht(0, 8, { nv: 30, nm: h })); for (const d in kp) if (d !== TK) kp[d].nm = f; const x = await auf(daten(kp), um(13)); await seite(x.page, 'erholung'); const r = [await text(x.page, '#v-gewicht .kp b'), /ohne HRV/.test(await text(x.page, '#v-gewicht .er-kt'))]; await x.browser.close(); return r; };
     const [a, b, c] = await Promise.all([uhr(1, 5), uhr(90, 3), uhr(10, 90)]);
-    gleich('Ältere Uhr, 1 statt 5 Messungen: die schlechte HRV zählt', a, ['54%', false]); gleich('Gegenfall: neue Uhr (90 gegen 3) → ohne HRV', b, ['75%', true]); gleich('Eine Nacht mit wenig Messungen ist keine neue Uhr', c, ['54%', false]);
+    gleich('Ältere Uhr, 1 statt 5 Messungen: die schlechte HRV zählt', a, ['54', false]); gleich('Gegenfall: neue Uhr (90 gegen 3) → ohne HRV', b, ['75', true]); gleich('Eine Nacht mit wenig Messungen ist keine neue Uhr', c, ['54', false]);
   });
   teil('fund3', async () => {
     const kp = naechte(nacht(0, 8, { nv: 30, nq: 60 })), hh = Array(25).fill(0); hh[20] = 60; for (let i = 0; i <= 14; i++) Object.assign(kp[vor(i)], { rp: 50, hh });
@@ -264,7 +264,7 @@ lauf(async () => {
     gleich('Frühere Nacht: ohne „Heute Abend früher schlafen“', await satz(page), 'Diese Nacht Es fehlten 3:00 Std: −75 Punkte.'); gleich('keine Fehler', fehler, []); await browser.close();
     /* Ohne HRV um 08:35 „unterwegs“ (85 min nach dem Aufwachen); sechs Minuten später ohne Zutun die Zahl. Die Uhr der Seite läuft vor */
     const halb = nacht(0); delete halb.nv; const y = await auf(daten(naechte(halb)), um(8, 35), { morgen: false }); await seite(y.page, 'erholung'); const a = await text(y.page, '#v-gewicht .er-kt b'); await y.page.clock.runFor(36e4); await y.page.waitForTimeout(100);
-    gleich('„Wird noch übertragen“ endet auf der offenen Seite von selbst', [a, await text(y.page, '#v-gewicht .er-ring b')], ['Wird noch übertragen', '75%']); await y.browser.close();
+    gleich('„Wird noch übertragen“ endet auf der offenen Seite von selbst', [a, await text(y.page, '#v-gewicht .kp b')], ['Wird noch übertragen', '75']); await y.browser.close();
     /* Alter Puls vom Morgen, die Antwort auf die neue Abfrage steht noch aus: keine Frage auf Verdacht */
     const z = await auf(daten(kurz()), um(3, 20), { morgen: false }); await puls(z.page, reihe(0, 185)); await z.page.waitForTimeout(100); await z.page.clock.setFixedTime(um(9, 30)); await seite(z.page, 'erholung');
     gleich('Nach Stunden wieder geöffnet, Puls noch nicht geladen: keine Frage', !!(await z.page.$('#v-gewicht .nfr')), false); await z.browser.close();

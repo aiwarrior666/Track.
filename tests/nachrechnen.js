@@ -48,17 +48,17 @@ lauf(async () => {
        Ruhepuls 50/54 → Median 52, Abweichung 2 → Breite 2,5066.  */
   if (will('erholung')) {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, daten: daten(wechsel(30, { nv: 90, nq: 52, sl: 450 })) });
-    const ring = async () => { await unter(page, 'erholung'); return [(await text(page, '#v-gewicht .er-ring b')).replace(/\s/g, ''), await text(page, '#v-gewicht .er-kt b')]; };
+    const ring = async () => { await unter(page, 'erholung'); return [(await text(page, '#v-gewicht .kp b')).replace(/\s/g, ''), await text(page, '#v-gewicht .er-kt b')]; };
     /* Nacht A: HRV 90, Ruhepuls 52 (= Median → 0), Schlaf 7:30 (= Bedarf → 1).
        HRV: (ln 90 − 3,891612) ÷ 0,254085 = (4,499810 − 3,891612) ÷ 0,254085 = 2,3937 → Nacht 1,1969 → Körper 75 + 17,95 = 92,95 · 0,98333 = 91,4 → 91 %, „optimal erholt“.
        (Zählte die HRV allein: 100 mal 0,98 = 98; mit Gewicht 0,7: 98.) */
-    gleich('Erholung Nacht A (HRV weit über dem eigenen Bereich, Rest wie sonst): 91 %, optimal erholt', await ring(), ['91%', 'optimal erholt']);
+    gleich('Erholung Nacht A (HRV weit über dem eigenen Bereich, Rest wie sonst): 91 %, optimal erholt', await ring(), ['91', 'optimal erholt']);
     gleich('… die Zeilen der Karte: HRV, Ruhepuls, Schlaf mit ihren Werten (keine Atmung gemessen)', await page.$eval('#v-gewicht .er-kopf', e => e.dataset.teile.split('|')), ['HRV 90ms', 'Ruhepuls 52', 'Schlaf 7:30']);
     /* Nacht B: Ruhepuls im Verlauf immer 52 → Abweichung 0, es gilt die Mindestbreite 1,5; heute 49 → (52 − 49) ÷ 1,5 = +2.
        HRV 49: (ln 49 − 3,891612) ÷ 0,254085 = 0,0008 → Nacht 1,0004 → Körper 90,0. Schlaf 6:00 ÷ 7:30 = 0,8 · 0,98333 = 0,78667 → 70,8 → 71 %, „gut erholt“.
        (Mit Mindestbreite 3 statt 1,5: Ruhepuls +1 → 65 %.) */
     await laden(page, daten(wechsel(30, { nv: 49, nq: 49, sl: 360 }, (i, w) => { w.nq = 52; })));
-    gleich('Erholung Nacht B (Ruhepuls 3 unter dem Median bei Mindestbreite 1,5; Schlaf 1:30 unter dem Bedarf): 71 %, gut erholt', await ring(), ['71%', 'gut erholt']);
+    gleich('Erholung Nacht B (Ruhepuls 3 unter dem Median bei Mindestbreite 1,5; Schlaf 1:30 unter dem Bedarf): 71 %, gut erholt', await ring(), ['71', 'gut erholt']);
     /* Nacht C: 60 Nächte. Tage 1–6 zurück HRV 30, Tage 7–30 im Wechsel 40/60 (je 12), Tage 31–60 HRV 80; Ruhepuls immer 52, Schlaf immer 7:30 (beide heute gleich → 0).
        Sortiert: 6 × ln 30 (3,401197), 12 × ln 40, 12 × ln 60, 30 × ln 80 (4,382027) → Median = (30. + 31. Wert) ÷ 2 = (4,094345 + 4,382027) ÷ 2 = 4,238186.
        Mittlere Abweichung: (6 · 0,836988 + 12 · 0,549306 + 12 · 0,143841 + 30 · 0,143841) ÷ 60 = 0,294249 → Breite 0,368782.
@@ -67,19 +67,19 @@ lauf(async () => {
        (Ohne die Woche: 72 %.) */
     const nachtC = () => { const kp = {}; for (let i = 60; i >= 1; i--) kp[vor(i)] = nacht(i, { nv: i <= 6 ? 30 : i <= 30 ? (i % 2 ? 40 : 60) : 80, nq: 52, sl: 450 }); kp[TK] = nacht(0, { nv: 60, nq: 52, sl: 450 }); return kp; };
     await laden(page, daten(nachtC()));
-    gleich('Erholung Nacht C (sechs schwache Nächte davor ziehen ab; Bereich aus 60 Tagen): 55 %, mäßig erholt', await ring(), ['55%', 'mäßig erholt']);
+    gleich('Erholung Nacht C (sechs schwache Nächte davor ziehen ab; Bereich aus 60 Tagen): 55 %, mäßig erholt', await ring(), ['55', 'mäßig erholt']);
     /* Neue HRV-Art (RMSSD, Feld nz) erst ab 14 Nächten Verlauf (v331): Nacht A, dazu nz an heute und den 10 Tagen davor → es gilt weiter die bisherige HRV mit 30 Nächten: 91 % */
     { const kp = wechsel(30, { nv: 90, nq: 52, sl: 450, nz: 95 }, (i, w) => { if (i <= 10) w.nz = i % 2 ? 45 : 65; }); await laden(page, daten(kp));
-      gleich('Erholung mit erst 10 Nächten RMSSD: rechnet mit der bisherigen HRV weiter, 91 %', await ring(), ['91%', 'optimal erholt']); }
+      gleich('Erholung mit erst 10 Nächten RMSSD: rechnet mit der bisherigen HRV weiter, 91 %', await ring(), ['91', 'optimal erholt']); }
     /* Grenze des Fensters: 14 Nächte mit HRV (im Wechsel 40/60, je 7) genau an den Tagen 47–60 zurück, heute HRV 60. Der 60. Tag zurück (10.10.) zählt noch.
        HRV: (4,094345 − 3,891612) ÷ 0,254085 = 0,7979 → Nacht 0,39895 → Körper 80,98; keine Nacht in der Woche davor. Schlaf 7:30 ÷ 8:00 (nur vier freie Nächte → Richtwert) = 0,9375 → 75,9 → 76 %.
        Daneben: dieselben 14 Nächte einen Tag früher (48–61 zurück) → nur 13 im Fenster → keine Erholung. */
     const rand = ab => { const kp = {}; for (let i = ab; i < ab + 14; i++) kp[vor(i)] = nacht(i, { nv: i % 2 ? 40 : 60, nq: 52, sl: 450 }); kp[TK] = nacht(0, { nv: 60, nq: 52, sl: 450 }); return kp; };
     await laden(page, daten(rand(47)));
-    gleich('Erholung, Grenze: 14 Nächte HRV an den Tagen 47 bis 60 zurück zählen alle: 76 %, gut erholt', await ring(), ['76%', 'gut erholt']);
+    gleich('Erholung, Grenze: 14 Nächte HRV an den Tagen 47 bis 60 zurück zählen alle: 76 %, gut erholt', await ring(), ['76', 'gut erholt']);
     await laden(page, daten(rand(48)));
     await unter(page, 'erholung');
-    gleich('Erholung, daneben: dieselben Nächte einen Tag früher (48 bis 61 zurück) → nur 13 im Fenster, keine Zahl', !!(await page.$('#v-gewicht .er-ring')), false);
+    gleich('Erholung, daneben: dieselben Nächte einen Tag früher (48 bis 61 zurück) → nur 13 im Fenster, keine Zahl', !!(await page.$('#v-gewicht .kp')), false);
     gleich('Erholung: keine Fehler', fehler, []);
     await browser.close();
   }
@@ -92,22 +92,22 @@ lauf(async () => {
      ohne Zahl (bis v322 keine). */
   if (will('erholung')) {
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(wechsel(30, { nv: 90, nq: 52, sl: 450 })) });
-    const ring = async () => { await unter(page, 'erholung'); return [(await text(page, '#v-gewicht .er-ring b')).replace(/\s/g, ''), await text(page, '#v-gewicht .er-kt b')]; };
+    const ring = async () => { await unter(page, 'erholung'); return [(await text(page, '#v-gewicht .kp b')).replace(/\s/g, ''), await text(page, '#v-gewicht .er-kt b')]; };
     const kurve = async hv => { await page.evaluate(([tag, hv]) => { const x = JSON.parse(localStorage.getItem('takt.v1')).T.kp[tag]; window.TrackHuelle.nacht({ tag, hr: [], hv: hv.map((v, i) => [x.na + (i + 1) * 30 * 6e4, v]), hz: [], o2: [], rr: [], ph: [] }); }, [TK, hv]); await page.waitForTimeout(200); };
     await kurve([49, 49, 49, 377, 49, 49, 49, 49]);
-    gleich('Filter: der Ausreißer 377 fällt heraus, die Nacht zählt mit 49: 74 %, gut erholt', await ring(), ['74%', 'gut erholt']);
+    gleich('Filter: der Ausreißer 377 fällt heraus, die Nacht zählt mit 49: 74 %, gut erholt', await ring(), ['74', 'gut erholt']);
     gleich('… gespeichert: gefilterte HRV, Art, Wert aus Health (nv bleibt, wie Health ihn schickt)', (({ nf, nv }) => [nf, nv])((await gespeichert(page)).T.kp[TK]), [[49, 'nv', 90], 90]);
     await page.reload(); await page.waitForTimeout(250);
-    gleich('… nach dem Neuladen ohne Kurve weiter 74 %', await ring(), ['74%', 'gut erholt']);
+    gleich('… nach dem Neuladen ohne Kurve weiter 74 %', await ring(), ['74', 'gut erholt']);
     await page.evaluate(tag => { const x = JSON.parse(localStorage.getItem('takt.v1')).T.kp[tag]; window.TrackHuelle.form({ kp: [{ d: tag, na: x.na, nb: x.nb, nv: 91 }] }); }, TK); await page.waitForTimeout(200);
     gleich('… Health schickt einen neuen Schnitt (91): der alte Filterwert gilt nicht mehr, bis die neue Kurve da ist', (await ring())[0] !== '74%', true);
     await laden(page, daten(wechsel(30, { nv: 90, nq: 52, sl: 450 })));
     await kurve([85, 95, 88, 92, 90, 90, 87, 93]);
-    gleich('Gegenfall: Kurve ohne Ausreißer: 91 % wie ungefiltert, als geprüft gemerkt mit dem Schnitt aus Health', [await ring(), (await gespeichert(page)).T.kp[TK].nf || null], [['91%', 'optimal erholt'], [90, 'nv', 90]]);
+    gleich('Gegenfall: Kurve ohne Ausreißer: 91 % wie ungefiltert, als geprüft gemerkt mit dem Schnitt aus Health', [await ring(), (await gespeichert(page)).T.kp[TK].nf || null], [['91', 'optimal erholt'], [90, 'nv', 90]]);
     await kurve([49, 49, 49, 69, 49, 49, 49, 49]);
     gleich('Gegenfall: 69 neben 49 (40 % darüber) ist kein Ausreißer', (await gespeichert(page)).T.kp[TK].nf || null, [90, 'nv', 90]);
     await laden(page, daten(wechsel(30, { nv: 90, nq: 52, sl: 450, nz: 70 }, (i, w) => { if (i <= 3) w.nz = 60; })));
-    gleich('Wechsel auf RMSSD mit zu wenig Verlauf: weiter mit SDNN, 91 %', await ring(), ['91%', 'optimal erholt']);
+    gleich('Wechsel auf RMSSD mit zu wenig Verlauf: weiter mit SDNN, 91 %', await ring(), ['91', 'optimal erholt']);
     gleich('Filter: keine Fehler', fehler, []);
     await browser.close();
   }
@@ -123,7 +123,7 @@ lauf(async () => {
      Je Stunde und Viertel ein Block aus drei gleichen Messungen, 75 min auseinander (was 65 min her ist, zählt nur noch 2^−13):
        1:00 86 → 0,4 → 31,8 → 32 · 2:15 104 → 0,676923 → 77,1 → 77 · 3:30 70 → 0,153846 → 16,2 → 16 · 4:45 87 → 0,415385 → 32,8 → 33 (gering, genau die Grenze) · 6:00 88 → 0,430769 → 33,8 → 34 (mittel,
        genau die Grenze) · 7:15 100 → 0,615385 → 65,7 → 66 (mittel, genau die Grenze) · 8:30 100,5 → 0,623077 → 67,1 → 67 (hoch, genau die Grenze) · 9:45 130 → über 100 → 100 · 11:00 60 → 0 → 6,4 → 6
-     Ø (32 + 77 + 16 + 33 + 34 + 66 + 67 + 100 + 6) ÷ 9 = 47,9 → 48; gering 4, mittel 2, hoch 3 Blöcke zu 15 min = 44, 22, 33 %. */
+     Ø (32 + 77 + 16 + 33 + 34 + 66 + 67 + 100 + 6) ÷ 9 = 47,9 → 48; ruhig 4, erhöht 2, angespannt 3 Blöcke zu 15 min = 1:00, 0:30, 0:45 (bis v356 „gering, mittel, hoch“ in Prozent). */
   if (will('stress')) {
     const basis = ab => { const kp = {}; for (let i = 0; i <= 6; i++) kp[vor(i)] = { nq: 50, nv: 50 }; for (let i = ab; i < ab + 8; i++) kp[vor(i)] = { nq: 60 }; if (ab === 53) kp[vor(61)] = { nq: 40 }; return kp; };
     const { browser, page, fehler } = await oeffnen({ url, uhr: new Date(2026, 11, 9, 12, 0), skript: huelle, daten: daten(basis(53)) });
@@ -134,9 +134,9 @@ lauf(async () => {
     const sz = (await gespeichert(page)).T.kp[TK];
     gleich('Stress gespeichert: Ø 48, wach 48, im Schlaf keiner, höchster 100, niedrigster 6; gering 60, mittel 30, hoch 45 min; Regel seit v342', [sz.sz, sz.sm, sz.sv], [[48, 48, null, 100, 6], [60, 30, 45], 3]);
     await bereich(page, 'heute'); await page.waitForTimeout(100);
-    gleich('Heute, Karte Stress: jetzt 6 gering; höchster 100, niedrigster 6, Ø 48', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl b', l => l.map(b => b.textContent))], ['6', 'gering', ['100', '6', '48']]);
+    gleich('Heute, Karte Stress: jetzt 6 ruhig (v357: höchster, niedrigster und Ø stehen nicht mehr auf der Karte)', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl', l => l.length)], ['6', 'ruhig', 0]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
-    gleich('Blatt Stress: Zeit je Stufe 33, 22 und 44 %', await page.$$eval('#an-body .st-zz b', l => l.map(b => b.textContent)), ['33%', '22%', '44%']);
+    gleich('Blatt Stress: Zeit je Stufe 1:00 ruhig, 0:30 erhöht, 0:45 angespannt', await page.$$eval('#an-body .st-zeit .fig', l => l.map(b => b.innerText.replace(/\s+/g, ' '))), ['1:00 ruhig', '0:30 erhöht', '0:45 angespannt']);
     await blaetterZu(page);
     { const d = await heuteDoc(page);
       gleich('Server track-heute: stress mit höchstem 100 und niedrigstem 6, dazu was die Skala heißt und wie viele Tage sie kennt', d && d.koerper.stress, { schnitt: 48, wach: 48, im_schlaf: null, hoechster: 100, niedrigster: 6, minuten_gering_mittel_hoch: [60, 30, 45], skala: '0 ruhigster Schlaf, 35 normal wach, 100 höchste Werte ohne Training (eigene 30 Tage)', skala_tage: 0, sonst_um_diese_zeit: null }); }
