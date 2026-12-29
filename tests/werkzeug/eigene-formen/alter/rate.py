@@ -21,7 +21,7 @@ function eRate() {
   const rate = .7, kopf = '<div class="ra-k"><b>Alterungsrate</b><span>letzte 26 Wochen</span></div>';
   if (RV === 'A') return '';
   if (RV === 'D') return '<div class="card ra-d"><span><b>Alterungsrate</b><small>1,0x ist normal</small></span><strong>0,7x</strong></div>';   // seine Wahl: wie bis v346, ohne Strichskala
-  if (RV === 'E' || RV === 'F' /* F verworfen: zu nah an einer anderen App */) { const p = clamp(rate / 2, 0, 1) * 100, worte = '<div class="rs-w"><span></span><span>normal</span><span></span></div>';
+  if (RV === 'E' || RV === 'F' /* F verworfen: zu nah an einer anderen App */) { const p = clamp((rate + 1) / 4, 0, 1) * 100, worte = '<div class="rs-w"><span>−1x</span><span>normal</span><span>3x+</span></div>';
     const sk = RV === 'E' ? '<div class="rs-l"><i></i><u style="left:' + Math.min(p, 50) + '%;width:' + Math.abs(50 - p) + '%"></u><em style="left:' + p + '%"></em></div>'
       : '<div class="rs-f">' + Array.from({ length: 21 }, (_, i) => { const k = Math.round(rate * 10), an = i >= Math.min(k, 10) && i <= Math.max(k, 10); return '<i style="height:' + (i === k ? 22 : 12) + 'px;background:' + (an ? fMix('#4A90F8', '#B065F7', (i - k) / Math.max(1, 10 - k)) : 'rgba(255,255,255,.12)') + '"></i>'; }).join('') + '</div>';
     return '<div class="card ra"><div class="ra-t"><b>Alterungsrate</b><strong>0,7x</strong></div>' + sk + worte + '</div>'; }
