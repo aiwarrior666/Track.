@@ -2286,7 +2286,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v354</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v355</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -6185,7 +6185,7 @@ function planWochen(plans) {
   ev.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[3] - y[3]);
   ev.forEach(e => {
     const d = e[0], kw = tpAb && d >= tpAb;
-    if (e[3] === 1) { neu({ ab: d, hand: 1 }); vd = false; return; }
+    if (e[3] === 1) { if (n() || l.length > 1) { neu({ ab: d, hand: 1 }); vd = false; } return; }   // vor der ersten Einheit des Plans zählt eine Marke nicht: Sie gehört zu einem Plan, der jetzt im Archiv liegt
     if (kw ? r.mo !== mo(d) : n() >= zahl(d) || (vd && letzter < mo(d))) neu({ hand: 0, ab: '', mo: kw ? mo(d) : '' });
     const da = r.e[e[1]]; r.e[e[1]] = e[2] && da && !da.sk ? da : { d, sk: e[2] };
     r.a = r.a || d; r.b = d; r.ab = r.ab || d; vd = r.voll = n() >= zahl(d); letzter = d;
@@ -6316,7 +6316,7 @@ function wochenHTML(plans) {
   /* Der Knopf: sobald in dieser Woche etwas dran war, einmal am Tag. Ist die neue noch leer, lässt sich die alte weiterführen (vertippt, „Rückgängig“ schon weg), außer sie war voll */
   const tun = (v, t, u) => '<li><button type="button" class="two act wo-n" data-k="woche" data-v="' + v + '" data-undo="' + u + '">' + (v ? '' : PLUS) + '<span>' + t + '</span></button></li>',
     akt = mitTp || K.live ? '' : !leer && !(K.wo || {})[todayKey()] ? tun('', 'Neue Woche starten', 'Woche ' + (n + 1) + ' gestartet') : leer && w.hand && n > 1 && !l[n - 2].voll ? tun(w.ab, 'Woche ' + (n - 1) + ' fortsetzen', 'Woche ' + (n - 1) + ' läuft weiter') : '';
-  const frueher = (q, i) => { const k = 'woche-' + q.a, auf = !!fo[k], ist = id => q.e[id] && !q.e[id].sk;
+  const frueher = (q, i) => { const k = 'woche-' + q.a + (i && l[i - 1].a === q.a ? '-2' : ''), auf = !!fo[k], ist = id => q.e[id] && !q.e[id].sk;
     return '<li><button type="button" class="two mon" data-fold="' + k + '" aria-expanded="' + auf + '"><span class="l"><span>Woche ' + (i + 1) + '</span><small>' + woSpanne(q.a, q.b) + '</small></span><b class="dim fold">' + woPunkte(q.p, ist) + CHEV_D + '</b></button></li>' +
       (auf ? '<li class="wo-u"><ul class="rows one">' + q.p.map(pl => { const d = ist(pl.id) ? q.e[pl.id].d : '', x = '<span class="glyph">' + (d ? CHECK : SKIP_ICON) + '</span><span class="txt"><span class="name">' + esc(pl.n) + '</span><span class="meta">' + (d ? woWann(d) : 'ausgelassen') + '</span></span>';
         return '<li class="row ' + (d ? 'is-done' : 'is-skip') + '">' + (d ? '<button type="button" class="go" data-k="day" data-d="' + d + '" aria-label="' + esc(pl.n) + ', ' + dRow(d) + ', ansehen">' + x + '<span class="wo-c">' + CHEV(1) + '</span></button>' : '<div class="go">' + x + '</div>') + '</li>'; }).join('') + '</ul></li>' : ''); };

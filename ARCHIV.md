@@ -730,3 +730,11 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
   - Skala: gewöhnlich wach = 35 statt 50, also an der Grenze von gering zu mittel. Bis v348 hieß jeder normale Tag von selbst „mittel“.
   - Ohne Uhr (ab 60 min keine Messung) endet die Linie, im Blatt graue Fläche mit Uhr-Symbol (seine Wahl B). Prüfung `bedienung.js`, Teil `luecke`.
   - Blauer Rand um eine angetippte Karte nach dem Schließen ihres Blatts weg (in WebKit nachgestellt); der Rahmen kommt nur noch mit der Tab-Taste (`html.tasten`). Teil `rahmen`.
+
+## Aus `PROGRESS.md`, „Aktueller Stand“ v350 (verschoben 29.12.2026)
+
+- **v350 (25.12. nachts, „großer Umbau“, sein Wort „alles einbauen“; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit elf Reihen grün; veröffentlicht):** alle elf Punkte aus `WUENSCHE.md` (Wortlaut `ARCHIV.md`, „Großer Umbau“). Regeln: `DESIGN.md`; Bereiche und Daten: `BEREICHE.md`, „Trainingsplan“, „Karte auf Heute“, „Cardio seit 25.12.“, „Datenmodell“; Fachliches: `PLAN-TRAINING.md`.
+  - Trainingsplan für Gym und Laufen zusammen: Fragen, Woche, Verschieben auf erlaubte Tage, Überspringen, neu legen, krank, sechs Wochen im Block, Anpassung jeden Montag, Rat vor hartem Lauf, gekürzte Einheiten. Plan-Check mit Note, größter Lücke und Tausch.
+  - Heute mit Plan: eine Karte (Woche, Training, geschafft, Schlafenszeit). Cardio neu (B). Alter als Kugel in Stufenfarben. Training blau, VO2max beim Herz, Schlafphasen neu. Graphen von Kante zu Kante, Ablesepunkt in Linienfarbe. Ruhepuls der Nacht im Fortschritt.
+  - Geprüft von vier frischen Prüfern (Rechnung · Daten und Abläufe · Cardio, Alter, Graphen · zehn Wochen Alltag dreier Menschen, zweimal durchgespielt); rund 60 Funde behoben, die wichtigen je mit Test (`plan.js`, `plan2.js`, `cardio.js`, `alter.js`).
+  - Geänderte Erwartungen in Tests: Farben der Familien, Achsen, Cardio-Seite (Grund: seine Wahl je Punkt), `generator.js` obere Grenze 20 Sätze für alle. Neu: `tests/plan.js`, `tests/plan2.js`.

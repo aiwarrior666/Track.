@@ -90,6 +90,11 @@ lauf(async () => {
     P.ok('später angelegte Einheit fehlt in früheren Wochen (drei Punkte), in der laufenden ist sie offen', /Woche 3− 7\. bis 18\. Dez\. ●●● /.test(s = await bild(p)) && /Neu ○ 1 Übung \|/.test(s), s); await x.browser.close(); }
   { const d = daten(); ['a', 'b', 'c'].forEach(i => { d.K.plans[i].a = 1; }); d.K.plans.n = { n: 'Neu', o: 1, seit: HEUTE, items: [{ id: 'e1', sets: 1 }] }; x = await auf(d); p = x.page;
     P.ok('neuer Plan: Woche 1, nichts Früheres, kein Knopf', (s = await bild(p)) === 'Woche 1+ | Neu ○ 1 Übung', s); fehler.push(...x.fehler); await x.browser.close(); }
+  { const d = daten(TAGE, { wo: { '2026-12-14': [] } }); ['a', 'b', 'c'].forEach(i => { d.K.plans[i].a = 1; }); d.K.plans.n = { n: 'Neu', o: 1, seit: HEUTE, items: [{ id: 'e1', sets: 1 }] }; d.K.plans.m = { n: 'Zwei', o: 2, seit: HEUTE, items: [{ id: 'e1', sets: 1 }] }; d.K.log[HEUTE] = { e1: [[50, 8]] }; d.K.meta[HEUTE] = { dur: 3600, plan: 'n' }; x = await auf(d); p = x.page;
+    P.ok('neuer Plan nach einem Beginn von Hand im alten: Woche 1 seit ihrer ersten Einheit, nicht seit damals', (s = await bild(p)).startsWith('Woche 1+ seit heute | Neu ✓ Heute · 60 min, Zwei ○'), s); await x.browser.close(); }
+  /* 25. a, 26. neue Woche [a, b], am selben Tag c → Woche 2 ab 26.; am 27. wieder neu: zwei frühere Wochen dürfen am selben Tag beginnen und klappen einzeln */
+  { const d = daten([['2026-12-26', 'b', ['a']], ['2026-12-28', 'c']], { wo: { '2026-12-26': ['a'], '2026-12-27': [] } }); x = await auf(d); p = x.page; await falt(p, 'wochenAlt'); await falt(p, 'woche-2026-12-26-2');
+    P.ok('zwei Wochen mit demselben ersten Tag: jede klappt für sich', /Woche 2\+ 26\. Dez\. \| Torso A ↷ ausgelassen, Beine ✓ .* \| Woche 1− 26\. Dez\. ●○○/.test(s = await bild(p)), s); await x.browser.close(); }
 
   /* 7. Kaputte Daten */
   { const d = daten(TAGE, { wo: { quatsch: ['a'], '2026-12-01': 'x', '2026-12-14': ['a', 'a', 5, null], '2026-12-29': {} } }); x = await auf(d); p = x.page; await p.click('#v-training .more[data-id="c"]'); await p.click('#p-skip'); await p.waitForTimeout(200);
