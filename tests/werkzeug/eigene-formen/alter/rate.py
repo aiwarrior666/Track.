@@ -9,12 +9,14 @@ CSS='''
 .rz{display:grid;grid-template-columns:1fr 1fr;align-items:end} .rz .al2-t.re small{color:var(--muted)} .rz .al2-t b i{font:500 var(--t-klein) var(--body);color:var(--muted);letter-spacing:0;margin-left:6px}
 .ra{padding:14px 16px 16px;display:grid;gap:12px} .ra-k{display:flex;justify-content:space-between;align-items:baseline} .ra-k b{font-weight:600} .ra-k span{color:var(--muted);font-size:var(--t-klein)}
 .ra-s{font-size:var(--t-text);line-height:1.4} .ra-s b{font-weight:600} .ra-r{display:grid;gap:10px} .ra-r>div{display:grid;gap:5px} .ra-r small{display:flex;justify-content:space-between;font-size:var(--t-etikett);color:var(--muted)} .ra-m{display:grid;grid-template-columns:repeat(12,1fr);gap:4px} .ra-m i{height:14px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden} .ra-m i u{display:block;height:100%} .ra svg{display:block;width:100%;height:auto;overflow:visible}
+.card.ra-d{display:flex;flex-direction:row;justify-content:space-between;align-items:center;padding:14px 16px} .ra-d span{display:grid;gap:2px} .ra-d b{font-weight:600} .ra-d small{font-size:var(--t-klein);color:var(--muted)} .ra-d strong{font:400 34px/1 var(--mono);letter-spacing:-.04em}
 .ra-z{display:flex;align-items:baseline;gap:8px} .ra-z b{font:400 var(--t-gross)/1 var(--mono);letter-spacing:-.04em} .ra-z span{color:var(--muted);font-size:var(--t-klein)}
 '''
 JS=r'''
 function eRate() {
   const rate = .7, kopf = '<div class="ra-k"><b>Alterungsrate</b><span>letzte 26 Wochen</span></div>';
   if (RV === 'A') return '';
+  if (RV === 'D') return '<div class="card ra-d"><span><b>Alterungsrate</b><small>1,0x ist normal</small></span><strong>0,7x</strong></div>';   // seine Wahl: wie bis v346, ohne Strichskala
   if (RV === 'B') { const m = 12 * rate, f = (n, farbe) => '<div class="ra-m">' + Array.from({ length: 12 }, (_, i) => '<i><u style="width:' + clamp((n - i) * 100, 0, 100).toFixed(0) + '%;background:' + farbe(i / 11) + '"></u></i>').join('') + '</div>';
     return '<div class="card ra">' + kopf + '<div class="ra-r"><div><small><span>Es vergehen</span><span>12 Monate</span></small>' + f(12, () => 'rgba(255,255,255,.34)') + '</div><div><small><span>Du alterst</span><span style="color:#A78BFA;font-weight:600">8 Monate</span></small>' + f(m, u => fMix('#4A90F8', '#B065F7', u)) + '</div></div></div>'; }
   const w = [1.1, 1, 1.05, .9, .85, .8, .75, .7], W = 326, H = 104, Y = v => 84 - v / 1.4 * 70; let g = '<line x1="0" x2="' + (W - 34) + '" y1="' + Y(1) + '" y2="' + Y(1) + '" stroke="rgba(255,255,255,.22)"/><text x="' + W + '" y="' + (Y(1) + 4) + '" text-anchor="end" class="ea-n">normal</text>';
@@ -30,5 +32,5 @@ def app(V):
     s=r(s,"x.v += 1.9 * Math.pow(u, 1.15) + (i < p.length - 1 ? .18 * Math.sin(i * 1.3) : 0)","x.v += .15 * u + (i < p.length - 1 ? .16 * Math.sin(i * .9) : 0)")
     if V=='A': s=r(s,"' + dt + '</span></span></button>'","' + dt + '</span></span><span class=\"al2-t re\"><small>Alterungsrate</small><b>0,7</b><span class=\"al-d\" style=\"color:var(--muted);font-weight:500\">Jahre pro Jahr</span></span></button>'"); s=r(s,'class="al2 c"','class="al2 c rz"')
     return s
-for v in 'ABC': open(AUS+'/app-'+v+'.html','w',encoding='utf8').write(app(v))
+for v in 'ABCD': open(AUS+'/app-'+v+'.html','w',encoding='utf8').write(app(v))
 print('ok')
