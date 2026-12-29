@@ -43,6 +43,7 @@ Nur Stand und Offenes. Wünsche und Vorschläge: `WUENSCHE.md` (nur lesen, wenn 
 - **Offen aus v298:** Sein Wunsch 15.12.: „vergleiche mit 10 Apple-Vitalwerten, ob korrekt berechnet“: neun Nächte sind belegt (7. bis 15.12., siehe v299); für zehn fehlt eine Vitalzeichen-Zahl von ihm (6.12. oder 16.12.). Verlauf v270–v298: `ARCHIV.md`.
 
 ## Offene Probleme
+- **Stride. abgelaufen (29.12.):** ihm `bash ~/Claude/GitHub/Track./ios/mac.sh` genannt (Kabel, baut `main`, also 4.6 zum ersten Mal). Vermutlich kam schon 4.5 so aufs iPhone (Name „Stride.“, SideStore ging nicht, seit 21.12. fehlt der Server-Schlüssel): dann bleiben die Daten. Kam sie über SideStore, entsteht eine zweite, leere App (`IPHONE.md`, „Neue App neben der alten“): alte nicht löschen, Sicherung einlesen. Rückmeldung steht aus (Bau ohne Fehler, Daten da?).
 - **SideStore bricht wieder (21.12., sein Wort: „SideStore geht schon wieder nicht, ist immer das gleiche, will nicht ständig alles umstellen müssen“):** 4.5 (Stride.) liegt fertig in iCloud Drive, lässt sich aber nicht installieren. Empfehlung an ihn: Apple-Entwicklerkonto (99 €/Jahr, App läuft ein Jahr, TestFlight, Health ohne Patch; für Stride. ohnehin nötig). Seine Antwort und ein Bildschirmfoto der Fehlermeldung stehen aus.
 - Testlauf bei GitHub: seit v303 rot (Doppelpunkt der Zahlenschrift mit Hinting), in v310 behoben; Lauf zu `0a19591` grün (20.12.). Verlauf: `ARCHIV.md`.
 - **Aus den Rechen-Prüfungen der Nacht 16./17.12., nicht gebaut, weil es sein Wort braucht:**
