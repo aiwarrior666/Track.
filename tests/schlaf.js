@@ -82,10 +82,10 @@ lauf(async () => {
     gleich('gespeichert: Pulsstufen, Energie, Tagespuls (gerundet); Unsinn fällt weg', [st[TK].hh.length, st[TK].hh[20], st[TK].ka, st[TK].kb, st[TK].ht, 'hh' in st['2026-12-01'], 'ka' in st['2026-12-01']], [21, 30, 512, 1800, 71.3, false, false]);
     await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150);
     gleich('Minuten je Stufe: 1500 (Tag mit 25 Stunden) bleibt beim Laden, 1501 fällt weg', [st['2026-12-02'].sm, 'sm' in st['2026-12-03']], [[1500, 0, 0], false]);
-    gleich('Belastung heute 34 %, Ziel erst nach drei Trainings', [await text(page, '#v-gewicht .bl-hero .num'), await text(page, '#v-gewicht .bl-hero .sub')], ['34', 'Ziel nach drei Trainings']);
+    gleich('Belastung heute 34 %, Ziel erst nach drei Trainings', [await text(page, '#v-gewicht .bl-hero .kp b'), await text(page, '#v-gewicht .bl-hero .sub')], ['34', 'Ziel nach drei Trainings']);
     gleich('Gesamtenergie 2.312 kcal (aktiv + Ruhe), Tagespuls 71', [await text(page, '#v-gewicht .gwk[data-v="en"] b'), await text(page, '#v-gewicht .gwk[data-v="ht"] b')], ['2.312kcal', '71/min']);
     await bereich(page, 'heute');
-    gleich('Heute: Bogen Belastung mit 34 % neben Erholung und Schlaf', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent)).then(l => l.filter(x => /^belastung/.test(x))), ['belastung 34%']);
+    gleich('Heute: Belastung 34 neben Erholung und Schlaf', await page.$$eval('#v-heute .tr-k', l => l.map(k => k.dataset.v + ' ' + k.querySelector('b').textContent)).then(l => l.filter(x => /^belastung/.test(x))), ['belastung 34']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -98,7 +98,7 @@ lauf(async () => {
     const zeig = async sex => { const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: Array.from({ length: 21 }, (_, i) => i === 20 ? 30 : 0) });
       const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: Object.assign(daten(kp), { E: { sex } }) });
       await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150);
-      const r = [await text(page, '#v-gewicht .bl-hero .num'), fehler.length]; await browser.close(); return r; };
+      const r = [await text(page, '#v-gewicht .bl-hero .kp b'), fehler.length]; await browser.close(); return r; };
     gleich('Belastung Frau: 0,86 · e^(1,67 x) → 37 %', await zeig('w'), ['37', 0]);
     gleich('Gegenfall Mann: 0,64 · e^(1,92 x) → 34 %', await zeig('m'), ['34', 0]);
   }
@@ -112,7 +112,7 @@ lauf(async () => {
   {
     const kp = naechte(); kp[TK] = Object.assign(kp[TK], { rp: 50, hh: [0, 0, 115, 0, 10] });
     const { browser, page, fehler } = await oeffnen({ url, uhr: MI, skript: huelle, daten: daten(kp) });
-    const U = (h, m) => new Date(2026, 11, 9, h, m).getTime(), zahl = async () => { await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150); return text(page, '#v-gewicht .bl-hero .num'); };
+    const U = (h, m) => new Date(2026, 11, 9, h, m).getTime(), zahl = async () => { await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="belastung"]'); await page.waitForTimeout(150); return text(page, '#v-gewicht .bl-hero .kp b'); };
     gleich('vor der ersten Live-Antwort: gespeicherter Stand (0 %)', await zahl(), '0');
     await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stress', hr, hz: [], hv: [], st: [] }), [[U(9, 0), 142], [U(9, 5), 142], [U(9, 20), 142], [U(9, 21), 60]]); await page.waitForTimeout(150);
     gleich('Belastung heute aus den Live-Messungen (20 %), obwohl der gespeicherte Stand mehr Minuten hat', await zahl(), '20');
@@ -121,7 +121,7 @@ lauf(async () => {
     gleich('Gegenfall: die iPhone-App liefert den Tag neu und der Live-Stand ist alt → gespeichert gilt (34 %)', await zahl(), '34');
     await page.clock.runFor(6e3); await page.waitForTimeout(50);
     await page.evaluate(hr => window.TrackHuelle.nacht({ tag: 'stressN', hr, hz: [], hv: [], st: [] }), [[U(9, 30), 142]]); await page.waitForTimeout(150);
-    gleich('Gegenfall: danach eine neue Live-Messung → wieder live (20 %)', await text(page, '#v-gewicht .bl-hero .num'), '20');
+    gleich('Gegenfall: danach eine neue Live-Messung → wieder live (20 %)', await text(page, '#v-gewicht .bl-hero .kp b'), '20');
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -366,7 +366,7 @@ lauf(async () => {
         const r = await page.evaluate(() => { const c = document.querySelector('#v-heute .st-card'), b = c && c.querySelector('.st-mini .st-tr');
           return [c ? c.querySelector('.st-zt').textContent : null, c ? /^\d+$/.test(c.querySelector('.st-z b').textContent) : null, b ? [Math.round(+b.getAttribute('x') * 10) / 10, Math.round(+b.getAttribute('width') * 10) / 10] : null]; });
         await browser.close(); return r.concat(fehler.length); };
-      gleich('Training läuft seit 11:00: Zahl bleibt, „Training seit 11:00“, Band 11–12 Uhr in der Linie', await karte(offen(a8 + 3 * 36e5)), ['Training seit 11:00', true, [64.2, 5.8], 0]);
+      gleich('Training läuft seit 11:00: Zahl bleibt, „Training seit 11:00“, Leiste 11–12 Uhr unter der Linie (11 ÷ 24 · 326 = 149,4)', await karte(offen(a8 + 3 * 36e5)), ['Training seit 11:00', true, [149.4, 13.6], 0]);
       gleich('Gegenfall ohne Training: kein Band, „live“', await karte(mitK({})), ['live · 11:55', true, null, 0]);
       gleich('Gegenfall: seit gestern offen (über 12 Std): kein Band, kein „Training seit“', (await karte(offen(a0 - 6 * 36e5))).slice(2), [null, 0]);
     }
@@ -564,7 +564,7 @@ lauf(async () => {
     const b = await zaehl('#an-body .st-tag .st-l');
     /* Y in der Karte: 72 − 8 − 65 ÷ 100 · 60 = 25; im Blatt 120 − 4 − 65 ÷ 100 · 112 = 43,2 */
     gleich('1440 Messungen: Karte höchstens 653, Blatt höchstens 721 Punkte; der Ausschlag 78 ist in beiden Linien (oberster Punkt)', [k[0] <= 653, k[1] <= 25.1, b[0] <= 721, b[1] <= 43.3], [true, true, true, true]);
-    gleich('… Höchster 71 und Niedrigster 15 aus allen Messungen', zl.split(' | ').slice(0, 2), ['71', '15']);
+    gleich('… Höchster 71 und Niedrigster 15 aus allen Messungen (gespeichert)', (await gespeichert(page)).T.kp[TK].sz.slice(3), [71, 15]);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }
@@ -599,7 +599,7 @@ lauf(async () => {
     await nurMond('durchgehend gemessen, kein Training'); { const g = await blatt({ ab8: true }); gleich('Uhr nach dem Aufwachen abgelegt: Fläche vom Aufwachen bis zur ersten Messung, nicht über dem Schlaf', [g[0].fl, g[0].sym, g[0].kanten, g[1]], [[[73.3, 36.7]], ['bett', 'uhr'], 2, 0]); } await nurMond('30 Minuten Gehen mit ruhigem Puls', { gehen: true });
     gleich('Training seit 3 Std vorbei, nichts mehr gemessen: die Fläche bleibt so lang wie das Training', (await blatt({ zt: [[a8 + 2.5 * H, a8 + 3 * H]], jetzt: 14 }))[0].fl, [[144.4, 6.9]]);
     gleich('Lauf aus Health: Fläche über dem Lauf', (await blatt({ lauf: [a8 + 3.25 * H, a8 + 3.25 * H + 12e5] }))[0].fl, [[154.7, 4.6]]);
-    const g5 = await blatt({ dicht: true }); gleich('Training, das nur die Uhr kennt (dicht gemessen): Fläche mit Hantel', [g5[0].fl, g5[0].sym], [[[123.8, 4.6]], ['mond', 'tr']]);
+    const g5 = await blatt({ dicht: true }); gleich('Training, das nur die Uhr kennt (dicht gemessen): Leiste mit Hantel', [g5[0].fl, g5[0].sym], [[[123.8, 4.6]], ['bett', 'tr']]);
   }
   /* 14d. Schlaf je Messung, nicht je Viertelstunde, Audit 20./21.12. (Fund T1b-10). Ruhepuls 50, Pulsmax 190, Aufwachen 05:20 (naechte), jetzt 05:40.
           Viertelstunde 05:15: 05:16 Puls 56 (schläft noch: (6 ÷ 140 − 0,03) ÷ 0,45 = 2,9 → 3), 05:22 und 05:27 Puls 95 (wach: 65). Richtig: sz = [Ø (3 + 65 + 65) ÷ 3 = 44,

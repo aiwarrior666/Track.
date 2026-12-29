@@ -12453,9 +12453,9 @@ function nStand(tag) {
   const n = ST.dat.hr.find(q => q[0] > x.nb);
   return (n ? n[0] - x.nb > 12e5 : ST.gut - x.nb > 54e5) ? 'frage' : '';   // ohne Puls danach erst, wenn Health 90 min nach dem Aufwachen wirklich gefragt war (gut), sonst blitzte die Frage beim Öffnen auf
 }
-/* „unterwegs“ endet nach 90 min und die Morgen-Abfrage um 12 Uhr, ohne dass neue Daten kommen: Die offene Seite zeichnet sich dann selbst neu (Prüfer 23.12.) */
+/* „unterwegs“ endet nach 90 min und die Morgen-Abfrage um 12 Uhr, ohne dass neue Daten kommen: Die offene Seite zeichnet sich dann selbst neu (Prüfer 23.12.); ebenso sonntags um 12 Uhr, wenn StrideAge neu gerechnet wird (v357) */
 let nsAlt = '';
-setInterval(() => { if (document.hidden || document.body.classList.contains('bearb')) return; const tk = todayKey(), k = tk + '|' + mgZu(tk) + '|' + abZu() + '|' + nStand(tk), erst = !nsAlt; if (k === nsAlt) return; nsAlt = k;
+setInterval(() => { if (document.hidden || document.body.classList.contains('bearb')) return; const tk = todayKey(), k = tk + '|' + mgZu(tk) + '|' + abZu() + '|' + nStand(tk) + '|' + alWoche(), erst = !nsAlt; if (k === nsAlt) return; nsAlt = k;
   if (!erst) { if (!$('#v-heute').hidden) renderHome(); if (!$('#v-gewicht').hidden) renderWeight(); } }, 2e4);
 /* Karte mit der Frage (Heute und die Seiten Schlaf und Erholung) */
 const nFrageHTML = tag => nStand(tag) !== 'frage' ? '' : '<div class="card nfr"><b>Warst du um ' + nUhr(T.kp[tag].nb) + ' schon wach?</b><span>Danach fehlt der Puls. War die Uhr leer oder abgelegt, zählt die Nacht nicht als kurz.</span>' +

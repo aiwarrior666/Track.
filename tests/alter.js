@@ -290,6 +290,13 @@ lauf(async () => {
     await o.browser.close();
   }
 
+  /* Die App ist sonntags um 12 Uhr offen: Die Seite zeigt die neue Woche von selbst, ohne Tippen. Schlechte letzte 20 Tage, damit sich die Zahl ändert. Gegenfall: 11:57 bis 11:59 bleibt alles */
+  { const t = tage(i => i < 20 ? { sc: 3000, rp: 70 } : {}); for (let i = 1; i <= 3; i++) { const dt = new Date(2026, 11, 10 + i, 12), b = dt.getTime() - 12 * 36e5; t.kp[keyOf(dt)] = Object.assign({}, t.kp[TK], { na: b - 36e5, nb: b + 6 * 36e5 }); }
+    const x = await oeffnen({ uhr: new Date(2026, 11, 13, 11, 57), skript: huelle, daten: daten(t, { geb: '2001-03-15', sex: 'm' }) }); await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await x.page.waitForTimeout(150);
+    const lies = () => x.page.evaluate(() => [document.querySelector('#v-gewicht .hero .num').textContent, document.querySelector('#v-gewicht .al-so').innerText.replace(/\s+/g, ' ').replace(/^.*12 Uhr /, '')]);
+    const a = await lies(); await x.page.clock.runFor(9e4); const b = await lies(); await x.page.clock.runFor(15e4); const c = await lies();
+    gleich('Sonntag 11:57 bis 11:59 unverändert, „heute“', [b, a[1]], [a, 'heute']); p.ok('… nach 12 Uhr steht ohne Tippen die neue Zahl da, „in 7 Tagen“', c[0] !== a[0] && c[1] === 'in 7 Tagen', JSON.stringify([a, c])); gleich('… ohne Fehler', x.fehler, []); await x.browser.close(); }
+
   /* Seit v357 ohne Kugel: Die Seite steht still, nichts zeichnet im Hintergrund weiter (Akku). Bilder in einer halben Sekunde */
   { const x = await oeffnen({ uhr: UHR, bewegung: true, daten: daten(tage(), { geb: '2001-03-15', sex: 'm' }), skript: () => { window.__raf = 0; const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => { window.__raf++; return r(f); }; } });
     await bereich(x.page, 'gewicht'); await x.page.click('#v-gewicht [data-g="sub"][data-v="alter"]'); await x.page.waitForTimeout(900); const n = await x.page.evaluate(async () => { const a = window.__raf; await new Promise(r => setTimeout(r, 500)); return window.__raf - a; });

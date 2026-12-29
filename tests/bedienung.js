@@ -226,9 +226,9 @@ lauf(async () => {
   teil('heute', async () => {
     const fall = async uhr => { const x = await auf(ohneNacht, uhr, { ohneStress: true }); await seite(x.page, 'heute'); const r = [await bogen(x.page), (await text(x.page, '#v-heute')).split('Schlaf ').length - 1]; await x.browser.close(); return r; };
     const a = await fall(um(8, 0)), b = await fall(um(14, 55)), c = await fall(um(1, 0));
-    gleich('Nacht von heute fehlt: kein Schlafscore von gestern, sondern „–“ und warum', [a[0].slice(1), b[0].slice(1)], [['erholung – noch nicht da', 'schlaf – noch nicht da'], ['erholung – keine Nacht', 'schlaf – keine Nacht']]);
-    gleich('Nachts um eins gilt der Abend noch zu gestern: Schlafscore und Erholung stehen da', c[0].filter(t => /^(schlaf|erholung) \d+% /.test(t)).length, 2); gleich('Schlafdauer steht nur einmal da', a[1], 1);
-    const y = await auf(); await seite(y.page, 'heute'); gleich('Gegenfall: mit der Nacht von heute alle drei Zahlen', (await bogen(y.page)).every(t => /\d+%/.test(t)), true);
+    gleich('Nacht von heute fehlt: kein Schlafscore von gestern, sondern „–“ und warum', [a[0].slice(0, 2), b[0].slice(0, 2)], [['erholung – noch nicht da', 'schlaf – noch nicht da'], ['erholung – keine Nacht', 'schlaf – keine Nacht']]);
+    gleich('Nachts um eins gilt der Abend noch zu gestern: Schlafscore und Erholung stehen da', c[0].filter(t => /^(schlaf|erholung) \d+ /.test(t)).length, 2); gleich('Schlafdauer steht nur einmal da', a[1], 1);
+    const y = await auf(); await seite(y.page, 'heute'); gleich('Gegenfall: mit der Nacht von heute alle drei Zahlen', (await bogen(y.page)).every(t => /^\w+ \d+ /.test(t)), true);
     gleich('Kachel Schlaf hat einen lesbaren Namen', /^Schlaf \d:\d\d Std, normal, öffnen$/.test(await y.page.getAttribute('#v-heute .gwk[data-v="sl"]', 'aria-label')), true); await y.browser.close();
     /* laufendes Training: Abstand zu den Bögen */
     const z = await auf(d => { d.K.live = { plan: 'p1', start: um(14, 30).getTime(), last: null, date: TK, items: [{ id: 'e1', sets: [{ w: '70', r: '9', done: false }] }] }; }); await blaetterZu(z.page); await seite(z.page, 'heute'); gleich('Laufendes Training: 12 px bis zu den Bögen', await z.page.evaluate(() => Math.round(document.querySelector('#v-heute .tr').getBoundingClientRect().top - document.querySelector('#v-heute .rows').getBoundingClientRect().bottom)), 12); await z.browser.close();
@@ -238,7 +238,7 @@ lauf(async () => {
     const { browser, page, fehler } = await auf(d => { d.E.lay = { heute: { o: [], h: ['div-tr'] } }; }); await einst(page, 'heute'); const schalter = () => page.$$eval('#es-body [data-h="ov"]', l => l.map(b => b.innerText.trim() + ' ' + b.getAttribute('aria-checked')));
     gleich('Bögen über „Seite anpassen“ weg: Schalter zeigen „aus“, „Schlaf“ heißt Schlafscore', await schalter(), ['Erholung false', 'Belastung false', 'Schlafscore false', 'Gewicht true', 'Training true']);
     await page.click('#es-body [data-h="ov"][data-v="erholung"]'); await page.waitForTimeout(350); gleich('… Einschalten holt die Bögen zurück', [(await schalter()).slice(0, 3), !!(await page.$('#v-heute .tr'))], [['Erholung true', 'Belastung true', 'Schlafscore true'], true]);
-    await page.click('#es-body [data-h="ov"][data-v="schlaf"]'); await page.waitForTimeout(100); gleich('Gegenfall: ausschalten blendet nur diesen Bogen aus', (await bogen(page)).map(t => t.split(' ')[0]), ['belastung', 'erholung']);
+    await page.click('#es-body [data-h="ov"][data-v="schlaf"]'); await page.waitForTimeout(100); gleich('Gegenfall: ausschalten blendet nur diesen Wert aus', (await bogen(page)).map(t => t.split(' ')[0]), ['erholung', 'belastung']);
     await page.click('#es-body [data-h="anpassen"]'); await page.waitForTimeout(350); gleich('„Seite anpassen“ aus den Einstellungen', await page.evaluate(() => document.body.classList.contains('bearb') && !document.querySelector('#esheet').open), true);
     gleich('keine Fehler', fehler, []); await browser.close();
   });
@@ -308,7 +308,7 @@ lauf(async () => {
     const e = um(10, 0).getTime(), y = await auf(d => { plan2(d); d.K.log[TK] = { e1: [[70, 9]] }; d.K.meta[TK] = { dur: 3600, plan: 'p1', zt: [[e - 36e5, e]] }; }); await starten(y.page, 'Oberkörper'); gleich('Gegenfall: Stunden später beginnt ein neues Training', [!!(await K(y.page)).live, await y.page.$eval('#rsheet', x => x.open)], [true, false]); await y.browser.close();
   });
   teil('morgens', async () => {
-    const ohne = d => { ohneNacht(d); ['hh', 'hx', 'bl', 'ex', 'sc'].forEach(k => delete d.T.kp[TK][k]); for (const id in d.T.runs) if (d.T.runs[id].d === TK) delete d.T.runs[id]; }, x = await auf(ohne, um(7, 10), { ohneStress: true }); await seite(x.page, 'heute'); gleich('Morgens vor der Antwort von Health: drei Bögen, Belastung zuerst', (await bogen(x.page)).map(t => t.split(' ')[0]), ['belastung', 'erholung', 'schlaf']); gleich('keine Fehler', x.fehler, []); await x.browser.close();
+    const ohne = d => { ohneNacht(d); ['hh', 'hx', 'bl', 'ex', 'sc'].forEach(k => delete d.T.kp[TK][k]); for (const id in d.T.runs) if (d.T.runs[id].d === TK) delete d.T.runs[id]; }, x = await auf(ohne, um(7, 10), { ohneStress: true }); await seite(x.page, 'heute'); gleich('Morgens vor der Antwort von Health: drei Plätze in der festen Folge', (await bogen(x.page)).map(t => t.split(' ')[0]), ['erholung', 'schlaf', 'belastung']); gleich('keine Fehler', x.fehler, []); await x.browser.close();
     const bed = async uhr => { const y = await auf(null, uhr); await seite(y.page, 'gewicht', 'nacht'); const t = await y.page.$eval('#v-gewicht .gwk[data-v="bedarf"] .gw-s', e => e.textContent).catch(() => ''); await y.browser.close(); return t; };
     gleich('Schlafbedarf spätabends: „jetzt schlafen“ statt einer vergangenen Uhrzeit; Gegenfall am Nachmittag die Uhrzeit', [await bed(um(22, 40)), /^einschlafen \d\d:\d\d$/.test(await bed(um(15, 0)))], ['jetzt schlafen', true]);
   });
