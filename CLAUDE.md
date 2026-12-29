@@ -4,7 +4,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 
 ## Dateien und Pflege
 - Diese Datei: nur was jede Sitzung braucht, unter 15 KB. Alles Weitere steht in den Nachschlagewerken; dort suchen und nur den passenden Abschnitt lesen.
-- `PROGRESS.md`: Stand, Offenes, am Mac zu Bauendes, am iPhone zu Prüfendes, nächste Schritte. Zu Beginn jeder Sitzung und nach jedem Zusammenfassen des Verlaufs lesen. `WUENSCHE.md` (gesammelte Wünsche, offene Vorschläge): nur, wenn es darum geht.
+- `PROGRESS.md`: Stand, Offenes, am Mac zu Bauendes, am iPhone zu Prüfendes, nächste Schritte. Zu Beginn und nach jedem Zusammenfassen des Verlaufs lesen. `WUENSCHE.md` (gesammelte Wünsche, offene Vorschläge): nur, wenn es darum geht.
 - `BEREICHE.md`, Abschnitt je Fall:
   - vor Arbeit an einem Bereich (Heute, Gesundheit, Gym, Cardio, Einstellungen): „Bereiche“, „Entscheidungen je Bereich“, „Langfassungen aus CLAUDE.md“ und „Vorlieben mit Herleitung“ (dort auch, was ausgebaut ist und nicht wieder vorgeschlagen wird);
   - vor einer neuen Ansicht, Liste oder Klappzeile: „Bausteine und Klappzeilen“;
