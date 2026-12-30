@@ -670,7 +670,11 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .card.al-rt,.card.al-si{display:grid;gap:12px;width:100%;padding:16px;border:0;text-align:left;color:var(--ink);font:inherit} button.card:is(.al-rt,.al-si):active{transform:scale(var(--nach-gross))}
 .al-kz{display:flex;justify-content:space-between;align-items:baseline;gap:12px} .al-kz>b{font-size:var(--t-wert);font-weight:600} .al-kz>small{font-size:var(--t-klein);color:var(--muted)} .al-kz>strong{font-family:var(--mono);font-weight:400;font-size:var(--t-titel);line-height:1;letter-spacing:-.04em}
 .al-rl{position:relative;display:block;height:16px} .al-rl u{position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--ink) 14%,transparent)} .al-rl i{position:absolute;top:6px;height:4px;border-radius:2px} .al-rl i.gut{background:linear-gradient(90deg,var(--sig-1),var(--sig-3))}
-.al-rl s{position:absolute;left:50%;top:2px;width:1px;height:12px;background:var(--muted)} .al-rl em{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--surface)} .al-rt strong.dim{color:var(--muted)} .al-rw{margin-top:-4px;font-size:var(--t-klein);color:var(--muted)} .al-rj{display:flex;gap:4px} .al-rj i{flex:1;height:4px;border-radius:2px;background:var(--fill)} .al-rj i.an{background:var(--mid)} .al-rn{margin-top:-8px;text-align:center;font-size:var(--t-etikett);color:var(--muted)}
+.al-rl s{position:absolute;left:50%;top:2px;width:1px;height:12px;background:var(--muted)} .al-rl em{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--surface)} .al-rt strong.dim{color:var(--muted)} .al-rw{margin-top:-4px;font-size:var(--t-klein);color:var(--muted)} .al-rj{display:flex;gap:4px} .al-rj i{flex:1;height:4px;border-radius:2px;background:var(--fill)} .al-rj i.an{background:var(--mid)}
+.card.gt{padding:4px 16px;gap:0} .gt-l{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px} .gt-l+.gt-l{border-top:.5px solid var(--line)} .gt-l small{font-size:var(--t-neben);color:var(--muted)} .gt-l b{font-family:var(--mono);font-weight:400;font-size:var(--t-wert)}
+.jt{padding:16px} .jt svg{display:block;width:100%;height:auto} .jt path{fill:none;stroke:color-mix(in srgb,var(--ink) 26%,transparent);stroke-width:3;stroke-linecap:round} .jt path.fern{stroke:color-mix(in srgb,var(--ink) 9%,transparent)} .jt path.an{stroke:var(--pf-training)} .jt text{font:500 11px var(--body);fill:var(--muted)}
+/* Wochenziel in der Kachel Training: Felder wie bei der Alterungsrate, je Zeile 15 */
+.wz{display:grid;gap:12px;width:100%;margin-top:auto;padding-top:8px} .wz>span{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:8px;font-size:var(--t-neben);color:var(--muted)} .wz>span>span:nth-child(2){white-space:nowrap} .wz em{font-style:normal;font-family:var(--mono);font-size:var(--t-klein);color:var(--ink);margin-right:4px} .wz u{grid-column:1/-1;display:flex;gap:4px;text-decoration:none} .wz i{flex:1;height:4px;border-radius:2px;background:var(--fill)} .wz i.an{background:var(--pf-training)} .al-rn{margin-top:-8px;text-align:center;font-size:var(--t-etikett);color:var(--muted)}
 .al-sk{display:grid;grid-template-columns:repeat(20,1fr);gap:4px} .al-sk i{height:12px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent)} .al-sk i.an{background:var(--ink)}
 .al-sd{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px} .al-sd>span{display:grid} .al-sd b{font-family:var(--mono);font-weight:400;font-size:var(--t-mittel);line-height:1.15;letter-spacing:-.03em;white-space:nowrap} .al-sd b small{margin-left:4px;font-family:var(--body);font-size:var(--t-klein);letter-spacing:0;color:var(--muted)} .al-sd>span>small{font-size:var(--t-etikett);color:var(--muted)}
 .al-so{display:flex;justify-content:space-between;gap:12px;margin:0 -16px;padding:12px 16px 0;border-top:1px solid var(--line);font-size:var(--t-klein)} .al-so>span:last-child{color:var(--muted)} @media (max-width:350px){.al-sd b{font-size:var(--t-blatt)} .al-sd b small{font-size:var(--t-etikett)}}
@@ -991,7 +995,7 @@ dialog:not(:has(.fuss:not([hidden]))) .toast{bottom:calc(var(--kb,0px) + 22px)}
 .wk i,.cd i{display:flex;justify-content:center;gap:3px;height:6px}
 .wk i{margin-top:4px}
 .wk u,.cd u{display:block;width:6px;height:6px;border-radius:50%;text-decoration:none}
-u.g{background:var(--good)}
+u.g{background:var(--pf-training)}   /* Training ist blau (seine Wahl A 25.12.); bis v358 noch grün */
 u.b{background:var(--accent)}
 u.t{background:var(--accent)}   /* Termin aus dem Kalender des iPhones */
 /* Termine (v130): Punkt in der Farbe des Kalenders vor dem Titel; das Blatt zeigt entweder die Felder oder den Hinweis auf die fehlende Erlaubnis */
@@ -1856,7 +1860,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 /* Auftrag 19.12. nachmittags: Erholung wie Schlaf (große Zahl mit Stufe, Kacheln), größte Baustelle, breite Kacheln */
 .er-kopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin-bottom:12px}
 .er-kt{display:grid;gap:4px} .er-kt b{font-size:var(--t-wert);font-weight:600;color:color-mix(in srgb,var(--e1) 82%,var(--ink))} .er-kt span{font-size:var(--t-neben);color:var(--muted);line-height:1.4}
-.nfr{gap:8px;padding:16px} .nfr b{font-size:var(--t-wert);font-weight:600} .nfr > span{font-size:var(--t-neben);color:var(--muted);line-height:1.4} .nfr .nfr-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px} .nfr .ghost{color:var(--ink);min-height:44px;padding:8px;text-align:center;justify-content:center}
+.mg-kurz .nfr-k{grid-template-columns:repeat(3,minmax(0,1fr))!important} .nfr{gap:8px;padding:16px} .nfr b{font-size:var(--t-wert);font-weight:600} .nfr > span{font-size:var(--t-neben);color:var(--muted);line-height:1.4} .nfr .nfr-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px} .nfr .ghost{color:var(--ink);min-height:44px;padding:8px;text-align:center;justify-content:center}
 .mg{display:grid;justify-items:center;gap:12px;padding:12px 0 0;text-align:center} .mg .note{margin:0} .mg-p{display:flex;gap:8px} .mg-p i{width:7px;height:7px;border-radius:50%;background:var(--ebene-4)} .mg-p i.an{background:var(--ink)}
 .mg-f{margin:4px 0 0;font-size:var(--t-mittel);font-weight:600;text-wrap:balance} .mg-z{display:flex;align-items:center;justify-content:center;height:72px;font-family:var(--mono);font-size:var(--t-gross);letter-spacing:-.03em} .mg-z.leer{font-family:var(--body);font-size:var(--t-text);letter-spacing:0;color:var(--muted)}
 .mg-b{width:100%;padding:0 16px;height:52px;display:flex;align-items:center;touch-action:none;cursor:pointer;outline-offset:4px} .mg-s{position:relative;flex:1;height:8px;border-radius:4px;background:var(--ebene-4)} .mg-s i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v,0)*100%);border-radius:4px;background:var(--ink)}
@@ -3642,7 +3646,7 @@ let view = 'heute';
 let MF = { fixed: {} };                    // Finanzen (nur noch Daten, siehe unten): feste Posten { id: {...} }
 let MY = {};                               // Finanzen: Jahr -> { tx: { id: {...} } }
 const VIEWS = ['heute', 'gewicht', 'training'];   // Planer und Finanzen ausgebaut (19.12., PLAN-AUSBAU.md); gespeicherte Reihenfolgen und Startseiten mit den alten Namen fallen in tabFolge und show heraus
-let T = { runs: {}, hk: {}, vo: {}, kp: {}, wr: {}, mg: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
+let T = { runs: {}, hk: {}, vo: {}, pe: {}, kp: {}, wr: {}, mg: {} };              // Training/Cardio: { id: { d, m (Meter), s (Sekunden), hr } }, hk siehe normT()
 let tMode = 'month', tYM = '', tYear = 0, tNow = '';   // tNow (P10): der laufende Monat beim letzten Zeichnen
 /* Arten der Läufe (v159, sein Wunsch 29.11.: „Option bei Cardio: Intervalle bzw. Schwellenlauf und Zone 2, damit Tracking mehr Sinn macht, immer nur jeweils damit vergleichen, eigene Seite dafür“).
    Am Lauf a: 'z2' oder 'is'; ohne a fragt die App (artFrage). Gewählte Seite E.cArt (fehlt = Zone 2). Der Messwert im Graphen gilt je Art: Zone 2 E.cMet (fehlt = Effizienz),
@@ -4403,13 +4407,14 @@ function normTp(o) {
   return { tp: Object.assign({ ab: o.ab, g: G, w }, isKey(o.kr) ? { kr: o.kr } : {}, isKey(o.krank) ? { krank: o.krank } : {}, isKey(o.lass) ? { lass: o.lass } : {}) };
 }
 function normT(o) {
-  const out = Object.assign({ runs: {}, hk: {}, vo: {}, kp: {}, wr: {}, mg: {} }, normTp(o && o.tp)), r = o && o.runs, hk = o && o.hk, vo = o && o.vo, kp = o && o.kp, wr = o && o.wr, mg = o && o.mg;
+  const out = Object.assign({ runs: {}, hk: {}, vo: {}, pe: {}, kp: {}, wr: {}, mg: {} }, normTp(o && o.tp)), pe = o && o.pe, r = o && o.runs, hk = o && o.hk, vo = o && o.vo, kp = o && o.kp, wr = o && o.wr, mg = o && o.mg;
   /* hk: Kennungen der Läufe, die schon aus Health übernommen wurden. So kommt ein gelöschter Lauf nicht wieder. */
   if (hk && typeof hk === 'object') for (const id in hk) if (hk[id] && /^[A-Za-z0-9-]{1,40}$/.test(id)) out.hk[id] = 1;
   const num = (n, a, b) => typeof n === 'number' && isFinite(n) && n >= a && n <= b;
   const zl = (a, max, lo, hi) => Array.isArray(a) && a.length > 0 && a.length <= max && a.every(v => num(v, lo, hi));
   /* Aus Health (v229, iPhone-App ab 2.8): vo = VO2max je Tag, rp = Ruhepuls (Mittel der letzten 7 Tage, für die Zonen) */
   if (vo && typeof vo === 'object') for (const d in vo) if (isKey(d) && num(vo[d], 10, 100)) out.vo[d] = vo[d];
+  if (pe && typeof pe === 'object') for (const d in pe) if (isKey(d) && num(pe[d], 1, 150)) out.pe[d] = Math.round(pe[d]);   // pe: Pulserholung je Tag (iPhone-App ab 4.6): um so viele Schläge fiel der Puls in der ersten Minute nach dem Training
   if (o && num(o.rp, 25, 120)) out.rp = Math.round(o.rp);
   /* wr: Recovery von Whoop je Tag in % (v243–v254 von Hand eingetragen; seit v255 nicht mehr genutzt, bleibt gespeichert und geht an den Server) */
   if (wr && typeof wr === 'object') for (const d in wr) if (isKey(d) && num(wr[d], 0, 100)) out.wr[d] = Math.round(wr[d]);
@@ -4419,6 +4424,7 @@ function normT(o) {
     /* Abend-Frage (v342): a „Wie gestresst warst du heute?“ 1–10, dazu aw = Ø wach dieses Tages beim Antworten; ax: übersprungen */
     if (z(x.a)) Object.assign(m, { a: x.a }, num(x.aw, 0, 100) ? { aw: Math.round(x.aw) } : {});
     if (z(x.t)) m.t = x.t;   // v344: „Wie anstrengend war das Training?“ 1–10, nur an Tagen mit Training
+    if (num(x.g, 1, 3) && Number.isInteger(x.g)) Object.assign(m, { g: x.g }, num(x.er, 0, 100) ? { er: Math.round(x.er) } : {});   // kurze Frage am Morgen (nach den 30 Antworten): 1 schlapp, 2 normal, 3 fit
     if (x.ax) m.ax = 1; if (x.tx) m.tx = 1;   // v346: jede Frage für sich übersprungen (ax Stress, tx Training)
     if (Object.keys(m).length) out.mg[d] = m; }
   /* Körper je Tag aus Health (v240, iPhone-App ab 3.5): sl Schlaf in Minuten (Nacht zum Tag hin), hv HRV in ms (SDNN, Mittel des Tages), rp Ruhepuls. Für den Server (track-heute, track-koerper). */
@@ -5087,7 +5093,7 @@ function tYearHTML(all, curYM) {
   for (let m = 1; m <= 12; m++) per.push(tAgg(list.filter(r => r.d.slice(5, 7) === pad(m))));
   let h = navHTML(y, tYear < +curYM.slice(0, 4), 'Ein Jahr', segT()) + tHero('Gelaufen ' + y, g);
   if (!g.n) return h;
-  h += tTiles(g, null, ivAgg(list)) + jahrStatHTML('cstat', cStat(), CSTAT, i => { const q = per[i]; return { km: q.m / 1000, n: q.n, zeit: q.s / 3600, pace: q.n ? q.pace : null, eff: q.eff }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
+  h += tTiles(g, null, ivAgg(list)) + jahrTageHTML(y, all.map(r => r.d)) + jahrStatHTML('cstat', cStat(), CSTAT, i => { const q = per[i]; return { km: q.m / 1000, n: q.n, zeit: q.s / 3600, pace: q.n ? q.pace : null, eff: q.eff }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
   h += foldHTML('cardioMonate', 'Monate', '', per.filter(p => p.n).length, per.map((p, i) => p.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
     '<span class="l"><span>' + MONTHS[i] + '</span><small>' + p.n + (p.n === 1 ? ' Lauf' : ' Läufe') + ' · ' + fmtPace(p.pace) + ' /km' + (p.eff != null ? ' · Effizienz ' + kg(p.eff, 2) : '') + '</small></span><b>' + kg(p.m / 1000) + ' km</b></button></li>' : '').reverse().join(''));
   return h;
@@ -5293,6 +5299,8 @@ function fWerte() {
   /* VO2max (v285, sein Wort: „hat nicht den Punkt bei der Linie am Ende“): Die Linie läuft durch die echten Messungen der Uhr, Zahl, Veränderung, „Bester Wert“ und der Punkt am Ende
      sind dieselben Werte (v284 hatte eine geglättete Linie mit Messpunkten darunter, der Punkt am Ende saß neben der Linie). Die Uhr misst selten, die weiche Kurve reicht. Das Alter rechnet weiter mit dem Schnitt */
   l.push({ k: 'vo', n: 'VO2max', c: 'var(--pf-herz)', fam: 'herz', r: 1, pts: Object.keys(T.vo || {}).sort().map(d => ({ d, v: T.vo[d] })), kl: 0.1, w: v => kg(v, 1), dv: (a, b) => fSigned(b - a, 1) });
+  /* Pulserholung (30.12., sein „alles einbauen“): wie viele Schläge der Puls in der ersten Minute nach dem Training fällt, wie Health sie misst; Schnitt der letzten drei, ein einzelner Wert hängt am Auslaufen */
+  l.push({ k: 'pe', n: 'Pulserholung', c: 'var(--pf-herz)', fam: 'herz', r: 1, pts: fGlatt(Object.keys(T.pe || {}).sort().map(d => ({ d, v: T.pe[d] })), 3), kl: 1, w: v => kg(v, 0), dv: (a, b) => fSigned(b - a, 0) });
   if (istAn('cardio')) l.push({ k: 'eff', n: 'Laufeffizienz', c: 'var(--pf-training)', r: 1, pts: fGlatt((l => { const lo = l.filter(x => ['tp', 'is', 'wk'].indexOf(x.a) < 0); return lo.length >= 2 ? lo : l; })(tRuns().filter(x => x.eff && !laufKurz(x))).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: x.eff })), 3), kl: 0.01, w: v => kg(v, 2), dv: (a, b) => kPz(b / a - 1) });
   /* Ruhepuls der Nacht (nq, wie unter Vitalwerte) statt des Tageswerts (sein Ja 25.12.): Der Tageswert hängt am Training des Tages und springt doppelt so stark, einen Trend sieht man darin kaum.
      Ohne Nächte mit der Uhr weiter der Tageswert, dann auch so benannt. Das Alter rechnet weiter mit dem Tageswert, weil die Vergleichswerte ihn so messen */
@@ -6051,6 +6059,14 @@ const CSTAT = [['km', 'Kilometer pro Monat', 'b', v => kg(v, 1) + ' km'], ['n', 
   ['pace', 'Pace pro Monat', 'k', v => fmtPace(v), [5, 10, 15, 30, 60, 120], '/km', -1], ['eff', 'Effizienz pro Monat', 'k', v => kg(v, 2), [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], '']];
 const kStat = () => KSTAT.some(q => q[0] === E.kStat) ? E.kStat : 'n';
 const cStat = () => CSTAT.some(q => q[0] === E.cStat) ? E.cStat : 'km';
+/* Ein Strich je Tag, je Monat eine Zeile (30.12., sein „alles einbauen“; eigene Form wie Kappen und Alterungsrate): hoch und blau = trainiert, kurz = frei, ganz leise = noch nicht dran oder vor dem ersten Training */
+function jahrTageHTML(y, tage) {
+  const da = new Set(tage), ab = tage.slice().sort()[0], tk = todayKey(), im = tage.filter(d => d.slice(0, 4) === y), W = 326, X0 = 36, DX = (W - X0 - 3) / 30, RH = 18, pf = ['', '', '']; if (!im.length) return '';
+  for (let m = 1; m <= 12; m++) for (let i = 1, n = new Date(+y, m, 0).getDate(); i <= n; i++) { const d = y + '-' + pad(m) + '-' + pad(i), a = da.has(d) ? 0 : d > tk || d < ab ? 2 : 1, h = a ? 1.5 : 5, u = (m - 1) * RH + 9; pf[a] += 'M' + (X0 + (i - 1) * DX).toFixed(1) + ' ' + (u - h) + 'v' + 2 * h; }
+  const n = new Set(im).size;
+  return '<div class="card jt" data-blk="jahr-tage" data-n="Tage im Jahr" role="img" aria-label="' + n + (n === 1 ? ' Tag' : ' Tage') + ' mit Training in ' + y + '"><svg viewBox="0 0 ' + W + ' ' + 12 * RH + '" aria-hidden="true"><path class="fern" d="' + pf[2] + '"/><path d="' + pf[1] + '"/><path class="an" d="' + pf[0] + '"/>' +
+    MONTHS.map((t, i) => '<text x="0" y="' + (i * RH + 13) + '">' + t.slice(0, 3) + '</text>').join('') + '</svg></div>';
+}
 function jahrStatHTML(attr, wahl, liste, wert, hl, y) {
   const st = liste.find(q => q[0] === wahl), w = [];
   for (let i = 0; i < 12; i++) w.push(wert(i)[wahl]);
@@ -6278,6 +6294,7 @@ function kYearHTML(curYM) {
   let h = navHTML(y, tYear < +curYM.slice(0, 4), 'Ein Jahr', segT()) + kHero('Gym ' + y, s.n, (n => n ? (tYear - 1) + ': ' + n : '')(kDates().filter(d => d.slice(0, 4) === String(tYear - 1)).length));
   if (!s.n) return h;
   h += kTiles(s, y) + kTempoNote(s) + kKjkNote(y);
+  h += jahrTageHTML(y, kDates());
   h += jahrStatHTML('kstat', kStat(), KSTAT, i => { const q = per[i], pre = y + '-' + pad(i + 1);
     return { n: q.n, dur: q.dur / 3600, rek: kStat() === 'rek' && q.n ? kRek(pre) : 0, bes: q.cmp ? q.bes : 0, kraft: q.kr ? q.kr.p * 100 : null }; }, tYear === +curYM.slice(0, 4) ? +curYM.slice(5) - 1 : -1, y);
   return h + '<div class="folds">' + foldHTML('gymMonate', 'Monate', '', per.filter(q => q.n).length, per.map((q, i) => q.n ? '<li><button type="button" class="two" data-t="goto" data-ym="' + y + '-' + pad(i + 1) + '" aria-label="' + MONTHS[i] + ' öffnen">' +
@@ -10116,6 +10133,16 @@ function hRat(tk, e) {
    sind die Vitalwerte ausgeblendet, stehen beide für sich. ovSetze: Reihenfolge der genannten Kacheln in E.ovReihe, die übrigen behalten ihren Platz */
 const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
 const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh') >= 0);
+/* Wochenziel (30.12., sein „alles einbauen“): Minuten dieser Woche gegen die zwei Nullpunkte von StrideAge (150 Ausdauer, 40 Kraft), gerechnet wie dort (alWerte): Ausdauer = Trainingsminuten der Uhr ohne die des
+   Krafttrainings. Ohne Trainingsminuten in den letzten 14 Tagen (keine Uhr) fehlt die Zeile. → [[Name, Minuten, Ziel]] */
+function wzWoche(tk) {
+  const tage = [], ziel = k => AL_TEILE.find(q => q.k === k).nul(), gym = istAn('kraft'), kp = d => T.kp[d] || {}; for (let d = keyOf(monOf(parseKey(tk))); d <= tk; d = keyOf(addDays(parseKey(d), 1))) tage.push(d);
+  let uhr = false; if (istAn('gewicht')) for (let i = 0; i < 14; i++) if (kp(keyOf(addDays(parseKey(tk), -i))).ex > 0) uhr = true;
+  const l = []; if (uhr) l.push(['Ausdauer', tage.reduce((a, d) => a + Math.max(0, (kp(d).ex || 0) - (gym ? alKraft(d) : 0)), 0), ziel('ex')]);
+  if (gym && alGymTage().length) l.push(['Kraft', tage.reduce((a, d) => a + alKraft(d), 0), ziel('kr')]);
+  return l.map(q => [q[0], Math.round(q[1]), q[2]]);
+}
+const wzHTML = l => '<span class="wz">' + l.map(q => '<span><span>' + q[0] + '</span><span><em>' + q[1] + '</em>von ' + q[2] + '</span><u aria-hidden="true">' + Array.from({ length: 15 }, (_, i) => i < Math.floor(q[1] / q[2] * 15) ? '<i class="an"></i>' : '<i></i>').join('') + '</u></span>').join('') + '</span>';
 function hKacheln() {
   const tk = todayKey(), heute = parseKey(tk), l = [];
   /* Erholung: die Zahl von heute, darunter ihre Teile (HRV, Ruhepuls, Atmung, Schlaf) als Punkt im eigenen Bereich wie auf der Seite Erholung */
@@ -10147,23 +10174,24 @@ function hKacheln() {
       const lg = istAn('kraft') ? Object.keys(K.log || {}).filter(d => d <= tk && kDay(d).length).sort().pop() || '' : '', lr = istAn('cardio') ? tRuns().filter(r => r.d <= tk).map(r => r.d).sort().pop() || '' : '';
       const ts = !istAn('cardio') ? 'kraft' : !istAn('kraft') ? 'cardio' : lg && lg >= lr ? 'kraft' : 'cardio';
       const pkt = '<span class="hk-woche">' + woche.map(d => '<i class="' + (d > tk ? 'zuk' : sportAm(d) ? 'an' : '') + (d === tk ? ' heute' : '') + '"></i>').join('') + '</span>';
-      l.push({ k: 'training', n: 'Training', v: String(gym + runs.length), u: gym + runs.length === 1 ? 'Einheit' : 'Einheiten', s: [gym ? gym + ' × Gym' : '', km ? kg(km, 1) + ' km' : ''].filter(Boolean).join(' · ') || 'diese Woche noch nichts', c: '', g: pkt, go: 'data-h="go" data-v="training" data-ts="' + ts + '"' });
+      const wz = wzWoche(tk);   // ohne Uhr und ohne Gym wie bisher: je Tag ein Punkt
+      l.push({ k: 'training', n: 'Training', v: String(gym + runs.length), u: gym + runs.length === 1 ? 'Einheit' : 'Einheiten', wz: wz.length, s: wz.length ? '' : [gym ? gym + ' × Gym' : '', km ? kg(km, 1) + ' km' : ''].filter(Boolean).join(' · ') || 'diese Woche noch nichts', al: wz.map(q => q[0] + ' ' + q[1] + ' von ' + q[2] + ' Minuten').join(', '), c: '', g: wz.length ? wzHTML(wz) : pkt, go: 'data-h="go" data-v="training" data-ts="' + ts + '"' });
     }
   }
   const reihe = ovFolge().map(q => q[0]);
-  let z = l.filter(q => !E.aus[q.k] && !(q.k === 'training' && tpDa())).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
+  let z = l.filter(q => !E.aus[q.k] && !(q.k === 'training' && tpDa() && !q.wz)).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
-  const bogen = hTrio(tk, e, bq), tri = bogen + mgKarte(tk) + abKarte() + (letzte === tk ? nFrageHTML(tk) : '') + (tpDa() ? tpHeuteHTML() : hRat(tk, e));
+  const bogen = hTrio(tk, e, bq), tri = bogen + mgKarte(tk) + mgKurz(tk) + abKarte() + (letzte === tk ? nFrageHTML(tk) : '') + (tpDa() ? tpHeuteHTML() : hRat(tk, e));
   if (bogen) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
-  const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'gewicht' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s ? ', ' + q.s : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b><span class="gw-s">' + esc(q.s) + '</span>' + q.g + '</button>';
+  const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'gewicht' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s || q.al ? ', ' + (q.s || q.al) : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b>' + (q.s ? '<span class="gw-s">' + esc(q.s) + '</span>' : '') + q.g + '</button>';
   const vwDazu = z.filter(q => q.k === 'gewicht' || q.k === 'training'), vwWeg = vwAus(), vwH = vwHTML(vt, vwWeg ? '' : vwDazu.map(vwk).join(''));
   if (vwH && !vwWeg) z = z.filter(q => vwDazu.indexOf(q) < 0 && q.k !== 'schlaf');   // Schlaf steht schon bei den Vitalwerten
   const zus = stKarteHTML() + vwH;   // Stress und Vitalwerte (19.12.); den Stress lädt die App von selbst nach (stHolen)
   if (HUELLE) stHolen();
   if (!z.length) return tri + zus;
   const k = (q, gross) => '<button type="button" class="hk hk-' + q.k + (gross ? ' gross' : '') + '" ' + q.go + (/data-v=/.test(q.go) ? '' : ' data-v="' + q.k + '"') + ' aria-label="' + q.n + ' öffnen"><span class="hk-n"><i></i>' + q.n + '</span><b class="hk-v">' + q.v + '<small>' + q.u + '</small></b>' +
-    '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' + q.g + '</button>';
+    (q.s ? '<span class="hk-s ' + q.c + '">' + esc(q.s) + '</span>' : '') + q.g + '</button>';
   /* Alle Kacheln stehen direkt in .ovs, damit „Seite anpassen“ sie wie bisher die Karten ausblenden und verschieben kann (E.aus, E.ovReihe); die erste trägt groß, wenn es die Erholung ist */
   const gr = z[0].k === 'erholung', klein = z.length - (gr ? 1 : 0);
   return tri + zus + '<div class="ovs hk-c' + (klein === 2 ? ' zwei' : klein === 1 ? ' eins' : klein === 4 ? ' vier' : '') + '">' + z.map((q, i) => k(q, gr && !i)).join('') + '</div>';
@@ -11701,7 +11729,7 @@ function erSeiteHTML(tag) {
   if (sinkt) h += '<p class="note er-ab">' + sinkt + '</p>';
   const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null || zu || ns || nStand(tag) === 'halb' ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score"' + (nStand(tag) === 'halb' ? ' data-undo="Nacht zählt"' : '') + ' aria-label="' + NAM.sleep + ' ' + (sc != null ? sc : zu ? 'erst nach deiner Antwort' : N_KURZ[ns]) + (nStand(tag) === 'halb' ? ', tippen, wenn du doch schon wach warst' : ', Blatt öffnen') + '"><span class="nw-n">' + NAM.sleep + '</span><b>' + (sc != null ? sc : zu ? '?' : '–') + '</b>' +
     '<span class="nw-b ohne"></span><span class="gw-s' + (sc != null ? ' gw-er' + sbStufe(sc) : '') + '">' + (sc != null ? SB_STUFE[sbStufe(sc)] : zu ? '' : N_KURZ[ns]) + '</span></button>' : '');
-  return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '');
+  return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '') + (!zu && tag === nNaechte().slice(-1)[0] ? gtHTML() : '');
 }
 /* Schlafscore als breite Kachel (seine Wahl B aus Tafel 1, 19.12.): Zahl und Stufe, die Teile (Dauer, Wach) als Leisten (was am meisten kostete, hervorgehoben), darunter seit v335 zwei Sätze
    (sein Wort 23.12.: „pro Nacht was anderes und Hebel der letzten n Tage“). Ohne Zahl steht dort, worauf sie wartet; bei „unvollständig“ nimmt ein Tipp die Antwort zurück. */
@@ -12553,7 +12581,7 @@ function tLeise(p, ohne) {
   if (undo && passt) try {
     const o = JSON.parse(undo.before), t = o.T || (o.T = {});
     for (const d in p.kp || {}) { const y = (t.kp = t.kp || {})[d] = t.kp[d] || {}; for (const k in p.kp[d]) { if (p.kp[d][k] == null) delete y[k]; else y[k] = p.kp[d][k]; } }
-    if (p.vo) t.vo = Object.assign(t.vo || {}, p.vo); if (p.rp != null) t.rp = Math.round(p.rp);
+    ['vo', 'pe'].forEach(k => { if (p[k]) t[k] = Object.assign(t[k] || {}, p[k]); }); if (p.rp != null) t.rp = Math.round(p.rp);
     undo.before = JSON.stringify(o); undo.after = localStorage.getItem(LS);
   } catch (e) {}
 }
@@ -12625,6 +12653,46 @@ const erHeute = () => erTag(todayKey());
 /* Vor 5 Uhr gilt der Abend noch zu gestern: die Erholung wie der Schlafscore (hTrio) aus der letzten Nacht, bis die neue da ist */
 const erAbend = tk => { const g = keyOf(addDays(parseKey(tk), -1)); return new Date().getHours() < 5 && nNaechte().filter(d => d <= tk).pop() === g && !mgZu(g) ? erTag(g) : null; };
 const ER_W = { hrv: v => kg(v, 0) + '<small>ms</small>', nq: v => kg(v, 0), nr: v => kg(v, 1), sl: v => { v = Math.round(v); return Math.floor(v / 60) + ':' + pad(v % 60); } };
+/* ---------- Gesundheit: Was dir guttut ---------- */
+/* (30.12., sein „alles einbauen“) Was hängt bei ihm mit der Erholung am Morgen zusammen? Ohne Eintippen, nur aus dem, was da ist. Verglichen wird mit dem Körper-Teil allein (HRV und Ruhepuls gegen das eigene
+   Normal, erTeile z): Der Schlaf steckt schon in der ganzen Zahl, gegen sie gerechnet käme er immer heraus. Der Teil, den schon der Morgen davor erklärt, wird abgezogen.
+   Je Größe die Rangfolge der Tage gegen den Körper (ein Ausreißer dreht nichts). Gezeigt wird der Unterschied zwischen dem oberen und dem unteren Drittel der Tage in Punkten, um den üblichen Überschuss
+   eines gerade gefundenen Werts gekürzt (1 − 1 ÷ t²), und nur ab t = 3,2 und 3 Punkten. An 400 erfundenen Menschen ohne jede Wirkung: an einem beliebigen Tag bei 1 von 100 ein falscher Fund; eine Wirkung von
+   9 Punkten zeigt sich nach 100 Nächten bei der Hälfte, nach 180 bei vier von fünf. Darunter steht nichts da. Einmal je Woche neu wie StrideAge, sonst springt die Liste. */
+const GT_AB = 60, GT_T = 3.2, GT_MIN = 3;
+const GT = [
+  { k: 'sl', n: 'Lange geschlafen', x: d => alNacht(T.kp[d]) || null },
+  { k: 'na', n: 'Spät eingeschlafen', x: d => { const y = T.kp[d]; return y && y.na && !nNick(y) ? (y.na - parseKey(d).getTime()) / 6e4 : null; } },
+  { k: 'bl', n: 'Viel Belastung am Tag davor', x: (d, v) => { const q = blTag(v); return q ? q.p : null; } },
+  { k: 'tr', n: 'Training kurz vor dem Schlafen', x: (d, v) => { const y = T.kp[d], z = T.kp[v]; return y && y.na && z && z.be && z.be <= y.na ? z.be - y.na : null; } },
+  { k: 'sc', n: 'Viele Schritte am Tag davor', x: (d, v) => (T.kp[v] || {}).sc || null },
+  { k: 'st', n: 'Viel Stress am Tag davor', x: (d, v) => { const z = (T.kp[v] || {}).sz; return z && z[1] != null ? z[1] : null; } }];
+const gtKorr = (a, b) => { const x = schnitt(a), y = schnitt(b), su = f => a.reduce((s, _, i) => s + f(i), 0), n = Math.sqrt(su(i => (a[i] - x) ** 2) * su(i => (b[i] - y) ** 2)); return n > 0 ? su(i => (a[i] - x) * (b[i] - y)) / n : 0; };
+const gtRang = l => { const o = l.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), r = []; for (let i = 0; i < o.length;) { let j = i; while (j < o.length && o[j][0] === o[i][0]) j++; for (let q = i; q < j; q++) r[o[q][1]] = (i + j - 1) / 2; i = j; } return r; };
+/* y: Punkte des Körpers je Tag, x(Größe, Tag): ihr Wert oder null → { n Nächte, l: [{ k, n, p Punkte, m Nächte mit Wert }] } */
+function gtFinde(y, x) {
+  const tage = Object.keys(y).sort(), v = d => keyOf(addDays(parseKey(d), -1)), n = tage.length; if (n < GT_AB) return { n, l: [] };
+  const paar = tage.filter(d => v(d) in y), r1 = paar.length > 20 ? clamp(gtKorr(paar.map(d => y[v(d)]), paar.map(d => y[d])), 0, 0.6) : 0, rest = d => y[d] - (v(d) in y ? r1 * y[v(d)] : 0);
+  const l = GT.map(g => {
+    const p = tage.map(d => [x(g, d, v(d)), rest(d)]).filter(q => typeof q[0] === 'number' && isFinite(q[0])), m = p.length; if (m < GT_AB) return null;
+    const ra = gtRang(p.map(q => q[0])), z = p.map(q => q[1]), r = gtKorr(ra, z), t = Math.abs(r) * Math.sqrt((m - 2) / Math.max(1e-9, 1 - r * r)), sd = a => { const s = schnitt(a); return Math.sqrt(schnitt(a.map(q => (q - s) * (q - s)))); };
+    const pt = Math.round(r * sd(z) / Math.max(1e-9, sd(ra)) * (2 / 3 * m) * (1 - 1 / Math.max(1, t * t))); return t >= GT_T && Math.abs(pt) >= GT_MIN ? { k: g.k, n: g.n, p: pt, m } : null; }).filter(Boolean);
+  return { n, l: l.sort((a, b) => Math.abs(b.p) - Math.abs(a.p)) };
+}
+let gtZw = { w: '', n: -1, q: null };
+function gtStand() {
+  const bis = alWoche(), n = Object.keys(T.kp).length; if (gtZw.w === bis && gtZw.n === n) return gtZw.q;   // n: nach dem Einlesen einer Sicherung neu
+  const y = {}, t0 = parseKey(bis); for (let i = 364; i >= 0; i--) { const d = keyOf(addDays(t0, -i)), e = T.kp[d] && !nStand(d) ? erTeile(d) : null; if (e && e.kern && !e.ohne) y[d] = ER_S * e.z; }
+  gtZw = { w: bis, n, q: gtFinde(y, (g, d, v) => g.x(d, v)) }; return gtZw.q;
+}
+function gtHTML() {
+  const q = gtStand(); if (!q.n) return '';
+  const fehlt = GT_AB - q.n;
+  return secHTML('Was dir guttut') + '<div class="card gt" data-blk="gt" data-n="Was dir guttut">' + (fehlt > 0 ? '<span class="gt-l"><span>Kommt nach ' + GT_AB + ' Nächten</span><small>noch ' + fehlt + '</small></span>'
+    : !q.l.length ? '<span class="gt-l"><span>Noch nichts Eindeutiges</span><small>' + q.n + ' Nächte</small></span>'
+    : q.l.map(z => '<span class="gt-l"><span>' + z.n + '</span><b class="' + (z.p > 0 ? 'up' : 'down') + '">' + (z.p > 0 ? '+' : '−') + Math.abs(z.p) + '</b></span>').join('')) + '</div>' +
+    (q.l.length ? '<p class="note">So viele Punkte ist dein Körper am Morgen danach besser oder schlechter erholt, aus ' + q.n + ' Nächten. Ein Zusammenhang, kein Beweis.</p>' : '');
+}
 /* ---------- Gesundheit: Belastung ---------- */
 /* Neu seit v344 (sein Ja 24.12.: „ja, aber muss alles durchdacht sein“; Herleitung, Quellen, Schwächen: PLAN-BELASTUNG.md, „Belastung: große Analyse und Fassung zum Bauen“).
    Belastung eines Tages 0–100 % aus zwei Teilen, die getrennt gezeigt werden: 100 · (1 − e^(−(Herz + Muskeln) ÷ 110)). Der Zuwachs wird kleiner, je mehr schon war.
@@ -13368,6 +13436,10 @@ function mgZu(tag) {
   return tag === tk && !!HUELLE && (hInfo.health || 'an') === 'an' && istAn('gewicht') && E.mga !== 0 && h >= 4 && h < 12 && !!(x && x.na && !nNick(x)) && !T.mg[tk] && mgTage().length < MG_SOLL;
 }
 const mgKarte = tag => mgZu(tag) ? '<div class="rt mg-k"><button type="button" class="rt-t" data-mg="auf"><b>Wie war die Nacht?</b><small>Zwei Fragen, dann die Zahlen</small></button><button type="button" class="rt-go" data-mg="auf">Antworten</button></div>' : '';
+/* Nach den 30 Antworten (30.12., sein „alles einbauen“): statt des Blatts eine Karte mit drei Knöpfen, ein Tipp, verdeckt nichts, mittags ist sie weg. Zeigt im Ergebnis, ob die Erholung weiter zum Gefühl passt */
+const MG_KURZ = ['schlapp', 'normal', 'fit'];
+const mgKurz = tk => { const h = new Date().getHours(), x = T.kp[tk]; return HUELLE && (hInfo.health || 'an') === 'an' && istAn('gewicht') && E.mga !== 0 && h >= 4 && h < 12 && x && x.na && !nNick(x) && !T.mg[tk] && mgTage().length >= MG_SOLL && !K.live
+  ? '<div class="card nfr mg-kurz"><b>Wie fühlst du dich?</b><span class="nfr-k">' + MG_KURZ.map((t, i) => '<button type="button" class="ghost" data-mg="k" data-v="' + (i + 1) + '" data-undo="Gemerkt: ' + t + '">' + t + '</button>').join('') + '</span></div>' : ''; };
 const mgdlg = $('#mgsheet');
 let mgQ = 0, mgV = [null, null], mgHeute = '', mgArt = 'm', mgKey = '', abGez = (() => { try { return localStorage.getItem('takt.abend') || ''; } catch (e) { return ''; } })(), mgErg = false, abFr = [0];   // mgErg: das Blatt zeigt das Ergebnis; abFr: Fragen dieses Abends; mgArt: m Morgen, a Abend; abGez: für diesen Abend kam das Blatt schon von selbst (gemerkt auf dem Gerät, sonst käme es nach jedem Neustart der App wieder; Prüfer 24.12.)
 /* Rangzusammenhang (Spearman) zweier Reihen: 1 = gleiche Reihenfolge, 0 = keine */
@@ -13378,7 +13450,7 @@ function mgRang(a, b) {
 function mgErgebnis() {
   const ab = mgArt === 'a', wort = ab ? 'Abende' : 'Morgen', l = ab ? abTage() : mgTage(), zeile = (n, k, f, tage = l, w = wort) => { const p = tage.map(d => [T.mg[d][k], f(d)]).filter(q => q[1] != null); if (p.length < 10) return ''; const r = mgRang(p.map(q => q[0]), p.map(q => q[1]));
     return '<div class="sl-bz"><span class="l"><span>' + n + '</span><small>Zusammenhang ' + (r < 0 ? '−' : '') + kg(Math.abs(r), 2) + ' · ' + p.length + ' ' + w + '</small></span><b>' + (r >= 0.5 ? 'passt gut' : r >= 0.3 ? 'passt' : r >= 0.1 ? 'passt wenig' : 'passt nicht') + '</b></div>'; };
-  const erg = ab ? zeile(NAM.stress, 'a', d => (q => q ? q.sz[1] : T.mg[d].aw != null ? T.mg[d].aw : null)(stFrueher(d))) + zeile(NAM.load, 't', d => { const q = blTag(d); return q ? q.p : null; }, abTr(), 'Trainings') : zeile(NAM.sleep, 's', d => { const q = sbScore(d); return q ? q.p : null; }) + zeile(NAM.recovery, 'e', d => { const q = erTag(d); return q ? q.p : null; });
+  const erg = ab ? zeile(NAM.stress, 'a', d => (q => q ? q.sz[1] : T.mg[d].aw != null ? T.mg[d].aw : null)(stFrueher(d))) + zeile(NAM.load, 't', d => { const q = blTag(d); return q ? q.p : null; }, abTr(), 'Trainings') : zeile(NAM.sleep, 's', d => { const q = sbScore(d); return q ? q.p : null; }) + zeile(NAM.recovery, 'e', d => { const q = erTag(d); return q ? q.p : null; }) + zeile(NAM.recovery + ', kurze Frage', 'g', d => { const q = erTag(d); return q ? q.p : null; }, Object.keys(T.mg).filter(d => T.mg[d] && T.mg[d].g).sort());
   if (!erg) return '<p class="note">' + l.length + ' ' + wort + ' sind beantwortet. Für den Vergleich fehlen noch ' + (ab ? 'Tage mit Messungen.' : 'Nächte mit Schlafscore und Erholung.') + '</p>';
   return '<p class="note">' + l.length + ' ' + wort + ' sind beantwortet. So gut folgen die Zahlen deinem Gefühl:</p><div class="card sl-best mg-erg">' + erg + '</div>' +
     '<p class="note">1 heißt: gleiche Reihenfolge wie dein Gefühl. ' + (ab ? 'Ab 0,3 passt die Zahl; bei vielen Menschen folgt der Körper dem Gefühl kaum.' : 'Ab 0,3 passt eine Zahl, mehr schaffen selbst Messungen im Schlaflabor kaum.') + '</p>';
@@ -13419,6 +13491,7 @@ function mgPruef() {
 const mgFertig = o => { const tk = mgHeute; tdoc.patch({ mg: { [tk]: o } }); mgErg = !!((o.s && mgTage().length >= MG_SOLL) || (o.a && abTage().length >= MG_SOLL) || (o.t && abTr().length >= MG_SOLL)); if (mgErg) mgMalen(); else closeDlg(mgdlg); renderHome(); renderWeight(); };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
   if (a === 'auf' || a === 'ab') return openMg(a === 'ab' ? 'a' : 'm');
+  if (a === 'k') { const tk = todayKey(), r = erTag(tk); haptik('wahl'); tdoc.patch({ mg: { [tk]: Object.assign({ g: +b.dataset.v }, r ? { er: r.p } : {}) } }); renderHome(); return; }
   /* Blieb das Blatt bis nach Mitternacht offen, gehört die Antwort nicht mehr zu diesem Morgen (der Abend geht bis 3 Uhr) */
   if (mgHeute !== mgTag()) return closeDlg(mgdlg);
   /* Abend: „Überspringen“ gilt nur der gezeigten Frage (v346), die andere kommt noch, und Beantwortetes bleibt */
@@ -13435,7 +13508,7 @@ function mgEinst() {
   const n = mgTage().length, a = abTage().length, tr = abTr().length, zahl = (x, e, m) => x + ' ' + (x === 1 ? e : m);
   const abend = (a >= MG_SOLL || tr >= MG_SOLL ? secHTML('Abend-Frage') + '<ul class="entries">' + actRow('data-h="aberg" aria-haspopup="dialog"', 'Ergebnis ansehen') + '</ul>' : '') + (a >= MG_SOLL && tr >= MG_SOLL ? ''
     : '<ul class="entries"><li>' + schalter('mgb', a >= MG_SOLL ? 'Abends nach dem Training fragen' : 'Abends nach Stress und Training fragen', E.mgb !== 0) + '</li></ul><p class="note">' + (a >= MG_SOLL ? 'Eine Frage, nur an Tagen mit Training.' : 'Eine Frage, an Tagen mit Training zwei.') + ' Nach je ' + MG_SOLL + ' Antworten zeigt sich, ob die Zahlen zu dir passen. Bisher ' + zahl(a, 'Abend', 'Abende') + ', ' + zahl(tr, 'Training', 'Trainings') + '.</p>');
-  return (n >= MG_SOLL ? secHTML('Morgen-Abfrage') + '<ul class="entries">' + actRow('data-h="mgerg" aria-haspopup="dialog"', 'Ergebnis ansehen') + '</ul>'
+  return (n >= MG_SOLL ? secHTML('Morgen-Abfrage') + '<ul class="entries">' + actRow('data-h="mgerg" aria-haspopup="dialog"', 'Ergebnis ansehen') + '<li>' + schalter('mga', 'Morgens kurz fragen', E.mga !== 0) + '</li></ul><p class="note">Ein Tipp auf Heute, bis mittags. Die Zahlen bleiben dabei sichtbar.</p>'
     : '<ul class="entries"><li>' + schalter('mga', 'Morgens nach dem Gefühl fragen', E.mga !== 0) + '</li></ul><p class="note">Zwei Fragen, bevor du Schlafscore und Erholung siehst. So zeigt sich nach ' + MG_SOLL + ' Morgen, ob die Zahlen zu dir passen. Bisher ' + n + '.</p>') + abend;
 }
 /* ---------- Gesundheit: Seite (Nacht, Gewicht, Alter) ---------- */
@@ -13605,6 +13678,8 @@ function healthForm(o) {
   const p = {}, vo = {};
   (o && Array.isArray(o.vo) ? o.vo : []).forEach(q => { if (Array.isArray(q) && isKey(q[0]) && typeof q[1] === 'number' && q[1] >= 10 && q[1] <= 100 && T.vo[q[0]] !== q[1]) vo[q[0]] = q[1]; });
   if (Object.keys(vo).length) p.vo = vo;
+  const pe = {}; (o && Array.isArray(o.pe) ? o.pe : []).slice(0, 400).forEach(q => { if (Array.isArray(q) && isKey(q[0]) && typeof q[1] === 'number' && q[1] >= 1 && q[1] <= 150 && T.pe[q[0]] !== Math.round(q[1])) pe[q[0]] = q[1]; });
+  if (Object.keys(pe).length) p.pe = pe;
   if (o && typeof o.rp === 'number' && o.rp >= 25 && o.rp <= 120 && Math.round(o.rp) !== T.rp) p.rp = o.rp;
   /* Schlaf, HRV und Ruhepuls je Tag (v240, iPhone-App ab 3.5): [{ d, sl, hv, rp }]. Ergänzt nur (ein fehlender Wert löscht keinen gespeicherten), und nur, was sich geändert hat. */
   const kp = {}; (o && Array.isArray(o.kp) ? o.kp : []).slice(0, 400).forEach(q => { if (!q || !isKey(q.d)) return; const y = normT({ kp: { [q.d]: q } }).kp[q.d], alt = T.kp[q.d] || {};
@@ -13622,7 +13697,7 @@ function healthForm(o) {
   Object.keys(kp).forEach(d => { const k = NK[d], alt = T.kp[d] || {}; if (k && ['na', 'nb', 'nh', 'nv', 'nz', 'no', 'nr', 'pw', 'pr', 'pk', 'pt'].some(q => q in kp[d] && kp[d][q] !== alt[q])) { if (k === 'lädt') NKN[d] = 1; else k.wieder = 1; } });   // lädt: die Antwort unterwegs gilt noch der alten Spanne
   const nacht = p.kp && Object.keys(p.kp).some(d => p.kp[d].na);   // v242: Nachtwerte zeigt Gesundheit
   const neu = () => { if (nacht) { renderWeight(); if (!$('#v-heute').hidden) renderHome(); svNaechteHolen(); } };   // v243: die Erholung auf Heute hängt an der Nacht
-  if (p.kp && !p.vo && p.rp == null) { tLeise(p); neu(); }   // nur Körperwerte: Cardio zeigt sie nicht
+  if (p.kp && !p.vo && !p.pe && p.rp == null) { tLeise(p); neu(); }   // nur Körperwerte: Cardio zeigt sie nicht
   else if (Object.keys(p).length) { tLeise(p); renderTraining(); neu(); }
   nqWeiter();   // v298: fehlende Ruhewerte der Nächte nachholen
 }
@@ -14368,14 +14443,16 @@ const svKTag = d => { const k = T.kp[d] || {}, w = W.entries[d], n = x => typeof
     /* v342 hinten angehängt: Stress wach, Antwort der Abend-Frage */
     k.sz ? k.sz[1] : null, n((T.mg[d] || {}).a),
     /* v344 hinten angehängt: die zwei Teile der Belastung als Punkte (vor der Sättigung) und die Antwort auf „Wie anstrengend war das Training?“; damit lässt sich BL_SATZ prüfen */
-    (q => q ? svR(q.herz, 1) : null)(blTag(d)), (q => q ? svR(q.kraft, 1) : null)(blTag(d)), n((T.mg[d] || {}).t)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
+    (q => q ? svR(q.herz, 1) : null)(blTag(d)), (q => q ? svR(q.kraft, 1) : null)(blTag(d)), n((T.mg[d] || {}).t),
+    /* 30.12. hinten angehängt: Pulserholung nach dem Training, kurze Frage am Morgen */
+    T.pe[d] || null, n((T.mg[d] || {}).g)]; };   // v265: Schritte und Trainingsminuten hinten angehängt
 /* Erholung je Tag für den Server (v243; seit v255 ohne Abgleich, nur aus Apple-Watch-Daten) */
 const erSv = d => { const st = nStand(d), t = st && st !== 'halb' ? null : erTeile(d); return t && t.p ? t : null; };
 function svKoerper() {
-  const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.wr, T.mg)).filter(isKey).sort();
+  const tage = Object.keys(Object.assign({}, istAn('gewicht') ? W.entries : {}, T.kp, T.vo, T.pe, T.wr, T.mg)).filter(isKey).sort();
   return { v: 1, was: 'Körperwerte von Anfang an, je Tag eine Zeile (schlaf_h: aller Schlaf des Tages wie in Health, samt Mittagsschlaf; die App zeigt und wertet den Hauptschlaf = nacht_rem_min + nacht_kern_min + nacht_tief_min; HRV: SDNN, Mittel des Tages; nacht_…: Schnitt im Hauptschlaf der Nacht zu diesem Tag hin, Temperatur am Handgelenk; nacht_ruhepuls: Ruhewert der Nacht, 10. Perzentil der Pulsmessungen im Hauptschlaf wie in Apples Vitalzeichen, er zählt in der Erholung)',
     spalten: ['tag', 'gewicht_kg', 'schlaf_h', 'hrv_ms', 'ruhepuls', 'vo2max', 'nacht_hrv_ms', 'nacht_spo2_prozent', 'nacht_puls', 'nacht_temperatur_c', 'nacht_atemfrequenz', 'nacht_wach_min', 'nacht_rem_min', 'nacht_kern_min', 'nacht_tief_min', 'nacht_hrv_rmssd_ms', 'erholung_prozent', 'whoop_recovery_prozent', 'schritte', 'trainingsminuten', 'nacht_wach_mal', 'nacht_laengstes_tief_min', 'nacht_ruhepuls',
-      'schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf', 'erholung_koerper', 'schlafbedarf_min', 'gefuehl_schlaf_1_10', 'gefuehl_erholung_1_10', 'stress_wach', 'gefuehl_stress_1_10', 'belastung_herz_punkte', 'belastung_muskeln_punkte', 'gefuehl_training_1_10'],
+      'schlafscore', 'schlafbilanz_min_7_tage', 'herzfrequenzabfall_prozent', 'tagespuls', 'belastung_prozent', 'energie_kcal', 'stress_schnitt', 'stress_im_schlaf', 'erholung_koerper', 'schlafbedarf_min', 'gefuehl_schlaf_1_10', 'gefuehl_erholung_1_10', 'stress_wach', 'gefuehl_stress_1_10', 'belastung_herz_punkte', 'belastung_muskeln_punkte', 'gefuehl_training_1_10', 'pulserholung_schlaege', 'gefuehl_morgen_1_schlapp_bis_3_fit'],
     tage: tage.map(svKTag).map(z => istAn('gewicht') ? z : z.slice(0, 1).concat([null], z.slice(2))).filter(z => z.slice(1).some(v => v != null)) };
 }
 /* Kurven der Nacht (v248, sein Wort 9.12.: „Nachtkurven“; „Server und Gedächtnis maximal schnell“): je Nacht ein eigenes kleines Dokument „track-nacht-JJJJ-MM-TT“,
@@ -14467,6 +14544,9 @@ function svHeute() {
   if (wl.length) { const e = wl[wl.length - 1], rate = weeklyRate(wl, dayNum(tk)); k.gewicht = Object.assign({ tag: e.k, kg: e.w, schnitt_kg: svR(e.m, 1) }, rate != null ? { kg_pro_woche: svR(rate, 2) } : {}, W.goal != null ? { ziel_kg: W.goal } : {}); }
   const vo = Object.keys(T.vo).sort().pop(); if (vo) k.vo2max = { tag: vo, wert: T.vo[vo] };
   if (T.rp) k.ruhepuls_7_tage = T.rp;
+  const pe = Object.keys(T.pe).sort().pop(); if (pe) k.pulserholung = { tag: pe, schlaege_in_der_ersten_minute: T.pe[pe] };
+  const wz = wzWoche(tk); if (wz.length) k.wochenziel_minuten = Object.fromEntries(wz.map(q => [q[0].toLowerCase(), { bisher: q[1], ziel: q[2] }]));
+  if (istAn('gewicht')) { const g = gtStand(); if (g.l.length) k.tut_gut = { naechte: g.n, punkte_erholung_am_morgen_danach: Object.fromEntries(g.l.map(z => [z.n, z.p])) }; }
   /* Schlaf, Belastung, Stress (Auftrag 19.12.): was Track. heute daraus macht, damit Claude den Tag planen kann (Schlafenszeit, Belastung gegen Ziel) */
   const ln = nNaechte().filter(d => d <= tk).pop();
   if (ln && keyOf(addDays(parseKey(ln), 1)) >= tk) { const q = sbScore(ln), b = sbBilanz(ln), h = sbHeute(ln), t = sbTipp(ln);

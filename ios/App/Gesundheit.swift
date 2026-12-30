@@ -20,7 +20,7 @@ final class Gesundheit {
     /// Welche Arten zuletzt erfragt wurden (2 = ab 2.0 mit Gewicht, 3 = ab 2.8 mit Laufwerten, VO2max und Ruhepuls, 4 = ab 3.5 mit Schlaf und HRV,
     /// 5 = ab 3.8 mit SpO2, Atemfrequenz und Handgelenktemperatur, 7 = ab 3.9 mit Trainingsminuten). Kommen neue dazu, fragt iOS einmal nach genau diesen.
     private let gefragt = "health.gefragt"
-    private var artenStand: Int { rmssd == nil ? 8 : 9 }   // je eins mehr, sobald iOS die HRV als RMSSD kennt (iOS 27); 3.8 merkte 5 oder 6, also fragt iOS nach 3.9 einmal neu; ab 4.2 eins mehr für die Strecke (GPS)
+    private var artenStand: Int { rmssd == nil ? 9 : 10 }   // ab 4.6 eins mehr für die Pulserholung; je eins mehr, sobald iOS die HRV als RMSSD kennt (iOS 27); 3.8 merkte 5 oder 6, also fragt iOS nach 3.9 einmal neu; ab 4.2 eins mehr für die Strecke (GPS)
     /// Ab diesem Stand kennt iOS die Strecke der Läufe (ab 4.2, für route)
     private var routeStand: Int { rmssd == nil ? 8 : 9 }
     /// Ab diesem Stand kennt iOS die Laufwerte (für details)
@@ -67,6 +67,7 @@ final class Gesundheit {
     private let leistung = HKQuantityType(.runningPower)
     private let vo2max = HKQuantityType(.vo2Max)
     private let ruhepuls = HKQuantityType(.restingHeartRate)
+    private let erholPuls = HKQuantityType(.heartRateRecoveryOneMinute)    // ab 4.6: Pulserholung, Abfall in der ersten Minute nach dem Training
     private let schlaf = HKCategoryType(.sleepAnalysis)
     private let streckeGPS = HKSeriesType.workoutRoute()                 // ab 4.2: GPS-Punkte eines Trainings (Karte in der Web-App)
     private let kalorien = HKQuantityType(.activeEnergyBurned)            // ab 4.2: aktive Kilokalorien eines Laufs (Kopf der Lauf-Seite wie in Fitness) und je Tag (ka, Belastung)
@@ -80,7 +81,7 @@ final class Gesundheit {
     private let rmssd = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD"))
     private let proMinute = HKUnit.count().unitDivided(by: .minute())
     private var leseArten: Set<HKObjectType> {
-        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS, kalorien, ruheEnergie]
+        var arten: Set<HKObjectType> = [HKObjectType.workoutType(), puls, strecke, gewicht, schritte, schrittlaenge, bodenkontakt, hub, leistung, vo2max, ruhepuls, erholPuls, schlaf, hrv, sauerstoff, atem, temperatur, bewegung, streckeGPS, kalorien, ruheEnergie]
         if let r = rmssd { arten.insert(r) }
         return arten
     }
@@ -312,6 +313,7 @@ final class Gesundheit {
     }
 
     /// Für die Klappzeile „Form“ und die Zonen: VO2max der letzten 365 Tage (je Tag der letzte Wert) und der Ruhepuls im Mittel der letzten 7 Tage: { vo: [[Tag, Wert]], rp };
+    /// ab 4.6 dazu pe: [[Tag, Schläge]], Pulserholung der letzten 365 Tage (je Tag der höchste Wert);
     /// ab 3.5 dazu kp: Schlaf, HRV und Ruhepuls je Tag (siehe koerper), für den Server
     func form(_ fertig: @escaping ([String: Any]) -> Void) {
         guard zustand == "an", let jahr = Calendar.current.date(byAdding: .day, value: -365, to: Date()), let woche = Calendar.current.date(byAdding: .day, value: -7, to: Date()) else { return fertig([:]) }
@@ -327,6 +329,18 @@ final class Gesundheit {
             }
             let liste: [[Any]] = jeTag.keys.sorted().map { [$0, jeTag[$0] ?? 0] }
             sperre.lock(); if !liste.isEmpty { aus["vo"] = liste }; sperre.unlock()
+            gruppe.leave()
+        })
+        gruppe.enter()
+        lager.execute(HKSampleQuery(sampleType: erholPuls, predicate: HKQuery.predicateForSamples(withStart: jahr, end: nil, options: []), limit: 2000,
+                                    sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, proben, _ in
+            var jeTag: [String: Double] = [:]
+            for probe in (proben ?? []).compactMap({ $0 as? HKQuantitySample }) {
+                let v = probe.quantity.doubleValue(for: self.proMinute).rounded(), tag = Ablage.tag(probe.startDate)
+                if v.isFinite, v >= 1, v <= 150 { jeTag[tag] = max(jeTag[tag] ?? 0, v) }
+            }
+            let liste: [[Any]] = jeTag.keys.sorted().map { [$0, jeTag[$0] ?? 0] }
+            sperre.lock(); if !liste.isEmpty { aus["pe"] = liste }; sperre.unlock()
             gruppe.leave()
         })
         gruppe.enter()
