@@ -111,6 +111,9 @@ lauf(async () => {
   for (const hell of [false]) {   // hell seit 21.12. ausgebaut
     const o = await oeffnen({ daten: daten(), schaerfe: 1, hell }), p = o.page, hp = await o.ctx.newPage(), B = hell ? ', hell' : ', dunkel';
     await p.bringToFront(); await einstSeite(p, 'gewicht'); await p.waitForTimeout(400);
+    /* v358: Solange er nichts gewählt hat, ist nichts gewählt (gerechnet wird mit dem Schnitt aus beiden; bis v357 stand „Mann“ als gewählt da) */
+    P.ok('Mann | Frau' + B + ': ohne Wahl ist keins gewählt, ein Tipp wählt', await p.$$eval('#es-body .chip[data-h="sex"]', l => l.map(b => b.getAttribute('aria-pressed')).join()) === 'false,false', '');
+    await p.click('#es-body .chip[data-h="sex"][data-v="m"]'); await p.waitForTimeout(300);
     const J = '#es-body .chip[data-h="sex"][aria-pressed="true"]', N = '#es-body .chip[data-h="sex"][aria-pressed="false"]';
     const mi = async sel => { const pr = await profil(o, hp, sel, 1); return pr.ze[14][0]; };   // 8 px hinter der linken Kante, vor dem Wort
     const ja = await mi(J), nein = await mi(N), unt = hell ? nein - ja : ja - nein;
