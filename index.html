@@ -81,8 +81,8 @@
   /* Blätter sind Ebene 2 (auch ein Blatt über einem Blatt und das laufende Training), Kästen und Knöpfe darin Ebene 3 */
   dialog{--surface:var(--ebene-3);--fill:var(--ebene-3);--sel:rgba(255,255,255,.18);--cut:var(--ebene-3);--schild:#38383C}
   /* Kästen: Knöpfe und Felder darin liegen eine Ebene höher. Ein neuer Kasten kommt in diese Liste. */
-  :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,#o-items){--fill:var(--ebene-3)}
-  dialog :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,#o-items){--fill:var(--ebene-4)}
+  :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr-h,.tr-k,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,#o-items){--fill:var(--ebene-3)}
+  dialog :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr-h,.tr-k,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,#o-items){--fill:var(--ebene-4)}
 
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -645,8 +645,8 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .nw b small{font-family:var(--body);font-size:var(--t-neben);font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:0;word-spacing:normal}
 .nw-b{position:relative;display:block;height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:9px 0 2px}
 .nw-b.ohne{background:none}   /* ohne Bereich keine leere Linie, der Platz bleibt (Audit v329, 4-17) */
-.nw-b i{position:absolute;top:-1px;height:3px;border-radius:1.5px;background:var(--pg)}   /* v247 (sein Wort 9.12.: „wie vorher, aber mit gleichen Farben und Intensität wie sonst in der App“): volle Farbe wie die Phasen-Leiste, Zahlen bleiben weiß */
-.nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surface)}
+.nw-b i{position:absolute;top:-.25px;height:1.5px;border-radius:1px;background:var(--pg);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--pg) 70%,transparent))}   /* v247 (sein Wort 9.12.: „wie vorher, aber mit gleichen Farben und Intensität wie sonst in der App“): volle Farbe wie die Phasen-Leiste, Zahlen bleiben weiß */
+.nw-b em{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}
 .nw.aus .nw-b em{background:var(--danger);box-shadow:0 0 0 2.5px var(--surface)}
 .nw.gut .nw-b em{background:var(--sig-2);box-shadow:0 0 0 2.5px var(--surface)}
 
@@ -689,7 +689,7 @@ svg.balken .g-scrub line,svg.balken .g-scrub circle{display:none}
 .al-l b>svg{color:var(--muted)}   /* nur die Veränderung trägt Farbe, der Pfeil nicht */
 .al-q{line-height:1.45}
 .es-geb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} .es-geb span{font-size:var(--t-wert)} .es-geb input{width:auto;min-width:150px;text-align:center} .es-geb input::-webkit-date-and-time-value{text-align:center}   /* kurzes Feld rechts in der Zeile: Datum mittig (sein Bild 17.12.: stand links im Feld, rechts leer); breite Felder bleiben linksbündig wie Textfelder */
-.er-kopf .kp{width:96px}
+.er-kopf .kp{width:104px} .er-kopf .kp b{font-size:var(--t-gross);line-height:1;letter-spacing:-.07em}
 .er-t{display:grid;gap:8px;min-width:0}
 .er-r{display:grid;grid-template-columns:minmax(0,62px) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--t-neben);color:var(--muted)}
 .er-r > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -760,7 +760,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 #sl-body .sl-hero + .card{margin-top:12px}   /* v287: Graph klebte an der großen Zahl (wie v285 in den Finanzen); seit 20.12. auch im Blatt Schlafbedarf (dort 0 px) */
 /* Seiten anpassen (v257): Blöcke, Wackeln, „–“ zum Ausblenden, Leiste mit „Fertig“ */
 .blk.wrap{display:contents}
-.view .blk.wrap:has(> .vw):not(:has(.gwk:not([hidden]))){display:none}
+.view :is(.vk,.vw.zwei):not(:has(.gwk:not([hidden]))){display:none}
 .k-zul{display:block;width:100%;position:relative;padding:0;border:0;background:none;font-family:inherit;margin:-2px 0 0;text-align:center;font-size:var(--t-neben);color:var(--muted)}.k-zul:first-child{margin-top:0}.k-zul b{font-weight:500}.k-zul::after{content:"";position:absolute;inset:-4px 0 -23px}.k-zul:has(+.k-dl)::after{bottom:-4px}   /* 44 px hoch, oben endet die Tippfläche unter dem „i“ der Kacheln */
 /* Leichte Woche (P6, Tafel A): leise unter dem Startknopf wie „Zuletzt“, ganze Zeile tippbar (44 px), das Wort etwas heller, Pfeil wie in Listen */
 .k-dl{align-self:center;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-14px auto -8px;padding:0 14px;border:0;background:none;font:inherit;font-size:var(--t-neben);color:var(--muted);-webkit-tap-highlight-color:transparent}
@@ -1786,7 +1786,6 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 /* Gesundheit: Werte der Nacht als Kacheln zu zweit (seine Wahl B 19.12.): Name, Zahl, eigener Bereich mit Punkt, Stand */
 
 .gw-s{font-size:var(--t-neben);font-weight:600;color:var(--muted)}
-.gw-raster:has(> .sb-breit) > .gwk:last-child:nth-child(even){grid-column:1/-1}   /* bleibt eine Kachel allein, füllt sie die Zeile (Tafel A, 24.12.) */
 .gw-s.gw-er2{color:#30D158} .gw-s.gw-er1{color:#FFD60A} .gw-s.gw-aus,.gw-s.gw-er0{color:var(--rot)} .gw-s.gw-er3,.gw-s.gw-gut{background:linear-gradient(90deg,#60A5FA,#818CF8 55%,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600} .gw-s.gw-blh{color:var(--pf-belastung)}
 /* Heute (seine Wahl B 19.12., sein Bild: Kurven ohne Aussage und ohne Schein): Linien mit dem Schein der übrigen Graphen, Teile der Erholung, Phasen der Nacht */
 .hk-sp path:not(.g-end){filter:url(#g-schein-k)}
@@ -1806,8 +1805,8 @@ body.bearb .hk-c>.hk{grid-column:1/-1}   /* Seite anpassen: untereinander, das V
 .st-card{width:100%;border:0;text-align:left;color:var(--ink);font:inherit}
 button.st-card:active{transform:scale(var(--nach-gross))}
 .st-tr{fill:var(--pf-sport2)}   /* „Training läuft“ als schmale Leiste unter der Linie der Karte (v357; vorher ein Band, seine Wahl 1C 20.12.) */
-.card.st-card{padding:12px 16px 16px}   /* wie die Kacheln daneben */
-.st-kl{display:grid;gap:4px;min-width:0} .st-zt{font-size:var(--t-neben);color:var(--muted)}
+.card.st-card{padding:16px}   /* wie die Kacheln daneben */
+.st-kl{display:grid;gap:8px;min-width:0} .st-zt{font-size:var(--t-neben);color:var(--muted)}
 .st-ue{fill:none;stroke:var(--mid);stroke-width:1.4;stroke-dasharray:3 4}   /* „sonst um diese Zeit“ (seine Wahl B, 24.12.) */
 .st-mini{display:block;margin-top:8px;aspect-ratio:326/72} .st-mini svg{display:block;width:100%;height:100%;overflow:visible}   /* über die ganze Breite (v357); feste Form, damit beim Laden nichts springt */
 .st-satz{margin:12px 0 4px;line-height:1.45} .hero h1 .st-wort{margin-left:4px;font-family:var(--body);font-size:var(--t-feld);font-weight:600;letter-spacing:0;color:var(--muted)} #an-body .hero:has(.st-wort)+.figs{margin-top:16px}
@@ -1817,15 +1816,18 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .st-sy{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 .st-sy.bett{color:var(--pf-schlaf)} .st-sy.tr{color:var(--pf-sport2)}
 .st-zeit{margin-top:12px}
-.vw{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.vw:not(.vk){display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .vw-hk .hk-sp{width:100%;height:28px;margin-top:auto} .vw-hk .hk-woche{margin-top:auto;padding-top:8px;gap:4px} .vw-hk .hk-woche i{width:8px;height:8px} .vw-hk .hk-woche i.heute{box-shadow:0 0 0 1px var(--surface),0 0 0 2px var(--muted)}   /* der Ring um heute stieß an die Punkte daneben */ .vw-hk .gw-s{font-weight:500}   /* Gewicht und Training im Raster der Vitalwerte (6B) */
 
 /* Kopf von Heute: drei Zeichen (19.12., Varianten) */
-.tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;padding:16px 12px;border-radius:var(--r-karte);background:var(--surface);box-shadow:var(--rand)}   /* die drei Werte in einer Karte wie der Rest */
-.tr-k{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:inherit}
+.tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}   /* Erholung führt, darunter zwei kleine Kacheln (seine Wahl B, 30.12.) */
+.tr-h{grid-column:1/-1;border-radius:var(--r-karte);background:var(--surface)} .tr-h .rt{margin:0 16px;padding:0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line)} .tr-h .rt-t{padding:16px 0}
+.tr-k{--w:76px;display:grid;grid-template:"n n" auto "z g" auto "s s" auto / minmax(0,1fr) auto;align-items:end;gap:12px 8px;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);color:var(--ink);font:inherit;text-align:left} .tr-k:last-child:nth-child(even){grid-column:auto}
+.tr>.tr-k:only-of-type{grid-column:1/-1} .tr-k .kp{display:contents} .tr-k .kp b{grid-area:z} .tr-k .kp svg{grid-area:g;width:var(--w);margin-right:calc(var(--w)*-.0865)}   /* die Balken enden bündig mit dem Innenrand: in der Zeichnung sind rechts 9 von 104 leer */
+.tr-h .tr-k{--w:158px;width:100%;grid-template:"n g" auto "z g" 1fr "s g" auto / minmax(0,1fr) auto;gap:8px 12px;padding:16px;background:none} .tr-h .tr-k .kp b{font-size:72px;line-height:.9;letter-spacing:-.07em;margin-left:-3px} .tr-h:has(.rt) .tr-s{display:none} @media (max-width:360px){.tr-k{--w:60px} .tr-h .tr-k{--w:128px}}
 .tr-k:active{transform:scale(var(--nach))}
-.tr-n{font-size:var(--t-text);font-weight:600;color:var(--muted)}
-.tr-s{font-size:var(--t-neben);color:var(--mid);margin-top:-4px} .tr-s.sig-t{color:transparent}   /* „optimal“ im Signatur-Verlauf (sein Wort 21.12.); ohne diese Regel deckte die graue Schrift den Verlauf */
+.tr-n{grid-area:n;font-size:var(--t-text);font-weight:600;color:var(--muted)}
+.tr-s{grid-area:s;font-size:var(--t-neben);color:var(--muted)} .tr-s.sig-t{color:transparent}   /* „optimal“ im Signatur-Verlauf (sein Wort 21.12.); ohne diese Regel deckte die graue Schrift den Verlauf */
 /* Kappen (v357, seine Wahl B 29.12.): Zahl frei, darunter die letzten sieben Tage als graue Balken von 0 bis 100, oben eine schmale Kappe in der Farbe des Tages; heute getönt, die Kappe kräftiger.
    Kein Ring, kein Prozent, kein Band (DESIGN.md, „Eigenständig“) */
 .kp{display:grid;justify-items:center;gap:8px;width:100%;max-width:104px} .kp b{font-family:var(--mono);font-weight:400;font-size:var(--t-titel);line-height:1.1;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums} .kp svg{display:block;width:100%;height:auto;overflow:visible}
@@ -1888,6 +1890,14 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .gwk>.gw-s:last-child{margin-top:auto}   /* Kachel ohne Leiste: das Wort steht unten wie überall */
 .gwk.aus .nw-b em{background:var(--danger)} .gwk.gut .nw-b em{background:var(--sig-2)}
 .gwk:active{opacity:var(--gedrueckt)}
+/* Werte in einem Kasten (30.12.) */
+.card.vk{display:grid;gap:16px;padding:16px 16px 20px} .vk-k{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:var(--t-neben);color:var(--muted)} .vk-k .aus{color:var(--danger)} .vk-t{margin:0;font-family:var(--display);font-size:var(--t-wert);font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.vk .gw-raster{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:24px} .vk .gwk{gap:4px;padding:0;border-radius:0;background:none;box-shadow:none} .vk .gwk b{font-size:var(--t-blatt);line-height:1.2;letter-spacing:-.055em} .vk .gwk b small{letter-spacing:0} .vk .nw-n{font-size:var(--t-neben)} .vk .gwk .nw-b{margin:12px 0 4px}
+.vk .gwk.aus b{color:var(--danger)} .vk .gwk.aus b small{color:var(--muted)} .vk .gwk.aus .nw-b i{opacity:.45}
+.vk .gwk:has(.nw-b em)>.gw-s{display:none} .vk .gwk>.nw-b.ohne{display:none} .vk .gwk>.gw-s{margin-top:4px;font-size:var(--t-etikett);font-weight:500;white-space:nowrap}   /* das Wort nur, wo keine Linie ist: Schlafscore, Bedarf, noch zu wenig Nächte */
+.vw.zwei .gw-raster{gap:12px}
+/* Kästen ohne Rand und Kacheln ohne Leuchtpunkt (seine Wahl B, 30.12.): eine Ebene heller genügt */
+:is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr-h,.tr-k,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk){--rand:0 0 0 0 transparent;--rand-a:0 0 0 0 transparent} .gwk .nw-n::before{display:none}
 /* Cardio: Art als Menü, daneben „Nächster Lauf“ (18.12.) */
 .c-art-z{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
 /* Trainingsplan (großer Umbau 25.12.): Karte auf Heute (Woche als sieben Kreise, darunter was dran ist, Schlafenszeit), Listen der Woche, Minuten je Tag, Plan-Check */
@@ -10096,10 +10106,10 @@ function kpHTML(k, tag, p, leer) {
   }
   return '<span class="kp"><b>' + (p == null ? leer || '–' : p) + '</b><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + g + '</svg></span>';
 }
-/* Erholung, Schlafscore, Belastung nebeneinander, je mit den Kappen der letzten sieben Tage (v357; davor drei Bögen). */
+/* Erholung groß mit dem Rat in einem Kasten, Schlafscore und Belastung klein darunter, je mit den Kappen der letzten sieben Tage (seine Wahl B, 30.12.; v357 alle drei gleich groß nebeneinander, davor drei Bögen). */
 /* Unter der Belastung auf Heute, wenn es kein Ziel gibt (v358: Ruhetag, vor dem Training ohne Plan, krank, zu wenig Verlauf): ein Wort statt einer Lücke; vor der Morgen-Antwort nichts */
 const blKurz = (tk, q) => mgZu(tk) ? '' : K.live && K.live.date === tk ? 'Training läuft' : blArt(tk) ? 'trainiert' : T.tp && T.tp.krank && tk >= T.tp.krank ? 'krank' : q.p >= 40 ? 'viel Bewegung' : (blPlan(tk) || {}).frei ? 'Ruhetag' : 'kein Training';
-function hTrio(tk, e, bq) {
+function hTrio(tk, e, bq, rat) {   // rat: die Karte „Bereit für …“ (hRat); sie steht im Kasten der Erholung, ohne Erholung für sich darunter
   if (!istAn('gewicht')) return '';
   const nn = nNaechte().filter(d => d <= tk), letzte = nn[nn.length - 1], nachts = new Date().getHours() < 5, zb = bq ? blZielB(tk) : null,
     /* Ab 5 Uhr gehört der Schlafscore von gestern nicht mehr neben die Belastung von heute (Nacht 23./24.12.): Fehlt die Nacht von heute, stehen „–“ und warum */
@@ -10115,8 +10125,9 @@ function hTrio(tk, e, bq) {
   if (l.length < 2) return '';   // einer allein steht unten als eigene Kachel (hKacheln)
   /* Vor 5 Uhr gehören Schlaf und Erholung noch zur letzten Nacht, die Belastung zu heute */
   const ord = ['erholung', 'schlaf', 'belastung'], tagS = letzte && (letzte === tk || nachts) ? letzte : tk;
-  return '<div class="tr">' + l.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)).map(q => '<button type="button" class="tr-k" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' von 100' + (q.s ? ', ' + q.s : '')) + '">' + kpHTML(q.k, q.k === 'belastung' ? tk : tagS, q.leer ? null : q.p, q.leer) +
-    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>').join('') + '</div>';
+  const held = l.some(q => q.k === 'erholung'), z = l.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)).map(q => '<button type="button" class="tr-k" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' von 100' + (q.s ? ', ' + q.s : '')) + '">' + kpHTML(q.k, q.k === 'belastung' ? tk : tagS, q.leer ? null : q.p, q.leer) +
+    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>');
+  return '<div class="tr">' + (held ? '<div class="tr-h">' + z.shift() + (rat || '') + '</div>' : '') + z.join('') + '</div>' + (held ? '' : rat || '');
 }
 /* Karte unter den drei Werten (v332, seine Wahl 1B vom 22.12.: Heute sagt, was zu tun ist): der Rat aus der Erholung, darunter die offene Einheit der Runde, rechts „Starten“.
    Offen = in dieser Runde weder trainiert noch übersprungen (planRunde); bei mehreren die, die am längsten her ist (noch nie zuerst), bei Gleichstand seine Reihenfolge.
@@ -10181,7 +10192,9 @@ function hKacheln() {
   const reihe = ovFolge().map(q => q[0]);
   let z = l.filter(q => !E.aus[q.k] && !(q.k === 'training' && tpDa() && !q.wz)).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
-  const bogen = hTrio(tk, e, bq), tri = bogen + mgKarte(tk) + mgKurz(tk) + abKarte() + (letzte === tk ? nFrageHTML(tk) : '') + (tpDa() ? tpHeuteHTML() : hRat(tk, e));
+  /* Hat er „Training heute“ ausgeblendet (Schlüssel div-rt), bleibt die Karte ein eigener, ausgeblendeter Block: So kann er sie zurückholen */
+  const rat = tpDa() ? '' : hRat(tk, e), rein = ((E.lay || {}).heute || { h: [] }).h.indexOf('div-rt') < 0, bogen = hTrio(tk, e, bq, rein ? rat : ''), drin = rein && !!bogen;
+  const tri = bogen + mgKarte(tk) + mgKurz(tk) + abKarte() + (letzte === tk ? nFrageHTML(tk) : '') + (tpDa() ? tpHeuteHTML() : drin ? '' : rat);
   if (bogen) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
   const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'gewicht' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s || q.al ? ', ' + (q.s || q.al) : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b>' + (q.s ? '<span class="gw-s">' + esc(q.s) + '</span>' : '') + q.g + '</button>';
@@ -11653,7 +11666,7 @@ const nWert = (w, v, b) => w.k === 'nt' && b.m != null ? [(v - b.m >= 0.05 ? '+'
 function nLeiste(v, b) {
   if (b.m == null) return '<span class="nw-b ohne"></span>';
   const h = (b.hi - b.lo) / 2, a = b.lo - h, e = b.hi + h, pos = x => clamp((x - a) / (e - a), 0, 1) * 100;
-  return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + pos(v).toFixed(1) + '%"></em></span>';
+  return '<span class="nw-b"><i style="left:' + pos(b.lo).toFixed(1) + '%;width:' + (pos(b.hi) - pos(b.lo)).toFixed(1) + '%"></i><em style="left:' + clamp(pos(v), 4, 96).toFixed(1) + '%"></em></span>';   // 4 bis 96: der Punkt bleibt auch ganz außen im Kasten
 }
 /* HRV: als RMSSD (wie Whoop), wo die Nacht sie hat (iOS 27, Series 12: nz, Kurve hz), sonst SDNN (nv, hv); Bereich und Verlauf dann nur aus Nächten mit demselben Maß */
 const nW = (w, tag) => w.k === 'nv' && typeof (T.kp[tag] || {}).nz === 'number' ? Object.assign({}, w, { k: 'nz', c: 'hz' }) : w;
@@ -11688,7 +11701,7 @@ function slStand(k, tag) {
 const SL_ZEILEN = ['score', 'bil', 'bedarf', 'hfa', 'bett', 'auf', 'wz', 'eff', 'rhy'];   // Tief, REM und Kern stehen mit ihrem Stand in der Phasenkarte darüber (seine Wahl A, 24.12.); bis v340 noch einmal als Kacheln
 function slWerteHTML(tag) {
   const z = [], letzte = tag === nNaechte().slice(-1)[0];
-  SL_ZEILEN.forEach(k => { if (k === 'score') { z.push(sbBreitHTML(tag)); return; }
+  SL_ZEILEN.forEach(k => { if (k === 'score') return;   // steht als eigene Kachel darüber
     const m = slmVon(k), v = slW(k, tag); if (!m || v == null) return;
     const f = slFmt(m, v);
     let st = '', c = '', bb = null;
@@ -11699,7 +11712,9 @@ function slWerteHTML(tag) {
     }
     const farbe = m.ph != null ? 'var(--ph' + m.ph + ')' : 'var(--pf-' + (m.f || 'schlaf') + ')', ac = c === 'gw-gut' ? ' gut' : c === 'gw-aus' ? ' aus' : '';
     z.push('<button type="button" class="gwk' + ac + '" style="--pg:' + farbe + '" data-g="slm" data-v="' + k + '" aria-label="' + esc(m.n + ' ' + f[0] + ' ' + f[1] + (st ? ', ' + st : '')) + '"><span class="nw-n">' + m.n + '</span><b>' + f[0] + '<small>' + f[1] + '</small></b>' + (bb ? nLeiste(v, bb) : '') + (st ? '<span class="gw-s ' + c + '">' + st + '</span>' : '') + '</button>'); });
-  return z.length ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + z.join('') + '</div>' : '';
+  /* Schlüssel der Kachel Schlafscore: gw-score nur noch, wenn er sie damals ausgeblendet hat; sonst stünde sie nach seiner alten Reihenfolge unter dem Kasten */
+  const sk = (((E.lay || {}).schlaf || {}).h || []).indexOf('gw-score') >= 0 ? 'gw-score' : 'sl-score';
+  return sbBreitHTML(tag).replace('class="gwk sb-breit"', 'class="gwk sb-breit" data-blk="' + sk + '"') + (z.length ? vkHTML('Werte der Nacht', 'sec-div-gw-raster', 'schlaf', vkGw, z) : '');
 }
 
 /* Kachel eines Werts der Nacht im Stil der Schlaf-Kacheln (Auftrag 19.12.: „Erholung so wie Schlaf, nur die passenden Werte“); Tipp öffnet wie bisher das Blatt mit der Kurve der Nacht */
@@ -11727,9 +11742,10 @@ function erSeiteHTML(tag) {
   const t0 = e || da || zu || ns ? null : erTeile(tag), sinkt = zu ? '' : erNormal(tag);
   if (t0 && t0.n < ER_AB) h += '<p class="note er-ab">Die Erholung kommt nach 14 Nächten, noch ' + (ER_AB - t0.n) + '.</p>';
   if (sinkt) h += '<p class="note er-ab">' + sinkt + '</p>';
-  const k = NW.map(w => nGwk(w, tag)).join('') + (sc != null || zu || ns || nStand(tag) === 'halb' ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score"' + (nStand(tag) === 'halb' ? ' data-undo="Nacht zählt"' : '') + ' aria-label="' + NAM.sleep + ' ' + (sc != null ? sc : zu ? 'erst nach deiner Antwort' : N_KURZ[ns]) + (nStand(tag) === 'halb' ? ', tippen, wenn du doch schon wach warst' : ', Blatt öffnen') + '"><span class="nw-n">' + NAM.sleep + '</span><b>' + (sc != null ? sc : zu ? '?' : '–') + '</b>' +
+  const k = NW.map(w => nGwk(w, tag)).filter(Boolean), sk = (sc != null || zu || ns || nStand(tag) === 'halb' ? '<button type="button" class="gwk" style="--pg:var(--pf-schlaf)" data-g="zuschlaf" data-v="score"' + (nStand(tag) === 'halb' ? ' data-undo="Nacht zählt"' : '') + ' aria-label="' + NAM.sleep + ' ' + (sc != null ? sc : zu ? 'erst nach deiner Antwort' : N_KURZ[ns]) + (nStand(tag) === 'halb' ? ', tippen, wenn du doch schon wach warst' : ', Blatt öffnen') + '"><span class="nw-n">' + NAM.sleep + '</span><b>' + (sc != null ? sc : zu ? '?' : '–') + '</b>' +
     '<span class="nw-b ohne"></span><span class="gw-s' + (sc != null ? ' gw-er' + sbStufe(sc) : '') + '">' + (sc != null ? SB_STUFE[sbStufe(sc)] : zu ? '' : N_KURZ[ns]) + '</span></button>' : '');
-  return h + (k ? secHTML('Werte der Nacht') + '<div class="gw-raster">' + k + '</div>' : '') + (!zu && tag === nNaechte().slice(-1)[0] ? gtHTML() : '');
+  if (sk) k.push(sk);
+  return h + (k.length ? vkHTML('Werte der Nacht', 'sec-div-gw-raster', 'nacht', vkNw, k) : '') + (!zu && tag === nNaechte().slice(-1)[0] ? gtHTML() : '');
 }
 /* Schlafscore als breite Kachel (seine Wahl B aus Tafel 1, 19.12.): Zahl und Stufe, die Teile (Dauer, Wach) als Leisten (was am meisten kostete, hervorgehoben), darunter seit v335 zwei Sätze
    (sein Wort 23.12.: „pro Nacht was anderes und Hebel der letzten n Tage“). Ohne Zahl steht dort, worauf sie wartet; bei „unvollständig“ nimmt ein Tipp die Antwort zurück. */
@@ -13290,7 +13306,7 @@ function stKarteHTML() {
   /* Bausitzung 2 (sein Video 21.12.: „beim Öffnen ruckt sich da was zurecht“): Bis v328 stand hier beim Start eine Zeile „Stress wird geladen …“, 0,1 s später die volle Karte,
      und alles darunter sprang nach unten. Jetzt dieselbe Karte in voller Höhe, die Linie kommt in den freien Platz. */
   if (!s) { if (!(HUELLE && nNaechte().length)) return '';   // ohne Uhr-Daten (leerer Start) nichts
-    return secHTML(NAM.stress) + '<div class="card st-card" data-h="stress" data-g="stress" aria-label="' + NAM.stress + (ST.zeit ? ': heute noch keine Messung' : ' wird geladen') + '"><span class="st-kl"><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span><span class="st-mini"></span></div>'; }
+    return '<div class="card st-card" data-blk="sec-h-stress" data-n="' + NAM.stress + '" data-h="stress" data-g="stress" aria-label="' + NAM.stress + (ST.zeit ? ': heute noch keine Messung' : ' wird geladen') + '"><span class="st-kl"><span class="vk-k"><span class="vk-t">' + NAM.stress + '</span><span class="st-zt">' + (ST.zeit ? 'Heute noch keine Messung' : 'lädt …') + '</span></span><span class="st-z"><b class="st-leer">–</b><span>&nbsp;</span></span></span><span class="st-mini"></span></div>'; }
   /* „live“ nur, wenn der gezeigte Wert zur jüngsten Messung gehört (seit v317 ein Punkt je Messung: höchstens 15 min vor ihr); sonst die Zeit der letzten Messung in Ruhe:
      Nach Bewegung oder Training steht der letzte Ruhewert da, nicht der Augenblick (Gegenprüfer 19.12.: „9 · live · 11:40“ für einen Wert von 9:45) */
   const lh = ST.dat.hr[ST.dat.hr.length - 1][0];
@@ -13299,24 +13315,32 @@ function stKarteHTML() {
   const tz = stZeiten(ST.dat, ST.dat.tag).pop(), tr = K.live && Date.now() - liveBis(K.live) < 1e3 ? liveAb(K.live) : tz && tz[1] === lh && Date.now() - lh < 3e5 ? tz[0] : null;   // tz endet genau an der jüngsten Messung: Die Uhr misst noch dicht
   const j = s.jetzt, w = stStufe(j.v);
   const m0 = stNull(ST.dat.tag), W = 326, H = 72, X = t => (t - m0) / stLang(m0) * W, Y = x => H - 8 - x / 100 * (H - 12), line = stStuecke(stDuenn(q, W), ST.dat).map(l => stLinie(l.map(x => [X(x.t), Y(x.v)]))).join(' '), gid = 'st-mi' + (++gFlN);   // eigene Kennung je Karte (Heute und Belastung)
-  return secHTML(NAM.stress) + '<button type="button" class="card st-card" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
-    '<span class="st-kl"><span class="st-z"><b>' + j.v + '</b><span>' + ST_WORT[w] + '</span></span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span>' +
+  return '<button type="button" class="card st-card" data-blk="sec-h-stress" data-n="' + NAM.stress + '" data-h="stress" data-g="stress" aria-label="' + NAM.stress + ' ' + j.v + ', ' + ST_WORT[w] + (tr ? ', Training seit ' + nUhr(tr) : '') + ', Blatt öffnen">' +
+    '<span class="st-kl"><span class="vk-k"><span class="vk-t">' + NAM.stress + '</span><span class="st-zt">' + (tr ? '<i class="st-live" aria-hidden="true"></i>Training seit ' + nUhr(tr) : lh && Date.now() - lh < 6e5 && lh - j.t < 9e5 ? '<i class="st-live" aria-hidden="true"></i>live · ' + nUhr(lh) : 'zuletzt ' + nUhr(j.t)) + '</span></span><span class="st-z"><b>' + j.v + '</b><span>' + ST_WORT[w] + '</span></span></span>' +
     '<span class="st-mini"><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="' + H + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--rot)"/><stop offset=".5" stop-color="#FFD60A"/><stop offset="1" stop-color="var(--pf-sport2)"/></linearGradient></defs>' + (tr ? (x0 => '<rect class="st-tr" x="' + x0.toFixed(1) + '" y="' + (H - 3) + '" width="' + Math.max(3, X(Date.now()) - x0).toFixed(1) + '" height="3" rx="1.5"/>')(X(Math.max(tr, m0))) : '') + '<path class="st-l" style="stroke:url(#' + gid + ')" d="' + line + '"/>' + gEnd(line.replace(/h0$/, ''), ST_F[w]) + '</svg></span></button>';
 }
 /* Vitalwerte auf Heute (sein Wort 19.12. zu Bevels „Gesundheitsmonitor“: „anders betiteln, mit den gleichen Daten oder sinnvollen“, dann „wie Werte der Nacht darstellen,
    gleiches System überall“): die Kacheln der Seite Erholung (nGwk) für die letzte Nacht und der Schlaf in derselben Form; ein Tipp öffnet die Seite Erholung */
+/* Werte in einem Kasten (seine Wahl 30.12.: „1 aber mit dünneren linien und glow wie bei rest“, davor je eine Kachel): Name, Zahl, dünne Linie mit dem eigenen Bereich in der Farbe und einem Punkt für den Wert;
+   auffällig sind Zahl und Punkt rot, oben steht, wie viele. Gilt für Vitalwerte (Heute), Werte der Nacht (Schlaf, Erholung) und des Tages (Belastung). blk ist der Schlüssel der früheren Form, damit seine
+   Anordnung gilt; jeder Wert bleibt ein eigener Block. vor: Schlüssel eines Werts aus data-v (wie in layAn), Ausgeblendetes zählt oben nicht mit */
+function vkHTML(n, blk, seite, vor, l, sub, kl) {
+  const weg = ((E.lay || {})[seite] || {}).h || [], da = l.filter(t => t.indexOf('<em ') > 0 && weg.indexOf(vor((/ data-v="([^"]+)"/.exec(t) || [])[1])) < 0), z = c => da.filter(t => t.indexOf('<button type="button" class="gwk ' + c) === 0).length, a = z('aus');
+  return '<div class="card vk' + (kl || '') + '" data-blk="' + blk + '" data-n="' + n + '"><div class="vk-k"><h2 class="vk-t">' + n + '</h2><span' + (a ? ' class="aus"' : '') + '>' + [sub || '', a ? a + ' auffällig' : sub || !da.length ? '' : z('gut') ? 'nichts auffällig' : 'alle normal'].filter(Boolean).join(' · ') + '</span></div><div class="gw-raster">' + l.join('') + '</div></div>';
+}
+const vkNw = v => 'nw-' + (v === 'nq' ? 'nh' : v), vkGw = v => 'gw-' + v;
 function vwHTML(tag, dazu) {
   const x = T.kp[tag]; if (!x || !x.na || !istAn('gewicht')) return '';
-  const l = ['nr', 'nq', 'nv', 'no', 'nt'].map(k => nGwk(NW.find(q => q.k === k), tag)).filter(Boolean);
+  const w = k => nGwk(NW.find(q => q.k === k), tag), l = [w('nv'), w('nq')];
   const sm = slMin(x), sb = hBand(nNaechte().filter(d => d <= tag).slice(-31).map(d => [d, slMin(T.kp[d])]), tag, 20);
   const st = !sb ? '' : sm < sb[0] ? 'unter normal' : sm > sb[1] ? 'über normal' : 'normal', c = st === 'unter normal' ? 'aus' : st === 'über normal' ? 'gut' : '';
-  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl" aria-label="Schlaf ' + slHM(sm) + ' Std' + (st ? ', ' + st : '') + ', öffnen"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b ohne"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>');
-  if (l.length < 3) return '';
+  l.push('<button type="button" class="gwk' + (c ? ' ' + c : '') + '" style="--pg:var(--pf-schlaf)" data-v="sl" aria-label="Schlaf ' + slHM(sm) + ' Std' + (st ? ', ' + st : '') + ', öffnen"><span class="nw-n">Schlaf</span><b>' + slHM(sm) + '<small>Std</small></b>' + (sb ? nLeiste(sm, { m: (sb[0] + sb[1]) / 2, lo: sb[0], hi: sb[1] }) : '<span class="nw-b ohne"></span>') + (st ? '<span class="gw-s' + (c ? ' gw-' + c : '') + '">' + st + '</span>' : '') + '</button>', w('nr'), w('no'), w('nt'));
+  const da = l.filter(Boolean); if (da.length < 3) return '';
   /* Bausitzung 2 (sein Wort 21.12.: „beim Klick auf die Vitalwerte werde ich erst zur Gesundheit geleitet, dann muss ich nochmal draufklicken; immer sofort die Info mit Statistik“):
      jede Kachel ist ein eigener Knopf und öffnet ihr Blatt (data-h="vwk"); bis v328 war das ganze Raster ein Knopf zur Seite Erholung. data-v bleibt der Schlüssel zum Verschieben. */
-  const h = l.join('').replace(/ data-g="kurve"/g, ' data-h="vwk" data-d="' + tag + '"').replace(/data-v="sl" /, 'data-v="sl" data-h="vwk" data-d="' + tag + '" ');
-  /* Gewicht und Training (seine Wahl 6B): im selben Raster wie die Vitalwerte, nicht mehr abgesetzt darunter */
-  return secHTML('Vitalwerte', tag === todayKey() ? '' : nTitel(tag)) + '<div class="vw"><span class="gw-raster">' + h + (dazu || '') + '</span></div>';
+  const h = da.map(t => t.replace(' data-g="kurve"', ' data-h="vwk" data-d="' + tag + '"').replace('data-v="sl" ', 'data-v="sl" data-h="vwk" data-d="' + tag + '" '));
+  /* Gewicht und Training als zwei Kacheln darunter (30.12.; vorher im Raster der Vitalwerte) */
+  return vkHTML('Vitalwerte', 'sec-h-erh', 'heute', v => 'vw-' + v, h, tag === todayKey() ? '' : nTitel(tag), ' vw') + (dazu ? '<div class="vw zwei" data-blk="hk-zwei" data-n="Gewicht und Training"><span class="gw-raster">' + dazu + '</span></div>' : '');
 }
 /* Blatt Stress: die Zahl frei, letzte HRV und letzter Puls, ein Satz, der Tag als Linie, Zeit je Stufe, Schnitt */
 /* Symbole unter der Tageslinie (12 × 12, Strich wie die übrigen Zeichen): Bett, Hantel, Uhr */
@@ -13397,8 +13421,8 @@ function blSeiteHTML() {
       '<span class="er-t bl-t">' + zeile('Herz', q.ph) + zeile('Muskeln', q.pm) +
       '<span class="er-r" style="--pg:var(--pf-belastung)"><span>7 Tage</span>' + (wo.p != null ? nLeiste(wo.p, { m: 100, lo: 80, hi: 120 }) + '<b>' + wo.p + '<small>%</small></b>' : '<span class="nw-b ohne"></span><b>–</b>') + '</span></span></div>'; }
   else h = '<div class="card er-kopf bl-hero" role="group">' + kpHTML('belastung', tag, null) + '<span class="er-kt"><b>' + NAM.load + '</b><span class="sub">' + (HUELLE ? (ST.zeit ? 'Heute noch keine Messung' : 'Puls von heute wird geladen …') : 'Belastung kommt aus der iPhone-App.') + '</span></span></div>';
-  const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).join('');   // die Belastung selbst steht groß oben
-  return h + stKarteHTML() + (k ? secHTML('Werte des Tages') + '<div class="gw-raster">' + k + '</div>' : '');
+  const k = BLW.filter(w => w.k !== 'bl').map(w => blKachel(w, tag)).filter(Boolean);   // die Belastung selbst steht groß oben
+  return h + stKarteHTML() + (k.length ? vkHTML('Werte des Tages', 'sec-div-gw-raster', 'belastung', vkGw, k) : '');
 }
 /* Unten im Blatt Belastung: woraus die Zahl von heute kommt, was das Ziel meint und was nicht zählt */
 function blWarumHTML(tag) {
