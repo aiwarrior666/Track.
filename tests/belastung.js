@@ -28,10 +28,12 @@ lauf(async () => {
        Stufe 20 (142,5): x = 0,660714 → 1,503582 · Stufe 14 (112,5): x = 0,446429 → 0,285714 · e^(0,857143) = 0,673255 · Stufe 12 (102,5): x = 0,375 → 0,493064 · Stufe 9 (87,5): 0,268 */
   teil('herz', async () => {
     const { browser, page, fehler } = await auf(daten({ [TK]: tag({ 20: 30, 12: 20, 9: 60 }, { 14: 10, 12: 40 }) }));
-    /* Training 30 · 1,503582 + 20 · 0,493064 = 45,107 + 9,861 = 54,969 (87,5 liegt unter 30 %); Alltag 10 · 0,673255 = 6,733 (102,5 liegt unter 40 %) → 61,701 → 100 · (1 − e^(−0,560920)) = 42,9 → 43 % */
-    gleich('Training ab 30 %, Alltag ab 40 % der Reserve: 43 %, alles vom Herz', (({ p, h, m }) => [p, h, m])(await kopf(page)), ['43', '43', '0']);
-    /* Ein Tag, den nur die iPhone-App kennt (hh ohne Uhrzeit): alles erst ab 40 % → 30 · 1,503582 + 10 · 0,673255 = 51,840 → 37,6 → 38 % */
-    await neu(page, daten({ [TK]: { rp: 50, hh: H({ 20: 30, 14: 10, 12: 60, 9: 60 }) } })); gleich('Tag ohne Trennung (hh): alles ab 40 %: 38 %', (await kopf(page)).p, '38');
+    /* v358: Die Grenze läuft weich über ± 5 % der Reserve, Anteil = (x − Grenze + 0,05) ÷ 0,1. Training (Grenze 0,3): Stufe 9 x 0,267857 → 0,178571 · 0,286705 = 0,051197; Stufe 12 und 20 ganz:
+       30 · 1,503582 + 20 · 0,493064 + 60 · 0,051197 = 58,041. Alltag (Grenze 0,4, kein Tag mit Trainingsminuten): Stufe 14 → 0,964286 · 0,673255 = 0,649217, Stufe 12 → 0,25 · 0,493064 = 0,123266:
+       10 · 0,649217 + 40 · 0,123266 = 11,423. Zusammen 69,463 → 46,8 → 47 % (bis v357 43) */
+    gleich('Training um 30 %, Alltag um 40 % der Reserve, weich: 47 %, alles vom Herz', (({ p, h, m }) => [p, h, m])(await kopf(page)), ['47', '47', '0']);
+    /* Ein Tag, den nur die iPhone-App kennt (hh ohne Uhrzeit): alles um 40 % → 30 · 1,503582 + 10 · 0,649217 + 60 · 0,123266 = 58,996 → 41,5 → 42 % */
+    await neu(page, daten({ [TK]: { rp: 50, hh: H({ 20: 30, 14: 10, 12: 60, 9: 60 }) } })); gleich('Tag ohne Trennung (hh): alles um 40 %: 42 %', (await kopf(page)).p, '42');
     /* Frau: 0,86 · e^(1,67 x): Stufe 20: 0,568214 · e^(1,103393) = 1,712873 → 30 min 51,386 → 37,3 → 37 % */
     await neu(page, daten({ [TK]: tag({ 20: 30 }) }, { E: { sex: 'w' } })); gleich('Frau mit ihren Faktoren: 37 %', (await kopf(page)).p, '37');
     /* Neuer Maximalpuls rechnet auch gespeicherte Tage neu: fest 170 → x = 92,5 ÷ 120 = 0,770833 → 0,493333 · e^(1,48) = 2,167123 → 30 min 65,014 → 44,6 → 45 % (190: 45,107 → 33,6 → 34 %) */
@@ -84,36 +86,68 @@ lauf(async () => {
   teil('ziel', async () => {
     const { browser, page, fehler } = await auf(plan(40));
     let k = await kopf(page); gleich('ohne Training: kein Urteil, beide Bereiche', [k.p, k.w, k.s], ['0', 'Noch kein Training', 'Gym 50–65 · Ausdauer 35–50']);
-    await bereich(page, 'heute'); gleich('auf Heute das Ziel der häufigeren Art', /Ziel 50–65(?! ?%)/.test(await text(page, '#v-heute .hk-belastung')), true);
+    await bereich(page, 'heute'); gleich('v358: vor dem Training ohne Trainingsplan steht auf Heute kein Ziel (bis v357 jeden Tag das der häufigeren Art)', [/Ziel/.test(await text(page, '#v-heute .hk-belastung')), !!(await page.$('#v-heute .hk-belastung'))], [false, true]);
     const fall = async (heute, mehr) => { await neu(page, plan(40, heute, mehr)); const k = await kopf(page); return [k.p, k.w, k.s]; };
-    gleich('Gym wie sonst: im Ziel', await fall((kp, log) => { kp[TK] = tag({ 14: 60 }); log[TK] = { a: zehn }; }), ['56', 'gut belastet', 'im Ziel · 50–65']);
-    gleich('nach einem Lauf gilt das Ziel für Ausdauer: 60 min statt 40, 6 darüber', await fall(kp => { kp[TK] = tag({ 20: 60 }); }), ['56', 'stark belastet', '6 darüber · Ziel 35–50']);
-    gleich('Gym abgebrochen (drei Sätze, 10 min): 18 %, noch 32', await fall((kp, log) => { kp[TK] = tag({ 14: 10 }); log[TK] = { a: zehn.slice(0, 3) }; }), ['18', 'wenig belastet', 'noch 32 · Ziel 50–65']);
+    gleich('Gym wie sonst: im Ziel', await fall((kp, log) => { kp[TK] = tag({ 14: 60 }); log[TK] = { a: zehn }; }), ['56', 'gut belastet', 'im Ziel 50–65']);
+    gleich('nach einem Lauf gilt das Ziel für Ausdauer: 60 min statt 40, 6 darüber', await fall(kp => { kp[TK] = tag({ 20: 60 }); }), ['56', 'stark belastet', 'über dem Ziel 35–50']);
+    /* v358: unter 5 Punkten Abstand kein Urteil. 52 min Stufe 20 = 78,186 → 50,9 → 51, eins über 50; 26 min = 39,093 → 29,9 → 30, fünf unter 35 */
+    gleich('knapp darüber (1 Punkt): „gut belastet“; 5 darunter: „wenig belastet“', [await fall(kp => { kp[TK] = tag({ 20: 52 }); }), await fall(kp => { kp[TK] = tag({ 20: 26 }); })], [['51', 'gut belastet', 'knapp über dem Ziel 35–50'], ['30', 'wenig belastet', 'unter dem Ziel 35–50']]);
+    gleich('Gym abgebrochen (drei Sätze, 10 min): 18 %, noch 32', await fall((kp, log) => { kp[TK] = tag({ 14: 10 }); log[TK] = { a: zehn.slice(0, 3) }; }), ['18', 'wenig belastet', 'unter dem Ziel 50–65']);
     gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* Kopf (seine Wahl A): drei Zeilen; das Blatt erklärt die Zahl von heute, ohne „üblich 0–107 %“ und mit einer Achse bis höchstens 100 */
   teil('blatt', async () => {
     const { browser, page, fehler } = await auf(plan(40, (kp, log) => { kp[TK] = tag({ 14: 60 }, { 14: 12, 12: 30 }); log[TK] = { a: zehn }; }));
     await kopf(page); const zeilen = await page.$$eval('#v-gewicht .bl-hero .er-r', l => l.map(e => [...e.children].filter(c => c.tagName !== 'SPAN' || !c.className).map(c => c.textContent).join(' ')));
-    /* 90,395 + 12 · 0,673255 = 98,474 → 59,1 → 59; Herz 59 · 48,474 ÷ 98,474 = 29,0; Woche (98,474 + 331,328) ÷ 331,328 = 130 % */
-    gleich('drei Zeilen: Herz und Muskeln ergeben die Zahl, letzte 7 Tage', zeilen, ['Herz 29', 'Muskeln 30', '7 Tage 130%']);
+    /* 90,395 + 12 · 0,649217 + 30 · 0,123266 = 101,884 → 60,4 → 60; Herz 60 · 51,884 ÷ 101,884 = 30,6 → 31; Woche (101,884 + 331,328) ÷ 331,328 = 131 % */
+    gleich('drei Zeilen: Herz und Muskeln ergeben die Zahl, letzte 7 Tage', zeilen, ['Herz 31', 'Muskeln 29', '7 Tage 131%']);
     await page.click('#v-gewicht .bl-hero'); await page.waitForTimeout(400); const b = await text(page, '#an-body'), ax = await page.$$eval('#an-body svg.nk text.g-ax', l => l.map(e => parseFloat(e.textContent)).filter(v => v > 31));
-    gleich('Blatt: Minuten, Sätze, Woche und was nicht zählt', [/Herz 1:00 Std Training · 12 min Alltag mit hohem Puls 29/.test(b), /Muskeln 10 Sätze 30/.test(b), /Letzte 7 Tage über normal · gegen deine übliche Woche 130%/.test(b), /ab Puls 106, die zwei Stunden nach einem Training gar nicht/.test(b), /letzten Trainings \(Gym\)/.test(b)], [true, true, true, true, true]);
+    gleich('Blatt: Minuten, Sätze, Woche und was nicht zählt', [/Herz 1:00 Std Training · 42 min Alltag mit hohem Puls 31/.test(b), /Muskeln 10 Sätze 29/.test(b), /Letzte 7 Tage über normal · gegen deine übliche Woche 131%/.test(b), /ab etwa Puls 106, die zwei Stunden nach einem Training gar nicht/.test(b), /letzten Trainings dieser Art \(Gym\)/.test(b)], [true, true, true, true, true]);
     p.ok('kein „üblich“, Achse bis höchstens 100', !/üblich \d/.test(b) && Math.max(...ax) <= 100, ax.join(' ')); await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     await neu(page, plan(5)); await kopf(page); gleich('unter drei Wochen: Strich statt Zahl', await page.$eval('#v-gewicht .bl-hero .er-r:last-child b', e => e.textContent), '–'); gleich('keine Fehler', fehler, []); await browser.close();
   });
   teil('zielGrenzen', async () => {
     const r1 = (kp, runs) => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: {} }, T: { runs, hk: {}, vo: {}, kp }, E: { mga: 0, mgb: 0 } }), { browser, page, fehler } = await auf(daten({}));
     /* beide Arten am Tag, noch nie zusammen: Mitten addiert 90,395 + 60,143 = 150,538 → 120,430 → 66,5 → 65; 180,646 → 80,6 → 80 */
-    { const d = plan(40, (kp, log) => { kp[TK] = tag({ 14: 60, 20: 40 }); log[TK] = { a: zehn }; }); d.T.runs = { r: { d: TK, m: 7000, s: 2400, hr: 142, a: 'z2', k: 'out' } }; await neu(page, d); const k = await kopf(page); gleich('Gym und Lauf am selben Tag, noch nie zusammen: 65–80 aus beiden', [k.p, k.s], ['75', 'im Ziel · 65–80']); }
+    { const d = plan(40, (kp, log) => { kp[TK] = tag({ 14: 60, 20: 40 }); log[TK] = { a: zehn }; }); const z2 = d => ({ d, m: 7000, s: 2400, hr: 142, a: 'z2', k: 'out' }); d.T.runs = { r: z2(TK) }; for (let i = 2; i <= 40; i += 7) d.T.runs['r' + i] = z2(vor(i));   // v358: ein lockerer Lauf nur gegen lockere Läufe
+      await neu(page, d); const k = await kopf(page); gleich('Gym und Lauf am selben Tag, noch nie zusammen: 65–80 aus beiden', [k.p, k.s], ['75', 'im Ziel 65–80']); }
     /* zwei Trainings reichen nicht, drei schon; das dritte vor 42 Tagen zählt, vor 43 nicht */
     const nach = async (...t) => { const kp = { [TK]: tag({}) }; t.forEach(i => { kp[vor(i)] = tag({ 20: 40 }); }); await neu(page, r1(kp, {})); return (await kopf(page)).s; };
     gleich('zwei Trainings: noch kein Ziel; das dritte vor 42 Tagen zählt, vor 43 nicht', [await nach(3, 8), await nach(3, 8, 42), await nach(3, 8, 43)], ['Ziel nach drei Trainings', 'Ausdauer 35–50', 'Ziel nach drei Trainings']);
     /* nur die letzten acht: acht mit 40 min, davor zehn mit 120 min */
     { const kp = { [TK]: tag({}) }; for (let i = 1; i <= 18; i++) kp[vor(2 * i)] = tag({ 20: i <= 8 ? 40 : 120 }); await neu(page, r1(kp, {})); gleich('nur die letzten acht Trainings zählen', (await kopf(page)).s, 'Ausdauer 35–50'); }
-    /* Erholung: 20 Nächte HRV 50, heute 48 → 63 % (Handrechnung in nachrechnen.js, Stand v335): Faktor 0,954 gegen 1,05 (nur sechs Tage davor mit Erholung, keiner davon mit Training → 75 %) …
-       hier Training an den Tagen 2, 9, 16: ohne Erholung dort → 1,05. Mitte 60,143 · 0,954 ÷ 1,05 = 54,644 → 43,715 → 32,8 → 35; 65,573 → 44,9 → 45 */
-    { const kp = {}; for (let i = 20; i >= 0; i--) kp[vor(i)] = Object.assign(tag(i && i % 7 === 2 ? { 20: 40 } : {}), { nv: i ? 50 : 48 }); await neu(page, r1(kp, {})); gleich('schlechter erholt als sonst: 35–45', (await kopf(page)).s, 'Ausdauer 35–45'); }
+    /* Erholung (v358): 34 Nächte HRV 50, davor also Erholung 75 (20 Nächte mit Zahl). Heute 45: ln(45 ÷ 50) ÷ 0,05 = −2,107 → 75 − 31,6 = 43,4 → 43; das sind 17 Punkte mehr als 15 unter 75 → 25,5 % weniger:
+       60,143 · 0,745 = 44,807; 80 % = 35,845 → 27,8 → 30; 120 % = 53,768 → 38,7 → 40. Heute 48 (−0,816 → 63): nur 12 darunter, nichts. Heute 56 (+2,267 → 100): nie mehr als sonst (bis v357 bis zu 30 % mehr) */
+    const erh = async hrv => { const kp = {}; for (let i = 34; i >= 0; i--) kp[vor(i)] = Object.assign(tag(i && i % 7 === 2 ? { 20: 40 } : {}), { nv: i ? 50 : hrv }); await neu(page, r1(kp, {})); return (await kopf(page)).s; };
+    gleich('deutlich schwächer erholt: 30–40; etwas schwächer oder besser: wie sonst 35–50', [await erh(45), await erh(48), await erh(56)], ['Ausdauer 30–40', 'Ausdauer 35–50', 'Ausdauer 35–50']);
+    /* Heute 41: −3,969 → bei −3 gedeckelt → 75 − 45 = 30; 40,9 … ebenso. Unter 30 kommt sie erst mit der Woche dazu: gestern bis vor sechs Nächten 45 */
+    { const kp = {}; for (let i = 34; i >= 0; i--) kp[vor(i)] = Object.assign(tag(i && i % 7 === 2 ? { 20: 40 } : {}), { nv: i > 6 ? 50 : i ? 45 : 41 }); await neu(page, r1(kp, {})); gleich('Erholung unter 30: kein Ziel, sondern der Rat', (await kopf(page)).s, 'Kein Ziel, heute locker oder Pause'); }
+    gleich('keine Fehler', fehler, []); await browser.close();
+  });
+  /* v358, System-Audit (AUDIT-V357.md): jede Prüfung war an v357 rot */
+  teil('audit', async () => {
+    const zahl = async (page, d) => { await neu(page, d); return +(await kopf(page)).p; }, { browser, page, fehler } = await auf(daten({}));
+    /* Kante: 100 min in der Stufe 105 bis 110, Ruhepuls von 47 bis 57 je einen Schlag weiter. Bis v357 zählte die Stufe ganz (28 von 100) oder gar nicht */
+    { const l = []; for (let r = 47; r <= 57; r++) l.push(await zahl(page, daten({ [TK]: { rp: r, hh: H({ 13: 100 }) } }))); const spr = Math.max(...l.slice(1).map((v, i) => Math.abs(v - l[i]))); p.ok('ein Schlag Unterschied beim Ruhepuls ändert höchstens 4 Punkte', spr <= 4 && l[0] - l[10] > 10, l.join(' ') + ' → ' + spr); }
+    /* Alltag nur mit Beleg: vier Stunden Puls 112,5 (Stufe 14). Uhr zählt sonst Trainingsminuten, heute 0 → 0 %; heute 30 → 30 · 0,673262 = 20,198 → 16,8 → 17 %; kommt aus Health gar keine: wie bisher 240 · 0,649217 → 76 % */
+    { const f = (heute, davor) => daten({ [vor(1)]: Object.assign(tag({}), davor ? { ex: 30 } : {}), [TK]: Object.assign(tag({}, { 14: 240 }), heute ? { ex: heute } : {}) });
+      gleich('hoher Puls ohne Bewegung (Fieber, Stress) zählt nicht; 30 Trainingsminuten zählen 30; ohne Trainingsminuten aus Health wie bisher', [await zahl(page, f(0, 1)), await zahl(page, f(30, 1)), await zahl(page, f(0, 0))], [0, 17, 76]);
+      /* Training zuerst: 60 Trainingsminuten, davon 50 schon im Training (Stufe 20: 75,179) → im Alltag noch 10 → 81,912 → 52,5 → 53 % */
+      const e = daten({ [vor(1)]: Object.assign(tag({}), { ex: 30 }), [TK]: Object.assign(tag({ 20: 50 }, { 14: 240 }), { ex: 60 }) }); gleich('schon im Training gezählte Minuten zählen im Alltag nicht noch einmal', await zahl(page, e), 53); }
+    /* Lauf ohne Pulsreihe: 50 min, Ø 142 → x = 92 ÷ 140 = 0,657143 → 0,64 · 0,657143 · e^(1,261714) = 1,485242 → 74,262 → 49,1 → 49 % (bis v357 0). Ohne Ø Puls: kein Urteil, der Kopf sagt es */
+    { const f = hr => { const d = daten({ [vor(1)]: tag({ 20: 40 }), [TK]: tag({}) }); d.T.runs = { r: { d: TK, m: 9000, s: 3000, hr, a: 'z2', k: 'out' } }; return d; };
+      gleich('Lauf ohne Pulsreihe zählt aus Dauer und Ø Puls', await zahl(page, f(142)), 49); await neu(page, f(null)); p.ok('Lauf ganz ohne Puls: Der Kopf sagt es', /beim Training fehlt der Puls/i.test((await kopf(page)).s), (await kopf(page)).s); }
+    /* Ziel: Sieben kurze Wege (15 min Stufe 14 als Uhr-Training = 10,1) machen keine „Ausdauer“ */
+    { const kp = { [TK]: tag({}) }, log = {}; for (let i = 1; i <= 28; i++) { kp[vor(i)] = i % 7 % 2 ? tag({ 14: 60 }) : tag({ 14: 15 }); if (i % 7 % 2) log[vor(i)] = { a: zehn }; } await neu(page, daten(kp, kraft(log))); gleich('kurze Wege mit Uhr sind keine Ausdauer: nur das Ziel fürs Gym', (await kopf(page)).s, 'Gym 50–65'); }
+    /* Nach drei schwachen Wochen (HRV 45 statt 50 an den Trainingstagen) heute wieder normal: Das Ziel ist wie sonst, nicht höher */
+    { const kp = {}; for (let i = 45; i >= 0; i--) kp[vor(i)] = Object.assign(tag(i && i % 7 === 2 ? { 20: 40 } : {}), { nv: i % 7 === 2 && i < 22 ? 45 : 50 }); await neu(page, daten(kp)); gleich('nach schwachen Trainingstagen kein höheres Ziel', (await kopf(page)).s, 'Ausdauer 35–50'); }
+    /* 7 Tage nach zwei Wochen Krankheit: die Woche danach wie sonst, davor zwei leere, davor sechs übliche → Median üblich → 100 % (bis v357 200) */
+    { const [kp, log] = woche(63, (i, kp, log) => { const w = i % 7; kp[vor(i)] = tag({}); if (!i || (i > 7 && i <= 21)) return; if (w === 1 || w === 3 || w === 5) { kp[vor(i)] = tag({ 14: 60 }); log[vor(i)] = { a: zehn }; } if (w === 2) kp[vor(i)] = tag({ 20: 40 }); });
+      await neu(page, daten(kp, kraft(log))); const d = await heuteDoc(page); gleich('übliche Woche nach zwei Wochen Krankheit: 100 %', d && d.letzte_7_tage_prozent_der_ueblichen_woche, 100); }
+    /* Viel Bewegung ohne Training: 90 Trainingsminuten im Alltag, Stufe 16 (122,5: 0,517857 · 0,64 · e^0,994286 = 0,895764) → 80,619 → 52 % */
+    { const d = daten({ [vor(1)]: Object.assign(tag({}), { ex: 30 }), [TK]: Object.assign(tag({}, { 16: 90 }), { ex: 90 }) }); await neu(page, d); const k = await kopf(page); gleich('ohne Training, aber viel Bewegung', [k.p, k.w], ['52', 'Viel Bewegung']); }
+    /* Auf Heute steht unter der Zahl statt einer Lücke ein Wort (drei Werte nebeneinander) */
+    { const kp = {}; for (let i = 20; i >= 0; i--) kp[vor(i)] = Object.assign(tag({}), { nv: 50, sl: 470, na: um(23, 0, i + 1), nb: um(7, 0, i), pw: 5, pr: 90, pk: 300, pt: 80 }); await neu(page, daten(kp)); await bereich(page, 'heute'); gleich('Heute: „kein Training“ unter der Belastung', await text(page, '#v-heute .tr-k[data-v="belastung"] .tr-s'), 'kein Training'); }
     gleich('keine Fehler', fehler, []); await browser.close();
   });
   /* Letzte 7 Tage gegen die übliche Woche: übliche Woche 3 · 90,395 + 60,143 = 331,328 */
@@ -173,7 +207,8 @@ lauf(async () => {
     for (let i = 41; i >= 0; i--) { const d = vor(i), art = i ? ['', 'gym', 'aus', 'gym', '', 'gym', 'aus'][(i + Math.floor(z() * 2)) % 7] : 'gym', a = um(9 + Math.floor(z() * 6), Math.floor(z() * 50), i), b = a + (25 + Math.floor(z() * 60)) * 6e4, g = 95 + z() * 45; let hr = [], t = um(0, 3, i); const ende = i ? um(23, 55, i) : um(17, 50);
       while (t < ende) { const im = art && t >= a && t <= b; hr.push([t, Math.round(im ? g + 18 * z() : t < um(7, 0, i) ? 48 + 8 * z() : 62 + 60 * z() * z() * z())]); t += im ? 5000 : 240e3 + Math.floor(z() * 9e4); if (art && t > a && hr[hr.length - 1][0] < a) t = a; }
       kp[d] = { rp: 50, nq: 50, na: um(23, 0, i + 1), nb: um(7, 0, i) }; const tr = art ? [[a, art === 'gym' ? b : hr.filter(q => q[0] <= b).pop()[0]]] : [];
-      const h = ref.herz(hr, { tr, schlaf: [[um(23, 0, i + 1), um(7, 0, i)], [um(23, 0, i), um(7, 0, i - 1)]] }, m); let k = 0; if (art === 'gym') { log[d] = { a: Array.from({ length: 6 + Math.floor(z() * 14) }, () => [60 + 5 * Math.floor(z() * 6), 5 + Math.floor(z() * 9)]) }; meta[d] = { dur: 3600, plan: null, zt: [[a, b]] }; }
+      const ring = Math.floor(z() * 100); if (ring) kp[d].ex = ring;   // v358: Trainingsminuten der Uhr, mal mehr, mal weniger als das Training
+      const h = ref.herz(hr, { tr, schlaf: [[um(23, 0, i + 1), um(7, 0, i)], [um(23, 0, i), um(7, 0, i - 1)]] }, m, ring); let k = 0; if (art === 'gym') { log[d] = { a: Array.from({ length: 6 + Math.floor(z() * 14) }, () => [60 + 5 * Math.floor(z() * 6), 5 + Math.floor(z() * 9)]) }; meta[d] = { dur: 3600, plan: null, zt: [[a, b]] }; }
       if (art === 'aus') runs['r' + i] = { d, m: 8000, s: Math.round((b - a) / 1000), hr: 140, a: 'z2', k: 'out', t0: a, t1: tr[0][1] };
       if (log[d]) { const best = Math.max(...Object.keys(log).filter(x => x <= d).flatMap(x => log[x].a.map(q => q[0] * (1 + q[1] / 30)))); k = ref.muskeln(log[d].a.map(q => ({ kg: q[0], wdh: q[1], best }))); }
       roh[i] = hr; tage.unshift({ t: h.tr + h.al + k, h: h.tr + h.al, k, art, f: null }); }
