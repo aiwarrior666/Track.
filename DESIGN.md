@@ -31,7 +31,7 @@
 - **Reiter der Seite** (4B): Symbol 20 mit kleinem Wort darunter (`.subtabs.sym`, `RT_SY`), gleich breite Felder, in Gesundheit und Training.
 - **Balken gegen einen Nullpunkt** (Alter, v347, seine Wahl B): gemeinsame Skala für alle Zeilen, feiner Strich in der Mitte, gut rechts im Signatur-Verlauf, schlecht links rot, weißer Punkt am Wert, leise Bahn bis zur Grenze (`.alq`, `.alb`).
 - **Punkt an Kacheln** (6B): 7 px mit Schein, ohne Ring, an jeder Kachel; Gewicht und Training stehen im Raster der Vitalwerte.
-- **Schrift der Zahlen** (v331): Track Mono gibt es nur in 400; nie fett auszeichnen, sonst zeichnet das iPhone sie künstlich fett. Einheiten kurz: „kg/Woche“, „/min“.
+- **Schrift der Zahlen** (v331): Sein Wort 30.12. („schreib maschinen zahlen bleiben“): Track Mono bleibt, keine andere Zahlenschrift vorschlagen. Track Mono gibt es nur in 400; nie fett auszeichnen, sonst zeichnet das iPhone sie künstlich fett. Einheiten kurz: „kg/Woche“, „/min“.
 - **Namen** (sein Wort 22.12., „Stride…“ war ihm zu billig; Ausnahme seit 29.12., sein Wort: StrideAge statt „Biologisches Alter“, der Reiter heißt „Alter“): StrideAge, Erholung, Belastung, Schlafscore, Stress (`NAM`); nirgends der Name einer anderen App in der Oberfläche.
 - **Einordnung** (sein Wort 22.12.): „normal“, „über normal“, „unter normal“, nie „wie sonst“. Gute Richtung: Wort und Punkt in der Signaturfarbe, nicht grün; schlechte Richtung rot.
 - **Phasenleiste** ohne Schein; nur die Punkte vor Wach, REM, Kern, Tief leuchten (sein Wort 22.12.).
