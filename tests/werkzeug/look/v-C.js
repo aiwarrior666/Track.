@@ -1,1 +1,1 @@
-VK('paar');WZ();
+VK('paar');

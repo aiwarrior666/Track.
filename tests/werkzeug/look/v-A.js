@@ -1,1 +1,1 @@
-VK('zahl');STK();WZ();
+VK('zahl');STK();

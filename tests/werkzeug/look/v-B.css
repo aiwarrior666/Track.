@@ -1,4 +1,4 @@
-.vk>.vk-k{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)} .vk-k>b{font:600 15px/1.2 var(--display);color:var(--ink)} .st-kl>.vk-k{display:flex;justify-content:space-between;align-items:baseline} .blk>.vk+.gw-raster,.vw>.gw-raster{margin-top:12px} .wz{display:grid;gap:12px;width:100%;margin-top:auto;padding-top:8px} .wz>span{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:6px} .wz i{font:400 12px var(--body);color:var(--muted)} .wz b{font:400 13px/1 var(--mono)!important;letter-spacing:-.02em} .wz b small{font:400 12px var(--body)!important;color:var(--muted)!important;margin:0 0 0 2px!important} .wz u{grid-column:1/-1;display:flex;gap:3px;text-decoration:none} .wz em{flex:1;height:4px;border-radius:2px;background:var(--fill)} .wz em.an{background:var(--pf-training)}
+.vk>.vk-k{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)} .vk-k>b{font:600 15px/1.2 var(--display);color:var(--ink)} .st-kl>.vk-k{display:flex;justify-content:space-between;align-items:baseline} .blk>.vk+.gw-raster,.vw>.gw-raster{margin-top:12px} 
 /* B Eins führt: Erholung groß mit Rat in einem Kasten, Rest klein darunter */
 :root{--rand:0 0 0 0 transparent;--rand-a:0 0 0 0 transparent}
 .nw-n::before{display:none!important}
@@ -11,3 +11,5 @@
 .vk-r>i{grid-column:1;grid-row:1} .vk-r>.nw-b{grid-column:2;grid-row:1} .vk-r>b{grid-column:3;grid-row:1}
 .st-card{margin-top:0!important} .held{margin-top:12px!important;margin-bottom:0!important}
 .zwei{margin-top:0!important}
+
+#v-gewicht .er-kopf .kp{width:112px} #v-gewicht .er-kopf .kp b{font-size:52px;line-height:1;letter-spacing:-.07em} #v-gewicht .er-kopf .er-kt b{font-size:20px}
