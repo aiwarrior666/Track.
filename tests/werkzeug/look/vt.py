@@ -16,7 +16,7 @@ names=[('B','Bisher B'),('VA','A'),('VB','B'),('VC','C')]
 for n,t in names: print(n,kasten(n,0)[1])
 def aus(n):
     i,l=kasten(n,0); y0,y1=l[3]; return i.crop((20,y0-12,760,y1+12))
-R=[('Bisher',['B']),('A',['VA','KA']),('B',['VB','KB']),('C',['VC','KC'])]
+R=[('Bisher',['XB','XK']),('A',['VA','KA']),('B',['VB','KB']),('C',['VC','KC'])]
 W=2*740+90; rows=[(t,[aus(n) for n in l]) for t,l in R]; H=70+sum(max(i.height for i in l)+120 for t,l in rows)
 o=Image.new('RGB',(W,H),(42,42,46)); d=ImageDraw.Draw(o); d.text((30+370,38),'normaler Tag',font=F(28),fill=(190,190,196),anchor='mm'); d.text((60+740+370,38),'Tag mit Auffälligem',font=F(28),fill=(190,190,196),anchor='mm'); y=70
 for t,l in rows:
