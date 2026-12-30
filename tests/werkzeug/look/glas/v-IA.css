@@ -1,0 +1,7 @@
+html,body{background:#060608!important} .top{background:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.bg-glas{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(150% 640px at 50% -40px,#2C2C32 0%,color-mix(in srgb,#2C2C32 62%,#060608) 38%,color-mix(in srgb,#2C2C32 18%,#060608) 74%,#060608 100%)}
+body>*:not(.bg-glas){position:relative;z-index:1} .tabs{position:fixed!important}
+:root{--fill:rgba(255,255,255,.10)!important;--surface:rgba(255,255,255,.115)!important}
+:is(#v-heute,#v-gewicht,#v-training) :is(.card,.tr-h,.tr>.tr-k,.gwk,.folds,.entries,.fig):not(.vk .gwk){--fill:rgba(255,255,255,.11);background:rgba(255,255,255,.115)!important;border:0;box-shadow:inset 0 .7px 0 rgba(255,255,255,.26),inset 0 -.7px 0 rgba(255,255,255,.17),inset 0 4px 5px -4px rgba(255,255,255,.30),inset 0 -4px 5px -4px rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.05),0 0 0 .6px rgba(0,0,0,.42)!important}
+.nw-b em{box-shadow:none!important} .nw-b{background:rgba(255,255,255,.17)!important} .rt-go,.wz i:not(.an){background:rgba(255,255,255,.12)!important} .kp-b:not(.heute){fill:rgba(255,255,255,.17)!important}
+.nw-n,.tr-n,.tr-s,.vk-k,.gw-s,.wz>span,small{color:rgba(235,235,245,.62)} .vk-k .aus{color:var(--danger)}
