@@ -1,10 +1,10 @@
 # System-Audit v357: Erholung, Schlafscore, StrideAge samt Alterungsrate, Belastung samt Ziel (29.12.2026)
 
-Sein Auftrag: „tiefgründig analysieren, Kontingent und Zeit ist egal. Ich will, dass es optimal ist und repräsentativ anzeigt, wie es wirklich ist, passend zu Apple Watch Daten.“ Nur gelesen und gerechnet, an der App ist nichts geändert. **Gebaut wird erst auf sein Wort.** Zahlen aus seinen Tagen stehen nur im Chat.
+Sein Auftrag: „tiefgründig analysieren, Kontingent und Zeit ist egal. Ich will, dass es optimal ist und repräsentativ anzeigt, wie es wirklich ist, passend zu Apple Watch Daten.“ **Gebaut in v358 (30.12., sein „ja“), mit dem gleitenden Schlafbedarf;** offen ist nur, was unter „Nur mit neuer iPhone-App“ und „Nicht prüfbar“ steht. Zahlen aus seinen Tagen stehen nur im Chat.
 
 **Weg:** 13 unabhängige Prüfer (je einer für jede Rechnung, die Statistik der Rate, den Weg der Daten aus Health, echte Tage, 14 erfundene Menschen über Monate, Messgenauigkeit, Stand der Technik samt Verständlichkeit; dazu drei, die die Formeln neu entwarfen, ohne unsere zu kennen), danach fünf Gegenprüfer, die 56 Funde widerlegen sollten und je Gebiet eine Fassung bauten. 12 Funde habe ich selbst am Code oder in der App nachgestellt. Zeilen meinen `index.html` v357.
 
-**Fertiger Vorschlag:** `tests/werkzeug/audit-v357/vorschlag.patch` (alle fünf Gebiete zusammen, läuft ohne Fehler) und `vorschlag-mit-bedarf.patch` (dazu Schlafbedarf ohne Kante). Anwenden: `patch -p0 index.html < …`. Vor dem Bauen: Code lesen, Testreihen nachziehen (rund 50 geänderte Sollwerte, `belastungref.js` braucht dieselbe Regel), neue Prüfungen je Fund, frischer Prüfer.
+**Wo es steht:** Regeln `PLAN-BELASTUNG.md`, „Stand v358“.
 
 ## Urteil
 - **Erholung:** richtig gerechnet und gut. Schwach ist der Rat daneben: Er übersieht Krankheitszeichen, das Training von heute und Überlastung.
@@ -13,7 +13,7 @@ Sein Auftrag: „tiefgründig analysieren, Kontingent und Zeit ist egal. Ich wil
 - **Alterungsrate:** gerechnet wie beschrieben, aber nicht repräsentativ: für immer gedämpft, misst Jahreszeit und erste Uhr-Wochen mit.
 - **Belastung:** guter Aufbau, zwei echte Fehler (Kante, Alltag ohne Bewegung). Das Ziel ist der schwächste Teil.
 
-## Bestätigt und im Vorschlag gebaut
+## Bestätigt und gebaut
 ### Belastung
 - **Kante (schwer):** Jede 5er-Pulsstufe zählte ganz oder gar nicht; ein Schlag Unterschied beim Ruhepuls machte bis zu 16 Punkte. Neu: Übergang weich über ± 5 % der Pulsreserve (`blGew`), größter Sprung 2.
 - **Alltag ohne Bewegung (schwer):** Hoher Puls allein (Fieber, Stress, Hitze) sammelte Punkte. Neu: höchstens so viele Minuten, wie die Uhr als Trainingsminuten zählt, die mit dem höchsten Puls zuerst, ab 30 %. Ändert sein Ja vom 24.12. („Alltag ab 40 %“). Ohne Trainingsminuten aus Health wie bisher.
@@ -36,10 +36,10 @@ Sein Auftrag: „tiefgründig analysieren, Kontingent und Zeit ist egal. Ich wil
 - Ruhepuls nach oben steiler (Apples Kurve mal ¾). Ohne Geschlechtswahl der Schnitt aus beiden. Krafttraining, das nur die Uhr kennt, zählt. „Sicherheit“ ohne neuen VO2max höchstens „mittel“, Alter des Werts wird genannt.
 - **Alterungsrate = 1 + min(52, w) ÷ 52 · (Abstand jetzt − Abstand damals)**, jetzt und damals je der Schnitt des letzten und ersten Fünftels der Sonntage (höchstens 65, die ersten fünf zählen nicht). Nach 65 Sonntagen genau der Unterschied in der Kurve gegen dasselbe Vierteljahr davor. Vorher grau mit „aus n von 52 Wochen“, Farbe ab ± 0,5. Im ersten Jahr nicht genauer als heute, aber früher da und ehrlich beschriftet.
 - **Blick nach vorn:** immer „wenn der Abstand bleibt“ (traf in der Simulation besser als die fortgeschriebene Rate). Verlauf 52 statt 26 Wochen.
-- Aussehen ändert sich nur bei der Rate (graue Zahl, Zeile darunter): vor dem Bauen drei Varianten zeigen.
+- Aussehen ändert sich nur bei der Rate (graue Zahl, Zeile darunter): drei Varianten gehen an ihn, gebaut ist die schlichteste.
 
-## Seine Entscheidung
-1. **Schlafbedarf ohne Kante** (`vorschlag-mit-bedarf.patch`): Heute springt er bei genau sechs passenden Nächten in Viertelstunden; 1 min Unterschied im Schnitt kann 13 Punkte machen. Neu gleitend: jede freie Nacht zählt so weit, wie er davor ausgeruht war, der Richtwert wie zehn Nächte. Empfehlung: jetzt, sonst springt der Bedarf mitten in den 30 Morgen.
+## Seine Entscheidung (30.12.: beides ja)
+1. **Schlafbedarf ohne Kante** : Heute springt er bei genau sechs passenden Nächten in Viertelstunden; 1 min Unterschied im Schnitt kann 13 Punkte machen. Neu gleitend: jede freie Nacht zählt so weit, wie er davor ausgeruht war, der Richtwert wie zehn Nächte. Empfehlung: jetzt, sonst springt der Bedarf mitten in den 30 Morgen.
 2. **Alltag nur mit Beleg** statt ab 40 % (siehe Belastung). Empfehlung: ja.
 
 ## Nur mit neuer iPhone-App (Mac)
@@ -57,9 +57,9 @@ Sein Auftrag: „tiefgründig analysieren, Kontingent und Zeit ist egal. Ich wil
 - Alten VO2max ausblenden: sieht wie Altern aus. Gehen direkt nach dem Training, abklingende Woche, vier Tagesarten, Zeichen „über 120 % der Woche“ als Warnung: kein Gewinn.
 
 ## Übrige Blickwinkel
-- **Stand der Technik:** keine veröffentlichte bessere Rechnung gefunden. Schlafindex, Tagesform und Gesundheitsalter von Apple sind für andere Apps nicht lesbar. Apples Gesundheitsalter (iOS 27.3) zählt anders und wird ihn einige Jahre jünger zeigen: im Blatt mit einem Satz erklären.
+- **Stand der Technik:** keine veröffentlichte bessere Rechnung gefunden. Schlafindex, Tagesform und Gesundheitsalter von Apple sind für andere Apps nicht lesbar. Apples Gesundheitsalter (iOS 27.3) zählt anders und wird ihn einige Jahre jünger zeigen: im Blatt mit einem Satz erklären (nicht gebaut).
 - **Sicherheit:** Weg der Daten in Ordnung (nur eigener Server, verschlüsselt). `[DIAG-st02]` schickt noch jede Rohmessung des Tages: ausbauen, wenn er zustimmt.
 - **Löschen:** veraltete Kommentare 12561, 14067, 14085, 12326, 12337; `data-teile`/`data-farbe` 11684; Erholung hat als einzige kein Blatt mit Verlauf (Wunsch, nicht im Vorschlag).
 
 ## Nicht prüfbar
-Ob die Zahlen zu seinem Gefühl passen (keine Morgen-Antworten in den Daten; seit dem 21.12. kommt am Server nichts an) · echtes iPhone · Alterungsrate an echten Monaten · unabhängige Studien zur Series 12 (keine gefunden). Viele Grenzen sind Setzungen; im Patch stehen sie als solche im Kommentar.
+Ob die Zahlen zu seinem Gefühl passen (keine Morgen-Antworten in den Daten; seit dem 21.12. kommt am Server nichts an) · echtes iPhone · Alterungsrate an echten Monaten · unabhängige Studien zur Series 12 (keine gefunden). Viele Grenzen sind Setzungen; im Code stehen sie als solche im Kommentar.

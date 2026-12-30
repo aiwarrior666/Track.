@@ -4,6 +4,7 @@ Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur 
 
 ## Aus PROGRESS.md
 
+- **v353 (26.12.; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit alter grün; veröffentlicht):** Alter genauer (sein Wort: „alles einbauen jetzt mit dem was gesichert war“): Ruhepuls und Schlafrhythmus stärker, Schlafdauer schwächer, Schritte bis 10.000, Ausdauer ohne Gym-Minuten, Genauigkeit ± 3 Jahre, Quellenangaben berichtigt, Zeilen ergeben die Summe. VO2max-Schnitt bleibt der der Uhr. `PLAN-BELASTUNG.md`, „Alter seit v353“.
 - **v352 (25.12.; `alle.js` „Alle Tests stimmen“, sieben Grenztage mit morgen und schlaf grün; veröffentlicht):** Schlafscore ohne Rhythmus (sein Ja: „ja vorerst“): 100 minus Dauer minus Wach erkannt. Zwei Leisten statt drei, im Blatt zwei Zeilen; „Unregelmäßige Zeiten“ steht als Hebel, wenn die Zeiten über Wochen mehr als ± 60 min schwanken.
 - **v344 (24.12., sein Wort „ja aber muss alles durchdacht sein“, Aussehen A; `alle.js` „Alle Tests stimmen“, Grenztage mit belastung, nachrechnen und morgen grün, dazu die Zeitumstellungen; veröffentlicht 24.12.):** neue Belastung. Regeln, Quellen, Schwächen: `PLAN-BELASTUNG.md`, „Belastung: große Analyse und Fassung zum Bauen“.
   - Herz und Muskeln getrennt, zusammen eine Zahl. Alltag zählt erst ab 40 % der Pulsreserve, zwei Stunden nach dem Training gar nicht (steht im Stress); ein harter Satz zählt rund 2,5-mal so viel wie bisher.

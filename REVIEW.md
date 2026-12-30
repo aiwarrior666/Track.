@@ -54,6 +54,8 @@ Gilt für jedes Teil, das gebaut oder angefasst wird, auch das kleinste. Ein Tei
 - Alle Aufrufer der geänderten Funktion gesucht und geprüft? Kommentare und Erklärtexte („i“) nachgezogen?
 - Test für den Grenzfall, den die Änderung betrifft; bei Rechnungen mit Datum `node tests/grenzen.js [reihe]`.
 - Doppelte Rechnung (dieselbe Größe an zwei Stellen verschieden gerechnet)?
+- Kante (System-Audit 29.12.): Eingabe um den kleinsten Schritt ändern (ein Schlag, eine Minute, eine Nacht mehr). Springt die Zahl weit, ist die Grenze falsch gebaut: weich machen oder anteilig zählen.
+- Zeit: Was macht die Regel nach Wochen mit schlechten, leeren oder fehlenden Tagen? Ein „Normal“ aus der letzten Zeit gewöhnt sich daran.
 
 ## Bedienung und Aussehen
 - Tippfläche messen, nicht schätzen: `document.elementFromPoint` 21 px links, rechts, über und unter der Mitte muss das Teil selbst treffen (Muster in `tests/anpassen.js`). Das äußerste Teil einer Reihe und seinen Nachbarn antippen: So zeigen sich Ziele, die sich überlagern. Ein kleines sichtbares Rechteck ist noch kein Fehler; die unsichtbare Fläche (`::after`) zählt mit.
