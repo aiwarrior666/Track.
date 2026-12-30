@@ -136,6 +136,7 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
 5. **Morgenfrage mit einem Tipp** direkt auf der Karte, sobald die 30 Antworten zum Einstellen da sind.
 6. **Jahr als Punkte** (ein Punkt je Tag) in Training → Jahr statt nur Balken je Monat; ab 2027.
 7. **Ein einfacher Satz je Wert** („Was ist HRV?“), steht schon unten als Frage aus der Nacht.
+- Dabei bei uns gefunden: Die Punkte in Wochenleiste und Kalender von Gym und Cardio sind noch grün (`u.g`), obwohl Training seit 25.12. blau ist (seine Wahl A). Mit dem nächsten Paket angleichen.
 - Bewusst nicht: Energie als eigene große Zahl, lange Sätze auf Heute, Streubild Anstrengung gegen Erholung, Uhrzeit-Raster, Serien, Profil, zwei Achsen in einem Bild, mehrere Urteile über dieselbe Woche.
 
 ### Offene Fragen aus der Nacht 23./24.12. (von den Prüfern; je mit Empfehlung, nichts davon gebaut)
