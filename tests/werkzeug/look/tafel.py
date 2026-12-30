@@ -2,7 +2,7 @@ import sys
 from PIL import Image,ImageDraw,ImageFont
 B='/tmp/claude-0/s/684414209923/scratchpad/look/'
 aus,seiten,vs=sys.argv[1],sys.argv[2].split(','),sys.argv[3].split(',')
-namen={'0':'Heute','NA':'A','NB':'B','VA':'A','VB':'B','VC':'C','VD':'D'}
+namen={'0':'Heute','NA':'A','NB':'B','VA':'1','VB':'2','VC':'3','VD':'D'}
 import glob
 f=[g for g in glob.glob('/usr/share/fonts/**/*.ttf',recursive=True) if 'Bold' in g and 'Sans' in g and 'Oblique' not in g and 'Italic' not in g][0]; ft=ImageFont.truetype(f,70)
 rows=[]
