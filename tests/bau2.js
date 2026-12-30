@@ -136,7 +136,7 @@ lauf(async () => {
     const { browser, page, fehler } = await auf();
     await bereich(page, 'heute'); await kurz(page);
     p.ok('8. die drei Werte auf Heute heißen Erholung, Schlafscore, Belastung (Folge seit v357)', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' ') === 'Erholung Schlafscore Belastung', (await page.$$eval('#v-heute .tr-n', l => l.map(e => e.textContent))).join(' '));
-    p.ok('8. Abschnitt Stress heißt Stress', await page.evaluate(() => [...document.querySelectorAll('#v-heute h2.sec')].some(h => h.textContent === 'Stress')));
+    p.ok('8. Abschnitt Stress heißt Stress', await page.evaluate(() => [...document.querySelectorAll('#v-heute .st-card .vk-t')].some(h => h.textContent === 'Stress')));
     const sichtbar = async ort => { const t = await page.evaluate(() => document.body.innerText); const m = t.match(/.{0,40}(Whoop|WHOOP|Bevel|Oura|Garmin|Strava|Stride(?:Recovery|Load|Sleep|Stress)).{0,40}/); return m ? ort + ': „' + m[0] + '“' : ''; };
     const funde = [];
     for (const [b, v] of [['heute'], ['gewicht', 'alter'], ['gewicht', 'erholung'], ['gewicht', 'belastung'], ['gewicht', 'nacht'], ['gewicht', 'gewicht'], ['training', 'kraft'], ['training', 'cardio'], ['training', 'fort']]) {

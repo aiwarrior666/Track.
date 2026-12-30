@@ -82,7 +82,7 @@ Sieben Leitern. Alles Weitere setzt sich nur aus ihnen zusammen.
 ### 2.3 Schrift
 - Drei Schriften, jede mit einer Aufgabe: **Titel** (Outfit 700) für Titel, Abschnitte, Reiter und die eine große Zahl · **Zahl** (Track Mono) für jede Zahl in Karten, Listen, Kacheln, Feldern · **Text** (System) für alles andere. Wörter als Einheit stehen in Text.
 - Leiter zum Lesen: **10** nur wo Platz zwingt · **11** Etikett (Achse, Wochentag, Leiste) · **12** Nebentext · **13** kleines Bedienteil und kleine Zahl (Chip, Schalter, Aktion als Schrift) · **14** Text und Listen · **15** Wert in einer Zeile und Knopf · **16** Eingabe und Abschnittstitel · **17** Reiter und Zahl im Satz.
-- Leiter zum Zeigen: **20** Titel im Blatt · **24** mittlere Zahl · **30** Titel der Seite und Zahl in der Karte · **46** die große Zahl der Seite.
+- Leiter zum Zeigen: **20** Titel im Blatt · **24** mittlere Zahl · **30** Titel der Seite und Zahl in der Karte · **46** die große Zahl der Seite · **72** nur die Erholung auf Heute (`--t-held`, seine Wahl B 30.12.).
 - Im Code heißen die Stufen nach ihrer Aufgabe: `--t-mini` 10 · `--t-etikett` 11 · `--t-neben` 12 · `--t-klein` 13 · `--t-text` 14 · `--t-wert` 15 · `--t-feld` 16 · `--t-reiter` 17 · `--t-blatt` 20 · `--t-mittel` 24 · `--t-titel` 30 · `--t-gross` 46. Rundung: `--r-blatt` 32 · `--r-karte` 24 · `--r-teil` 16 · `--r-klein` 10.
 - Gewicht: 400 Text und Zahl · 500 Bedienteil · 600 Gewähltes, Knopf, Wert mit Gewicht · 700 nur Titelschrift.
 - Eingaben nie kleiner als 16 (sonst zoomt das iPhone).

@@ -141,7 +141,7 @@ lauf(async () => {
     gleich('Tag gespeichert: Ø 60, wach 60, im Schlaf keiner, höchster 100, niedrigster 15; Minuten gering 65, mittel 15, hoch 100; je Viertelstunde der Rohwert, Regel 3', [sz.sz, sz.sm, sz.sv, sz.sx.length, sz.sx.slice(30, 34)], [[60, 60, null, 100, 15], [65, 15, 100], 3, 44, [null, null, 14, 14]]);
     await bereich(page, 'heute');
     /* sein Wort 19.12. abends: Vitalwerte einzeln verschiebbar, eigene Schlüssel (Prüfer 19.12.: vorher alle „gw-undefined“) */
-    gleich('Vitalwerte: je Kachel ein eigener Block', await page.$$eval('#v-heute .vw .gwk', l => l.map(b => b.dataset.blk)), ['vw-nq', 'vw-nv', 'vw-sl']);
+    gleich('Vitalwerte: je Kachel ein eigener Block', await page.$$eval('#v-heute .vw .gwk', l => l.map(b => b.dataset.blk)), ['vw-nv', 'vw-nq', 'vw-sl']);
     gleich('Heute: Karte Stress mit 100 angespannt und der Linie, ohne Höchster, Tiefster, Ø (v357)', [await text(page, '#v-heute .st-card .st-z b'), await text(page, '#v-heute .st-card .st-z span'), await page.$$eval('#v-heute .st-card .st-zl', l => l.length), await page.$$eval('#v-heute .st-card .st-mini .st-l', l => l.length)], ['100', 'angespannt', 0, 1]);
     await page.click('#v-heute .st-card'); await page.waitForTimeout(300);
     gleich('Blatt Stress: 100 frei ohne Bogen, Zeit je Stufe 1:05, 0:15 und 1:40', [await text(page, '#an-title'), await text(page, '#an-body .hero .num'), await text(page, '#an-body .st-wort'), await page.$$eval('#an-body circle, #an-body .st-zz', l => l.length), await page.$$eval('#an-body .st-zeit .fig', l => l.map(b => b.innerText.replace(/\s+/g, ' ')))], ['Stress', '100', 'angespannt', 0, ['1:05 ruhig', '0:15 erhöht', '1:40 angespannt']]);

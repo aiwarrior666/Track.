@@ -20,7 +20,7 @@ lauf(async () => {
   await neu(D(gym(OFFEN))); const rt = () => text(p, '#v-heute .rt');
   const t0 = (await rt()).replace(/\s+/g, ' ');
   P.ok('Karte: Rat aus der Erholung, offene Einheit, zuletzt, Starten', /^(Heute locker oder Pause|Normal trainieren|Bereit für hartes Training) ?Offen: Unter · zuletzt vor 59 Tagen ?Starten$/.test(t0), t0);
-  P.ok('Karte steht direkt unter den Bögen', await p.evaluate(() => { const r = document.querySelector('#v-heute .rt'), v = r && r.previousElementSibling; return !!v && v.classList.contains('tr'); }));
+  P.ok('Karte steht im Kasten der Erholung, direkt unter der Zahl', await p.evaluate(() => { const r = document.querySelector('#v-heute .tr-h > .rt'), v = r && r.previousElementSibling; return !!v && v.dataset.v === 'erholung'; }));
   const mass = async () => p.evaluate(() => { const g = document.querySelector('#v-heute .rt-go').getBoundingClientRect(), k = document.querySelector('#v-heute .rt').getBoundingClientRect(), da = y => { const e = document.elementFromPoint(g.left + g.width / 2, y); return !!e && !!e.closest('.rt-go'); }; let h = 0; for (let y = g.top - 20; y < g.bottom + 20; y++) if (da(y)) h++;
     return { h, breit: k.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }; });
   for (const w of [390, 320]) { await p.setViewportSize({ width: w, height: 844 }); await kurz(p); const m = await mass(); P.ok('Starten: mindestens 44 px zum Tippen, nichts ragt hinaus (' + w + ' px)', m.h >= 44 && m.breit, JSON.stringify(m)); }
@@ -37,7 +37,7 @@ lauf(async () => {
   await da('Erholung ohne Daten: Name der Einheit statt Rat, Nutzertext geschützt', D(gym([[60, 'p1'], [59, 'p2'], [2, 'p2']]), {}, {}), true, /^Ober <b> ?Offen · zuletzt vor 60 Tagen ?Starten$/);
   /* anordnen: eigener Schlüssel, die gespeicherte Reihenfolge davor bleibt */
   await neu(D(gym(OFFEN))); const reihe = () => p.$$eval('#v-heute .blk', l => l.map(e => e.dataset.bk || e.dataset.blk || e.className.split(' ')[0]));
-  P.ok('Karte ist ein eigener Block (verschieben, ausblenden)', (await p.$('#v-heute .rt.blk')) !== null, (await reihe()).join(' '));
+  P.ok('Karte ist ein eigener Block (ausblenden)', (await p.$('#v-heute .rt.blk')) !== null, (await reihe()).join(' '));
 
   /* ---- 6A ---- */
   await neu(D(gym(OFFEN))); const NAMEN = '4 W,3 M,6 M,1 J,Alles';

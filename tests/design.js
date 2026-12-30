@@ -4,7 +4,7 @@
 const { tag, oeffnen, bereich, cardio, cardioBlatt, pruefer, lauf } = require('./lib'); const { beispiel } = require('./daten');
 
 const REGELN = {
-  STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46],        // die zwölf Stufen (DESIGN.md 2.3); in der App nur als Variablen --t-…
+  STUFEN: [10, 11, 12, 13, 14, 15, 16, 17, 20, 24, 30, 46, 72],        // die dreizehn Stufen (DESIGN.md 2.3); in der App nur als Variablen --t-…
   STUFEN_ALT: [],                                                   // bekannte Abweichungen: seit dem Angleichen vom 17.12. keine
   RUND: [0, 10, 16, 22, 24, 32],                                    // feste Rundungen (DESIGN.md 2.2; 22 = Feld mit mehreren Zeilen); dazu Kapsel und Kreis
   RUND_ALT: {},
@@ -24,7 +24,7 @@ const messen = R => {
   const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;left:-99px;top:-99px;width:9px;height:9px'; (top || document.body).appendChild(probe);
   const soll = (eig, wert) => { probe.style[eig] = wert; const w = getComputedStyle(probe)[eig]; probe.style[eig] = ''; return w; };
   const F = { surface: soll('backgroundColor', 'var(--surface)'), fill: soll('backgroundColor', 'var(--fill)'), fest: soll('backgroundColor', 'var(--sheet-fest)'), ink: soll('color', 'var(--ink)'), sel: soll('backgroundColor', 'var(--sel)'), muted: soll('color', 'var(--muted)'), on: soll('color', 'var(--on-accent)') };
-  const K = { karte: soll('boxShadow', 'var(--rand)'), teil: soll('boxShadow', 'var(--rand-s)'), ring: soll('boxShadow', 'var(--g-pix)') };
+  const K = { karte: soll('boxShadow', '0 0 0 0 transparent'), teil: soll('boxShadow', 'var(--rand-s)'), ring: soll('boxShadow', 'var(--g-pix)') };
   probe.remove();
   const kapsel = (e, c) => parseFloat(c.borderTopLeftRadius) >= Math.min(e.offsetWidth, e.offsetHeight) / 2 - 1 || /%/.test(c.borderTopLeftRadius) && parseFloat(c.borderTopLeftRadius) >= 50;
   root.querySelectorAll('*').forEach(e => {
@@ -139,7 +139,7 @@ lauf(async () => {
       if (/:disabled|aria-disabled/.test(sel) && /opacity:(?!var\(--gesperrt)/.test(r)) zust.push(sel.slice(0, 40)); });
     P.ok('im Code: Abstände in Gruppen (gap) nur 4, 8, 12, 16, 24 (Feinmaß 1 bis 3)', !frei.length, frei.slice(0, 8).join(' · '));
     P.ok('im Code: gedrückt und gesperrt nur über die Variablen der Zustände', !zust.length, zust.slice(0, 8).join(' · '));
-    P.ok('im Code: die Variablen --t-… sind genau die zwölf Stufen', JSON.stringify(stufen) === JSON.stringify(REGELN.STUFEN), stufen.join());
+    P.ok('im Code: die Variablen --t-… sind genau die dreizehn Stufen', JSON.stringify(stufen) === JSON.stringify(REGELN.STUFEN), stufen.join());
     /* Geschweifte Klammern im Stil (19.12.): In v307 bis v309 fehlte vor einer Zeile das „@media (max-width:360px){“; ihre schließende Klammer war überzählig, der Browser verwarf dadurch
        die folgende Regel .sl-b{opacity:.55}, und die schmale Fassung der Zeile galt bei jeder Breite. Gezählt wird von vorn, ohne Kommentare, Zeichenketten und den Inhalt von url(…):
        Die Tiefe fällt nie unter 0 und endet bei 0. */

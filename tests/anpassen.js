@@ -120,7 +120,7 @@ lauf(async () => {
     const { browser, page, fehler } = await oeffnen({ uhr: MI, skript: huelle, daten: mitNaechten(beispiel()), hoehe: 1200 });
     await bereich(page, 'heute');
     const zu = () => page.$$eval('#v-heute > .blk', l => l.filter(b => !b.hidden && (b.getBoundingClientRect().height > 0 || getComputedStyle(b).display === 'contents')).map(b => b.dataset.blk));   // alle sichtbaren Blöcke (Prüfer Bausitzung 2: nicht nur zwei)
-    gleich('Heute: Bögen oben, Vitalwerte darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'sec-h-stress', 'sec-h-erh']);
+    gleich('Heute: Bögen oben, Vitalwerte darunter (sichtbare Blöcke)', await zu(), ['div-tr', 'sec-h-stress', 'sec-h-erh', 'hk-zwei']);
     p.ok('Gewicht und Training im Raster der Vitalwerte, keine eigene Übersicht', await page.evaluate(() => !document.querySelector('#v-heute .ovs') && !!document.querySelector('#v-heute .vw .gw-raster .hk-gewicht')));
     const tief = await page.evaluate(() => { const o = document.querySelector('#v-heute .vw').getBoundingClientRect(), t = document.querySelector('#v-heute .tr').getBoundingClientRect(); return o.bottom - t.top - 10; });
     await drueck(page, '#v-heute .tr', 650, tief);
@@ -128,13 +128,13 @@ lauf(async () => {
     const L = (await gespeichert(page)).E.lay;
     p.ok('Bögen unter die Vitalwerte gezogen: gespeichert', !!(L && L.heute) && L.heute.o.indexOf('div-tr') > L.heute.o.indexOf('sec-h-erh'), JSON.stringify(L));
     await page.click('.tab[data-view="training"]'); await page.click('.tab[data-view="heute"]'); await page.waitForTimeout(150);
-    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['sec-h-stress', 'sec-h-erh', 'div-tr']);
+    gleich('… bleibt nach dem Wechsel des Bereichs', await zu(), ['sec-h-stress', 'sec-h-erh', 'hk-zwei', 'div-tr']);
     await page.reload(); await page.waitForTimeout(400); await bereich(page, 'heute');
-    gleich('… und nach dem Neuladen', await zu(), ['sec-h-stress', 'sec-h-erh', 'div-tr']);
+    gleich('… und nach dem Neuladen', await zu(), ['sec-h-stress', 'sec-h-erh', 'hk-zwei', 'div-tr']);
     await drueck(page, '#v-heute .tr', 650, 0);
     await page.click('#v-heute .bb-weg [data-bb="std"]'); await page.waitForTimeout(300);
     await page.click('#bb-fertig'); await page.waitForTimeout(200);
-    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'sec-h-stress', 'sec-h-erh']);
+    gleich('„Ursprüngliche Anordnung“: Bögen wieder oben', await zu(), ['div-tr', 'sec-h-stress', 'sec-h-erh', 'hk-zwei']);
     gleich('keine Fehler', fehler, []);
     await browser.close();
   }

@@ -53,7 +53,7 @@
   --gedrueckt:.5; --gesperrt:.4; --gesperrt-an:.6; --nach-gross:.98; --nach:.97; --nach-klein:.94; --nach-zeichen:.86;
   --r-blatt:32px; --r-karte:24px; --r-teil:16px; --r-klein:10px;
   --t-mini:10px; --t-etikett:11px; --t-neben:12px; --t-klein:13px; --t-text:14px; --t-wert:15px; --t-feld:16px; --t-reiter:17px;
-  --t-blatt:20px; --t-mittel:24px; --t-titel:30px; --t-gross:46px;
+  --t-blatt:20px; --t-mittel:24px; --t-titel:30px; --t-gross:46px; --t-held:72px;
   color-scheme:dark;
 }
 
@@ -1824,7 +1824,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .tr-h{grid-column:1/-1;border-radius:var(--r-karte);background:var(--surface)} .tr-h .rt{margin:0 16px;padding:0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line)} .tr-h .rt-t{padding:16px 0}
 .tr-k{--w:76px;display:grid;grid-template:"n n" auto "z g" auto "s s" auto / minmax(0,1fr) auto;align-items:end;gap:12px 8px;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);color:var(--ink);font:inherit;text-align:left} .tr-k:last-child:nth-child(even){grid-column:auto}
 .tr>.tr-k:only-of-type{grid-column:1/-1} .tr-k .kp{display:contents} .tr-k .kp b{grid-area:z} .tr-k .kp svg{grid-area:g;width:var(--w);margin-right:calc(var(--w)*-.0865)}   /* die Balken enden bündig mit dem Innenrand: in der Zeichnung sind rechts 9 von 104 leer */
-.tr-h .tr-k{--w:158px;width:100%;grid-template:"n g" auto "z g" 1fr "s g" auto / minmax(0,1fr) auto;gap:8px 12px;padding:16px;background:none} .tr-h .tr-k .kp b{font-size:72px;line-height:.9;letter-spacing:-.07em;margin-left:-3px} .tr-h:has(.rt) .tr-s{display:none} @media (max-width:360px){.tr-k{--w:60px} .tr-h .tr-k{--w:128px}}
+.tr-h .tr-k{--w:158px;width:100%;grid-template:"n g" auto "z g" 1fr "s g" auto / minmax(0,1fr) auto;gap:8px 12px;padding:16px;background:none} .tr-h .tr-k .kp b{font-size:var(--t-held);line-height:.9;letter-spacing:-.07em;margin-left:-3px} .tr-h:has(.rt:not([hidden])) .tr-s{display:none} @media (max-width:360px){.tr-k{--w:60px} .tr-h .tr-k{--w:128px}}
 .tr-k:active{transform:scale(var(--nach))}
 .tr-n{grid-area:n;font-size:var(--t-text);font-weight:600;color:var(--muted)}
 .tr-s{grid-area:s;font-size:var(--t-neben);color:var(--muted)} .tr-s.sig-t{color:transparent}   /* „optimal“ im Signatur-Verlauf (sein Wort 21.12.); ohne diese Regel deckte die graue Schrift den Verlauf */
@@ -1895,7 +1895,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .vk .gw-raster{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:24px} .vk .gwk{gap:4px;padding:0;border-radius:0;background:none;box-shadow:none} .vk .gwk b{font-size:var(--t-blatt);line-height:1.2;letter-spacing:-.055em} .vk .gwk b small{letter-spacing:0} .vk .nw-n{font-size:var(--t-neben)} .vk .gwk .nw-b{margin:12px 0 4px}
 .vk .gwk.aus b{color:var(--danger)} .vk .gwk.aus b small{color:var(--muted)} .vk .gwk.aus .nw-b i{opacity:.45}
 .vk .gwk:has(.nw-b em)>.gw-s{display:none} .vk .gwk>.nw-b.ohne{display:none} .vk .gwk>.gw-s{margin-top:4px;font-size:var(--t-etikett);font-weight:500;white-space:nowrap}   /* das Wort nur, wo keine Linie ist: Schlafscore, Bedarf, noch zu wenig Nächte */
-.vw.zwei .gw-raster{gap:12px}
+.vw.zwei .gw-raster{gap:12px} .vw.zwei>.bb-x{display:none}   /* „–“ trägt jede der zwei Kacheln selbst; das der Hülle läge genau darauf */
 /* Kästen ohne Rand und Kacheln ohne Leuchtpunkt (seine Wahl B, 30.12.): eine Ebene heller genügt */
 :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr-h,.tr-k,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk){--rand:0 0 0 0 transparent;--rand-a:0 0 0 0 transparent} .gwk .nw-n::before{display:none}
 /* Cardio: Art als Menü, daneben „Nächster Lauf“ (18.12.) */
@@ -10192,9 +10192,8 @@ function hKacheln() {
   const reihe = ovFolge().map(q => q[0]);
   let z = l.filter(q => !E.aus[q.k] && !(q.k === 'training' && tpDa() && !q.wz)).sort((a, b) => reihe.indexOf(a.k) - reihe.indexOf(b.k));
   /* Kopf von Heute (sein Wort 19.12. zu Bevels drei Ringen: „eigenes Design, neue Idee, selbst und eigen, Wiedererkennungszeichen“): Belastung, Erholung, Schlaf nebeneinander */
-  /* Hat er „Training heute“ ausgeblendet (Schlüssel div-rt), bleibt die Karte ein eigener, ausgeblendeter Block: So kann er sie zurückholen */
-  const rat = tpDa() ? '' : hRat(tk, e), rein = ((E.lay || {}).heute || { h: [] }).h.indexOf('div-rt') < 0, bogen = hTrio(tk, e, bq, rein ? rat : ''), drin = rein && !!bogen;
-  const tri = bogen + mgKarte(tk) + mgKurz(tk) + abKarte() + (letzte === tk ? nFrageHTML(tk) : '') + (tpDa() ? tpHeuteHTML() : drin ? '' : rat);
+  const rat = tpDa() ? '' : hRat(tk, e), bogen = hTrio(tk, e, bq, rat);
+  const tri = bogen + mgKarte(tk) + mgKurz(tk) + abKarte() + (letzte === tk ? nFrageHTML(tk) : '') + (tpDa() ? tpHeuteHTML() : bogen ? '' : rat);
   if (bogen) z = z.filter(q => ['erholung', 'belastung', 'schlaf'].indexOf(q.k) < 0);
   /* Bausitzung 2 (seine Wahl 6B): Gewicht und Training stehen als Kacheln im Raster der Vitalwerte, mit demselben Punkt; ohne Vitalwerte wie bisher für sich */
   const vt = letzte && keyOf(addDays(parseKey(letzte), 1)) >= tk ? letzte : '', vwk = q => '<button type="button" class="gwk vw-hk hk-' + q.k + '" style="--pg:var(--pf-' + (q.k === 'gewicht' ? 'gewicht' : 'training') + ')" ' + q.go + ' aria-label="' + esc(q.n + ' ' + String(q.v).replace(/<[^>]+>/g, '') + ' ' + String(q.u).replace(/<[^>]+>/g, '') + (q.s || q.al ? ', ' + (q.s || q.al) : '')) + ', öffnen"><span class="nw-n">' + q.n + '</span><b>' + q.v + '<small>' + q.u + '</small></b>' + (q.s ? '<span class="gw-s">' + esc(q.s) + '</span>' : '') + q.g + '</button>';
@@ -11407,6 +11406,8 @@ function layAn(v) {
     /* auch die Vitalwerte auf Heute je Kachel (sein Wort 19.12. abends: Reihenfolge selbst bearbeiten), Schlüssel aus data-v */
     /* Bausitzung 2 (6B): Gewicht und Training im Raster der Vitalwerte behalten ihren Schlüssel ov-… (Prüfer: sonst gälte seine gespeicherte Anordnung nicht mehr) */
     box.querySelectorAll('.gw-raster').forEach(n => { [...n.children].forEach(c => { if (c.classList.contains('gwk')) { c.classList.add('blk'); c.dataset.blk = c.dataset.g === 'kurve' ? 'nw-' + (c.dataset.v === 'nq' ? 'nh' : c.dataset.v) : c.dataset.g === 'zuschlaf' ? 'nw-score' : c.classList.contains('vw-hk') ? 'ov-' + c.dataset.v : (c.closest('.vw') ? 'vw-' : 'gw-') + c.dataset.v; } }); blkOrdnen(n, L.o); });
+    /* „Training heute“ steht im Kasten der Erholung (30.12.), lässt sich mit seinem alten Schlüssel aber weiter für sich ausblenden */
+    box.querySelectorAll('.tr-h > .rt').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'div-rt'; });
     box.querySelectorAll('.ovs > .ov, .ovs > .hk').forEach(c => { c.classList.add('blk'); c.dataset.blk = 'ov-' + c.dataset.v; });
     box.querySelectorAll('.blk').forEach(b => { if (!b.parentElement.closest('.ovs')) b.hidden = L.h.indexOf(b.dataset.blk) >= 0; });
     if (v === 'heute') heuteFuellen();

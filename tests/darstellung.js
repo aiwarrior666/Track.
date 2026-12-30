@@ -97,8 +97,8 @@ lauf(async () => {
     /* 6c. v300 (sein Wort 15.12.): Die Erholung steht auf der Schlaf-Seite wieder im eigenen Kasten (v281 bis v299 ohne), mit Abstand zur großen Zahl darunter */
     /* seit 18.12. auf der eigenen Seite „Erholung“: Kasten mit Abstand zum Satz darunter */
     /* seit 19.12. (seine Wahl 2B): Ring als Kopf im eigenen Kasten, darunter mit Abstand die Werte der Nacht */
-    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er-kopf'), h = document.querySelector('#v-gewicht h2.sec'); if (!e || !h) return null; const c = getComputedStyle(e);
-      return [c.boxShadow !== 'none' && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor), parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 8]; });
+    const ek = await page.evaluate(() => { const e = document.querySelector('#v-gewicht .er-kopf'), h = document.querySelector('#v-gewicht .card.vk'); if (!e || !h) return null; const c = getComputedStyle(e);
+      return [!/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) /* ohne Rand seit 30.12. */, parseFloat(c.paddingLeft) >= 14, Math.round(h.getBoundingClientRect().top - e.getBoundingClientRect().bottom) >= 8]; });
     p.ok('Erholung im eigenen Kasten mit Abstand nach unten' + B, !!ek && ek.every(Boolean), JSON.stringify(ek));
     /* 6d. v300: Gym, die Zeile „Zuletzt …“ steht mit Abstand unter dem Startknopf (vorher 6 px) */
     await bereich(page, 'training'); await kurz(page);
