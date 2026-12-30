@@ -1,0 +1,5 @@
+:root{--ebene-1:#131315!important;--ebene-2:#1E1E21!important;--ebene-3:#2A2A2E!important;--bg:#131315!important;--surface:#1E1E21!important}
+body,.top{background:#131315!important}
+:is(#v-heute,#v-gewicht,#v-training) :is(.card,.tr-h,.tr>.tr-k,.gwk,.folds,.entries,.fig):not(.vk .gwk){background:#1E1E21!important;border:0;position:relative;box-shadow:none!important}
+:is(#v-heute,#v-gewicht,#v-training) :is(.card,.tr-h,.tr>.tr-k,.gwk,.folds,.entries,.fig):not(.vk .gwk)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:rgba(255,255,255,.075);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.nw-b em{box-shadow:0 0 0 1.5px #1E1E21!important} .rt-go{background:#2A2A2E!important}
