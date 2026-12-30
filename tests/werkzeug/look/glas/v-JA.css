@@ -1,0 +1,6 @@
+html,body{background:#060608!important} .top{background:radial-gradient(150% 640px at 50% -40px,#25252A 0%,#1A1A1D 40%,#0D0D0F 76%,#08080A 100%)!important;background-size:100vw 100vh!important;background-position:0 0!important;background-repeat:no-repeat!important}
+.bg-glas{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(150% 640px at 50% -40px,#25252A 0%,#1A1A1D 40%,#0D0D0F 76%,#08080A 100%)}
+body>*:not(.bg-glas){position:relative;z-index:1} .tabs{position:fixed!important}
+:root{--fill:rgba(255,255,255,.09)!important;--surface:rgba(255,255,255,.085)!important;--muted:#ABABB2!important}
+:is(#v-heute,#v-gewicht,#v-training) :is(.card,.tr-h,.tr>.tr-k,.gwk,.folds,.entries,.fig):not(.vk .gwk){--fill:rgba(255,255,255,.10);background:rgba(255,255,255,.085)!important;border:0;box-shadow:inset 0 .7px 0 rgba(255,255,255,.22),inset 0 -.7px 0 rgba(255,255,255,.13),inset 0 4px 5px -4px rgba(255,255,255,.22),inset 0 -4px 5px -4px rgba(255,255,255,.13),inset 0 0 0 .5px rgba(255,255,255,.04),0 0 0 .6px rgba(0,0,0,.4)!important}
+.nw-b em{box-shadow:none!important} .nw-b{background:rgba(255,255,255,.16)!important} .rt-go{background:rgba(255,255,255,.11)!important} .wz i:not(.an){background:rgba(255,255,255,.11)!important} .kp-b:not(.heute){fill:rgba(255,255,255,.15)!important}
