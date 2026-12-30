@@ -128,6 +128,16 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
 
+### Vergleich mit einer anderen Health-App (30.12., sein Auftrag; 27 Bilder; nur Funktionen, Aussehen immer eigen; seine Wahl steht aus)
+1. **Vitalwerte auf Heute in einem Kasten** statt fünf Kacheln: alle Werte auf einen Blick, spart rund eine halbe Seite. Aussehen: drei Varianten zeigen.
+2. **„Was dir guttut“:** aus vorhandenen Daten (Schlafdauer, Zeit ins Bett, spätes oder hartes Training, Schritte), was die Erholung am nächsten Morgen hebt oder senkt. Nur zeigen, was über den Zufall hinausgeht, frühestens nach rund 60 Nächten; Schlaf nie gegen die ganze Erholung halten (er steckt darin), sondern nur gegen den Körper-Teil. Keine täglichen Angaben von Hand.
+3. **Pulserholung** nach dem Training (Abfall in der ersten Minute, Health kennt den Wert): neuer Wert im Fortschritt. Braucht die iPhone-App (am Mac zu bauen).
+4. **Woche gegen die Ziele von StrideAge:** Ausdauer von 150 min, Krafttraining von 40 min, zwei dünne Leisten. Heute steht das nur im Blatt „Alter“.
+5. **Morgenfrage mit einem Tipp** direkt auf der Karte, sobald die 30 Antworten zum Einstellen da sind.
+6. **Jahr als Punkte** (ein Punkt je Tag) in Training → Jahr statt nur Balken je Monat; ab 2027.
+7. **Ein einfacher Satz je Wert** („Was ist HRV?“), steht schon unten als Frage aus der Nacht.
+- Bewusst nicht: Energie als eigene große Zahl, lange Sätze auf Heute, Streubild Anstrengung gegen Erholung, Uhrzeit-Raster, Serien, Profil, zwei Achsen in einem Bild, mehrere Urteile über dieselbe Woche.
+
 ### Offene Fragen aus der Nacht 23./24.12. (von den Prüfern; je mit Empfehlung, nichts davon gebaut)
 - **Der Empfehlung gefolgt und trotzdem rot:** Beim Schritt nach oben rundet die Empfehlung die Wdh ab; das geschätzte Maximum fällt dadurch rechnerisch, der Satz wird rot. Empfehlung: Wer die Empfehlung erreicht, bekommt nie Rot, sondern neutral.
 - **Notiz je Übung** („Sitz Stufe 4“), die beim nächsten Mal wieder dasteht. Empfehlung: ja, eine Zeile im Menü „…“ der Übung.
