@@ -1,0 +1,89 @@
+// 30.12.2026, sein „alles einbauen“: Wochenziel, Was dir guttut, Pulserholung, kurze Morgenfrage, Jahr als Striche, Punkte im Kalender blau. Rechnungen in PLAN-BELASTUNG.md, „Neu ab 30.12.“.
+// Am Stand davor (ALT=<ordner mit index.html>) rot.
+process.env.TZ = 'Europe/Berlin';
+const { oeffnen, text, bereich, gespeichert, einstSeite, pruefer, lauf } = require('./lib');
+const url = process.env.ALT ? 'file://' + require('path').resolve(process.env.ALT, 'index.html') : undefined;
+const huelle = () => { window.__post = []; window.webkit = { messageHandlers: { track: { postMessage: o => window.__post.push(JSON.parse(JSON.stringify(o))) } } }; };
+const TK = '2026-12-09', um = (h, m) => new Date(2026, 11, 9, h, m || 0), pad = n => String(n).padStart(2, '0'), key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), vor = i => key(new Date(2026, 11, 9 - i));   // Mittwoch
+const nacht = (i, x) => { const a = new Date(2026, 11, 8 - i, 23, 0).getTime(), j = i % 3; return Object.assign({ sl: 480, na: a, nb: a + 490 * 6e4, pw: 10, pr: 120, pk: 240, pt: 120, nh: 56, nv: i ? [40, 50, 62.5][j] : 50, nq: i ? [50, 54, 58][j] : 54, rp: 55 }, x); };
+const naechte = (n = 30) => { const kp = {}; for (let i = n; i >= 0; i--) kp[vor(i)] = nacht(i); return kp; };
+const daten = (kp, m = {}) => ({ S: { routines: [], running: null }, LY: {}, W: { goal: null, goalFrom: null, entries: {} }, T: Object.assign({ runs: {}, hk: {}, vo: {}, kp }, m.T), E: Object.assign({ mgb: 0 }, m.E), ...(m.K ? { K: m.K } : {}) });
+const gym = (tage, dur = 2700) => ({ ex: { a: { n: 'Bankdrücken' } }, plans: { p1: { n: 'Tag A', items: [{ id: 'a', sets: 3 }] } }, log: Object.fromEntries(tage.map(d => [d, { a: [[60, 8]] }])), meta: Object.fromEntries(tage.map(d => [d, { dur, plan: 'p1' }])) });
+const auf = async (d, uhr, o = {}) => { const x = await oeffnen(Object.assign({ url, uhr, skript: huelle, daten: d, morgen: true }, o)); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.6', health: 'an', server: { t: 0, s: 0 } })); await x.page.waitForTimeout(250); return x; };
+const seite = async (page, v) => { await bereich(page, 'gewicht'); await page.click('#v-gewicht [data-g="sub"][data-v="' + v + '"]'); await page.waitForTimeout(120); };
+const docs = async page => { await page.evaluate(() => { window.TrackHuelle.lernplan({ verbunden: true, status: 404 }); window.TrackHuelle.hochladen(); }); await page.waitForTimeout(300); return page.evaluate(() => { const m = window.__post.filter(x => x.art === 'server').pop(); return m && Object.fromEntries(Object.entries(m.docs).map(([k, v]) => [k, JSON.parse(v)])); }); };
+
+lauf(async () => {
+  const p = pruefer('Neu ab 30.12.'), gleich = (l, ist, soll) => p.ok(l, JSON.stringify(ist) === JSON.stringify(soll), 'ist:  ' + JSON.stringify(ist) + '\n            soll: ' + JSON.stringify(soll));
+  const nur = process.env.NUR ? process.env.NUR.split(',') : null, teile = [], teil = (n, f) => { if (!nur || nur.includes(n)) teile.push(f); };
+  const kachel = page => page.evaluate(() => { const k = document.querySelector('#v-heute .hk-training'); return k && [[...k.querySelectorAll('.wz > span')].map(z => z.children[0].textContent + ' ' + z.children[1].textContent.replace('von', ' von') + ' · ' + z.querySelectorAll('i.an').length + '/' + z.querySelectorAll('i').length), k.querySelectorAll('.hk-woche i').length]; });
+
+  /* 1. Wochenziel. Mo Gym 45 min und 60 Trainingsminuten → 15 Ausdauer; Di 30, Mi 20 → 65 von 150 (6,5 von 15 Feldern → 6); Kraft 45 von 40 → voll. Der Sonntag davor zählt nicht */
+  teil('ziel', async () => {
+    const kp = naechte(); Object.assign(kp[vor(2)], { ex: 60, sc: 8000 }); Object.assign(kp[vor(1)], { ex: 30, sc: 8000 }); Object.assign(kp[TK], { ex: 20, sc: 4000 }); Object.assign(kp[vor(3)], { ex: 99, sc: 8000 });
+    const x = await auf(daten(kp, { K: gym([vor(2), vor(9)]) }), um(13)); gleich('Ausdauer ohne die Minuten im Gym, nur diese Woche', await kachel(x.page), [['Ausdauer 65 von 150 · 6/15', 'Kraft 45 von 40 · 15/15'], 0]);
+    const d = await docs(x.page); gleich('Server: dieselben Zahlen', d && d['track-heute'].koerper.wochenziel_minuten, { ausdauer: { bisher: 65, ziel: 150 }, kraft: { bisher: 45, ziel: 40 } }); gleich('keine Fehler', x.fehler, []); await x.browser.close();
+    const ohne = await auf(daten(naechte(), { K: gym([vor(2), vor(9)]) }), um(13)); gleich('ohne Trainingsminuten der Uhr: nur Kraft', await kachel(ohne.page), [['Kraft 45 von 40 · 15/15'], 0]); await ohne.browser.close();
+    const nichts = await auf(daten(naechte(), { T: { runs: { r: { d: vor(1), m: 5000, s: 1800, hr: 150, a: 'z2', k: 'out' } } } }), um(13)); gleich('Gegenfall ohne beides: weiter die sieben Punkte', await kachel(nichts.page), [[], 7]); await nichts.browser.close();
+    const mo = await auf(daten((() => { const k = naechte(); Object.assign(k[vor(3)], { ex: 99 }); return k; })(), { K: gym([vor(9)]) }), new Date(2026, 11, 7, 8, 0)); gleich('Montag früh: beide bei null', await kachel(mo.page), [['Ausdauer 0 von 150 · 0/15', 'Kraft 0 von 40 · 0/15'], 0]); await mo.browser.close();
+  });
+
+  /* 2. Was dir guttut. 130 Nächte, die Schritte des Tages davor heben HRV und senken den Puls; hier mit eigener Rechnung nachgezählt. Gegenfall: dieselben Schritte, aber ohne Zusammenhang → nichts Eindeutiges */
+  let sd = 11; const zu = () => (sd = (sd * 16807) % 2147483647) / 2147483647, glocke = () => zu() + zu() + zu() + zu() + zu() + zu() - 3;
+  const reihe = (n, staerke) => { const kp = {}, sc = {}; for (let i = n + 1; i >= 0; i--) sc[i] = Math.round(4000 + 9000 * zu()); for (let i = n - 1; i >= 0; i--) { const k = staerke * (sc[i + 1] - 8500) / 2600 + glocke() * 0.9; kp[vor(i)] = nacht(i, { nv: Math.round(50 * Math.exp(0.12 * k)), nq: Math.round((54 - 2.4 * k) * 10) / 10, sc: sc[i], na: undefined }); const a = new Date(2026, 11, 8 - i, 23, 0).getTime() + Math.round(glocke() * 20) * 6e4; Object.assign(kp[vor(i)], { na: a, nb: a + 490 * 6e4 }); } kp[vor(n)] = { sc: sc[n] }; return kp; };
+  teil('gut', async () => {
+    const lies = async kp => { const x = await auf(daten(kp), um(13)); await seite(x.page, 'erholung'); const r = await x.page.$$eval('#v-gewicht .gt-l', l => l.map(e => e.children[0].textContent + ' ' + e.children[1].textContent)), n = await x.page.$$eval('#v-gewicht .note', l => (l.map(e => e.textContent).find(t => /Punkte/.test(t)) || '')); const d = await docs(x.page); const s = d && d['track-heute'].koerper.tut_gut; await x.browser.close(); return [r, n, s, x.fehler]; };
+    const kp = reihe(130, 0.9), [l, note, sv, f] = await lies(kp);
+    const pt = +(/Viele Schritte am Tag davor \+(\d+)/.exec(l.join('|')) || [])[1];
+    /* eigene Rechnung: Unterschied des oberen gegen das untere Drittel, aus den Rohwerten: je Nacht z = Mittel aus HRV und Puls gegen Median und übliche Breite der 60 Nächte davor, mal 15 */
+    const med = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }, br = (a, m, min) => { const s = a.map(v => Math.abs(v - m)).sort((x, y) => x - y).slice(0, Math.ceil(0.9 * a.length)); return Math.max(min, 1.52 * s.reduce((x, y) => x + y, 0) / s.length); };
+    const y = {}; for (let i = 130; i >= 4; i--) { const v = kp[vor(i)]; if (!v || !v.nv) continue; const da = []; for (let q = i + 1; q <= i + 60; q++) if (kp[vor(q)] && kp[vor(q)].nv) da.push(kp[vor(q)]); if (da.length < 14) continue; const h = da.map(q => Math.log(q.nv)), r = da.map(q => q.nq), mh = med(h), mr = med(r), k = z => Math.max(-3, Math.min(3, z)); y[i] = 15 * (k((Math.log(v.nv) - mh) / br(h, mh, 0.05)) + k(-(v.nq - mr) / br(r, mr, 1.5))) / 2; }   // bis Samstag, 5.12.
+    const p2 = Object.keys(y).map(i => [kp[vor(+i + 1)].sc, y[i]]).sort((a, b) => a[0] - b[0]), n3 = Math.floor(p2.length / 3), mi = a => a.reduce((s, q) => s + q[1], 0) / a.length, roh = mi(p2.slice(-n3)) - mi(p2.slice(0, n3));
+    p.ok('viele Schritte helfen: erkannt, die Punkte wie von Hand (Drittel gegen Drittel ' + roh.toFixed(1) + ', etwas gekürzt)', pt > 5 && Math.abs(pt - roh) < 0.2 * roh + 1.5, JSON.stringify(l)); gleich('sonst steht nichts da', l.length, 1);
+    p.ok('der Satz nennt die Nächte und dass es kein Beweis ist', new RegExp('aus ' + p2.length + ' Nächten.*kein Beweis').test(note), note); gleich('Server: derselbe Fund', sv, { naechte: p2.length, punkte_erholung_am_morgen_danach: { 'Viele Schritte am Tag davor': pt } }); gleich('keine Fehler', f, []);
+    gleich('Gegenfall ohne Zusammenhang: nichts wird behauptet', (await lies(reihe(130, 0)))[0].map(t => t.replace(/\d+/, 'n')), ['Noch nichts Eindeutiges n Nächte']);
+    const wenig = await lies(naechte(40)); gleich('unter 60 Nächten nur, wie viele fehlen (23 mit Erholung bis Samstag)', [wenig[0], wenig[2]], [['Kommt nach 60 Nächten noch 37'], undefined]);
+  });
+
+  /* 3. Pulserholung aus Health: gespeichert, bleibt nach dem Neuladen, in der Sicherung, im Fortschritt; Unbrauchbares fällt weg, ein zweites gleiches Mal ändert nichts */
+  teil('puls', async () => {
+    const x = await auf(daten(naechte()), um(13)), { page } = x, pe = [[vor(20), 28], [vor(12), 31], [vor(5), 33.4], [vor(1), 41]];
+    await page.evaluate(l => window.TrackHuelle.form({ pe: l.concat([['kaputt', 30], ['2026-12-01', 900], ['2026-12-02', 'x'], 7]) }), pe); await page.waitForTimeout(150);
+    gleich('gespeichert, nur Brauchbares, ganze Schläge', (await gespeichert(page)).T.pe, { [vor(20)]: 28, [vor(12)]: 31, [vor(5)]: 33, [vor(1)]: 41 });
+    const vorher = await page.evaluate(() => localStorage.getItem('takt.v1')); await page.evaluate(l => window.TrackHuelle.form({ pe: l }), pe); await page.waitForTimeout(100); gleich('dasselbe noch einmal: nichts ändert sich', await page.evaluate(() => localStorage.getItem('takt.v1')) === vorher, true);
+    await page.reload(); await page.waitForTimeout(300); await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="fort"]'); await page.waitForTimeout(100);
+    /* Schnitt der letzten drei: (28 + 31 + 33) ÷ 3 = 30,7 und (31 + 33 + 41) ÷ 3 = 35 → +4 */
+    gleich('Fortschritt: 35, +4', await page.$eval('#v-training .f-z[data-v="pe"]', b => b.querySelector('b').textContent.trim()), '35+4');
+    await page.click('#v-training .f-z[data-v="pe"]'); await page.waitForTimeout(200); p.ok('Tipp öffnet das Blatt mit der Kurve', await page.$eval('dialog[open]', d => /Pulserholung/.test(d.innerText) && !!d.querySelector('svg.scrub')));
+    gleich('keine Fehler', x.fehler, []); const s = await gespeichert(page); await x.browser.close();
+    const y = await auf(s, um(13)), d = await docs(y.page); gleich('Server: letzter Wert und Spalte je Tag', [d['track-heute'].koerper.pulserholung, d['track-koerper'].tage.find(z => z[0] === vor(1))[d['track-koerper'].spalten.indexOf('pulserholung_schlaege')]], [{ tag: vor(1), schlaege_in_der_ersten_minute: 41 }, 41]); await y.browser.close();
+  });
+
+  /* 4. Kurze Morgenfrage nach 30 Antworten: ein Tipp, nichts verdeckt; davor, mittags und nach der Antwort nicht */
+  const mg = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [vor(i + 1), { s: 6, e: 6, sc: 80, er: 70 }]));
+  teil('kurz', async () => {
+    const x = await auf(daten(naechte(), { T: { mg: mg(30) } }), um(8, 30)), { page } = x;
+    gleich('Karte mit drei Knöpfen, die Zahlen stehen da', [await page.$$eval('#v-heute .mg-kurz button', l => l.map(b => b.textContent)), await page.$eval('#v-heute .tr-k b', b => b.textContent), !!(await page.$('#mgsheet[open]'))], [['schlapp', 'normal', 'fit'], '75', false]);
+    p.ok('Tippflächen mindestens 44 hoch', await page.$$eval('#v-heute .mg-kurz button', l => l.every(b => b.getBoundingClientRect().height >= 44)));
+    await page.click('#v-heute .mg-kurz button:last-child'); await page.waitForTimeout(150); gleich('gemerkt mit der Erholung dieses Morgens, die Karte ist weg', [(await gespeichert(page)).T.mg[TK], !!(await page.$('#v-heute .mg-kurz'))], [{ g: 3, er: 75 }, false]);
+    await page.click('#toast button'); await page.waitForTimeout(200); gleich('Rückgängig: wieder da', [(await gespeichert(page)).T.mg[TK], !!(await page.$('#v-heute .mg-kurz'))], [undefined, true]); gleich('keine Fehler', x.fehler, []); await x.browser.close();
+    const da = async (d, u) => { const y = await auf(d, u); const r = [!!(await y.page.$('#v-heute .mg-kurz')), !!(await y.page.$('#mgsheet[open]'))]; await y.browser.close(); return r; };
+    gleich('nicht mittags, nicht ausgeschaltet; mit 29 Antworten weiter das Blatt', [await da(daten(naechte(), { T: { mg: mg(30) } }), um(12, 5)), await da(daten(naechte(), { T: { mg: mg(30) }, E: { mga: 0 } }), um(8, 30)), (await da(daten(naechte(), { T: { mg: mg(29) } }), um(8, 30)))[0]], [[false, false], [false, false], false]);
+    /* Ergebnis: ab zehn kurzen Antworten eine eigene Zeile */
+    const viel = mg(30); for (let i = 1; i <= 12; i++) viel[vor(i)] = { g: 1 + i % 3 }; for (let i = 31; i <= 42; i++) viel[vor(i)] = { s: 6, e: 6 };
+    const z = await auf(daten(naechte(60), { T: { mg: viel } }), um(13)); await einstSeite(z.page, 'gewicht'); await z.page.click('[data-h="mgerg"]'); await z.page.waitForTimeout(250); p.ok('Ergebnis: Zeile „kurze Frage“ mit 12 Morgen', /Erholung, kurze Frage\s*Zusammenhang .* 12 Morgen/.test((await text(z.page, '#mg-body')).replace(/\n/g, ' ')), await text(z.page, '#mg-body')); await z.browser.close();
+  });
+
+  /* 5. Jahr: 365 Striche, einer je Tag; blau die Trainingstage, ganz leise vor dem ersten Training und in der Zukunft. Punkte in Wochenleiste und Kalender im Blau des Trainings */
+  teil('jahr', async () => {
+    const x = await auf(daten(naechte(), { K: gym([vor(1), vor(2), vor(9)]) }), um(13)), { page } = x; await bereich(page, 'training'); await page.click('#v-training .subtabs [data-v="kraft"]').catch(() => {});
+    gleich('Punkt der Woche in der Farbe des Trainings', await page.evaluate(() => { const t = document.createElement('i'); t.style.background = 'var(--pf-training)'; document.body.appendChild(t); const s = getComputedStyle(t).backgroundColor; t.remove(); return getComputedStyle(document.querySelector('#v-training .wk u.g')).backgroundColor === s; }), true);
+    await page.click('#v-training [data-t="mode"][data-v="year"]'); await page.waitForTimeout(120);
+    /* 2026: Trainings am 30.11., 7. und 8.12. Frei seit dem ersten: 1.–6.12. und heute = 7; der Rest (365 − 3 − 7 = 355) davor oder noch nicht dran */
+    gleich('3 blau, 7 frei, 355 leise', await page.$eval('#v-training .jt', k => ['path.an', 'path:not([class])', 'path.fern'].map(q => (k.querySelector(q).getAttribute('d').match(/M/g) || []).length)), [3, 7, 355]);
+    gleich('Ansage: Tage, nicht Einheiten', await page.$eval('#v-training .jt', k => k.getAttribute('aria-label')), '3 Tage mit Training in 2026');
+    p.ok('nichts ragt aus dem Kasten', await page.$eval('#v-training .jt', k => { const a = k.getBoundingClientRect(), b = k.querySelector('path.fern').getBoundingClientRect(); return b.left > a.left && b.right < a.right - 8 && b.bottom < a.bottom; })); gleich('keine Fehler', x.fehler, []); await x.browser.close();
+  });
+  await Promise.all([0, 1, 2].map(async () => { while (teile.length) await teile.shift()(); }));
+  await p.ende(null, []);
+});
