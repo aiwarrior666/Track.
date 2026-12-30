@@ -237,7 +237,7 @@ lauf(async () => {
     const ziel = async kp => { const y = await mit(kp); await seite(y.page, 'belastung'); const z = await y.page.$eval('#v-gewicht .bl-hero', e => e.innerText.replace(/\s+/g, ' ')); await y.browser.close(); return z; };
     t = [await ziel(last()), await ziel(last((i, y) => i ? {} : { nv: 38, nf: [38, 'nv', 38], nq: 62 }))];
     { const z = s => { const m = /(\d+)[–-](\d+)/.exec(s); return m && [+m[1], +m[2]]; }, last0 = +(/(\d+)/.exec(t[0]) || [])[1], a = z(t[0]), b = z(t[1]);
-      p.ok('Belastungsziel: gewohnte Nacht, gewohnte Belastung liegt in der Mitte; schlechte Nacht senkt es', a && b && Math.abs((a[0] + a[1]) / 2 - last0) <= 2.5 && b[1] < a[1], t.join(' || ')); }
+      p.ok('Belastungsziel: gewohnte Nacht, gewohnte Belastung liegt in der Mitte; sehr schlechte Nacht: kein Ziel, sondern der Rat (v358)', a && !b && Math.abs((a[0] + a[1]) / 2 - last0) <= 2.5 && /Kein Ziel, heute locker oder Pause/.test(t[1]), t.join(' || ')); }
 
     /* Alter: Tage vor der Uhr zählen nicht als „0 Minuten Training“ */
     x = await mit(naechte(170, (i, y) => i < 42 ? Object.assign(y, { ex: 40 }) : { sc: 6000 })); await seite(x.page, 'alter');

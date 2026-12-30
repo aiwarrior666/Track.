@@ -86,7 +86,7 @@ lauf(async () => {
     /* Seit v335 nennt der Satz Punkte statt Breiten (vorher: ab 2 Breiten): ein Teil zählt halb, 15 · 0,6 ÷ 2 = 4,5 bleibt still, 15 · 0,7 ÷ 2 = 5,25 wird genannt (Grenze 5) */
     const satz = z => p.evaluate(x => window.__ev('erWarum(' + JSON.stringify(x) + ')'), { p: 75, kern: [{ q: { k: 'hrv', n: 'HRV' }, z }, { q: { k: 'nq', n: 'Ruhepuls' }, z: 0 }], wo: 0, at: 0, koerper: 75, fs1: 1, fd: 1, halb: false, ohne: '' });
     const saetze = [await satz(0.6), await satz(0.7), await satz(-0.6), await satz(-0.7)];
-    P.ok('Satz der Erholung: unter 5 Punkten „Alles normal“, darüber beim Namen, in beide Richtungen', JSON.stringify(saetze) === JSON.stringify(['Alles normal', 'HRV besser als normal', 'Alles normal', 'Am meisten kostet die HRV'].map(t => t + ' · bereit für hartes Training')), JSON.stringify(saetze));
+    P.ok('Satz der Erholung: unter 5 Punkten „Alles normal“, darüber beim Namen, in beide Richtungen', JSON.stringify(saetze) === JSON.stringify(['Alles normal', 'Am meisten hilft die HRV', 'Alles normal', 'Am meisten kostet die HRV'].map(t => t + ' · bereit für hartes Training')), JSON.stringify(saetze));
     await o.browser.close(); }
 
   /* 6. Kachel Training auf Heute öffnet die Art, die zuletzt lief */

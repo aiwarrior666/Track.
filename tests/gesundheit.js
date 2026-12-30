@@ -56,7 +56,7 @@ lauf(async () => {
       [['Wach 5 % 20min', 'REM 22 % 1h 35min', 'Kern 53 % 3h 50min', 'Tief 20 % 1h 25min'], false, 4]);
     await page.click('#v-gewicht [data-g="sub"][data-v="erholung"]'); await page.waitForTimeout(80);
     gleich('Kacheln: HRV tief rot, SpO2 im Bereich, Puls hoch rot, Temperatur rot, Atemfrequenz tief grün', await kacheln(page), 'nv:aus no:ok nq:aus nt:aus nr:gut');
-    gleich('Werte: Schnitt der Nacht, Temperatur als Abweichung', await page.$$eval('#v-gewicht .gwk[data-g="kurve"] b', l => l.map(b => b.textContent)), ['38ms', '96,2%', '60/min', '+0,7°C', '12,0/min']);
+    gleich('Werte: Schnitt der Nacht, Temperatur als Abweichung', await page.$$eval('#v-gewicht .gwk[data-g="kurve"] b', l => l.map(b => b.textContent)), ['38ms', '96,2%', '60/min', '+0,6°C', '12,0/min']);   // v358 gegen den Median (18-mal 34,6, 17-mal 34,5): 35,25 − 34,6 = 0,65; bis v357 gegen den Schnitt
     gleich('Erholung: keine Phasen (die stehen beim Schlaf), kein zweiter Kasten mit denselben Werten (Auftrag 19.12.: „das ist doppelt“)', await page.evaluate(() => { const v = document.querySelector('#v-gewicht'); return [!!v.querySelector('.ph-card'), v.querySelectorAll('.er-r').length]; }), [false, 0]);
     gleich('Wortlaut unten in der Kachel', await text(page, '#v-gewicht .gwk[data-g="kurve"][data-v="nv"] .gw-s'), 'unter normal');
     /* Prüfer 19.12., Fund 1: die Kachel Schlaf auf Heute zeigt dieselbe Dauer wie die Seite (REM + Kern + Tief = 6:50, nicht sl 430 = 7:10) */
@@ -84,9 +84,9 @@ lauf(async () => {
     for (let i = 0; i < 40; i++) { const zu = await page.evaluate(() => document.querySelector('#v-gewicht [data-g="next"]').disabled); if (zu) break; await page.click('#v-gewicht [data-g="next"]'); }
     await nwKlick(page, 'nv'); await page.waitForTimeout(120);
     p.ok('Tipp auf HRV öffnet das Blatt', await page.evaluate(() => document.querySelector('#ngsheet').open) && (await text(page, '#ng-title')) === 'HRV');
-    p.ok('ohne App: Hinweis statt Kurve, dazu Schnitt der 30 Nächte', (await text(page, '#ng-body')).includes('kommt aus Health') && (await text(page, '#ng-body')).includes('Ø 30 Nächte'));
+    p.ok('ohne App: Hinweis statt Kurve, dazu Schnitt der 30 Nächte', (await text(page, '#ng-body')).includes('kommt aus Health') && (await text(page, '#ng-body')).includes('dein Normal'));
     gleich('Verlauf der letzten 30 Nächte: Linie, die letzte hervorgehoben und rot', await page.evaluate(() => { const s = document.querySelector('#ng-body .nk'); return [!!s.querySelector('.g-trend'), s.querySelectorAll('.nk-bd').length === 2, s.querySelectorAll('.nk-a').length, !!s.querySelector('.nk-p')]; }), [true, true, 1, true]);
-    p.ok('Bereich als Text', /Dein Bereich \(gestrichelt\): \d+–\d+ ms, aus 30 Nächten\./.test(await text(page, '#ng-body')), await text(page, '#ng-body'));
+    p.ok('Bereich als Text', /Dein Bereich \(gestrichelt\): \d+–\d+ ms, aus 35 Nächten\./.test(await text(page, '#ng-body')), await text(page, '#ng-body'));
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await page.click('#v-gewicht [data-g="sub"][data-v="gewicht"]'); await page.waitForTimeout(80);
     p.ok('Gewicht: der bisherige Inhalt, Umschalter bleibt oben', (await text(page, '#v-gewicht')).includes('80,1') && !(await page.$('#v-gewicht .gwk[data-g="kurve"]')) && !!(await page.$('#v-gewicht .card-head [data-g="sub"]')));
@@ -107,7 +107,7 @@ lauf(async () => {
     await page.evaluate(l => window.TrackHuelle.form({ kp: l }), liste); await page.waitForTimeout(100);
     gleich('Nacht zu sehen: Kurven und Phasen werden gleich geholt (Nachricht nacht mit Tag und Spanne)', await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag))), [{ art: 'nacht', tag: TK, a: kp[TK].na, b: kp[TK].nb }]);
     const g = (await gespeichert(page)).T.kp;
-    gleich('gespeichert mit allen Feldern', g[TK], { sl: 430, na: kp[TK].na, nb: kp[TK].nb, nv: 38, nf: [38, 'nv', 38], nh: 60, no: 96.2, nr: 12, nt: 35.25, pw: 20, pr: 95, pk: 230, pt: 85 });
+    gleich('gespeichert mit allen Feldern', g[TK], { sl: 430, na: kp[TK].na, nb: kp[TK].nb, nv: 38, nf: [38, 'nv', 38], zo: -new Date(kp[TK].nb).getTimezoneOffset(), nh: 60, no: 96.2, nr: 12, nt: 35.25, pw: 20, pr: 95, pk: 230, pt: 85 });   // zo (v358): Zeitzone beim Aufwachen
     p.ok('Unsinn fällt weg', !g['2026-10-01']);
     p.ok('v298: Ein Ruhewert aus der iPhone-App wird nicht übernommen (ihn rechnet nur Track.)', Object.keys(g).every(d => !('nq' in g[d])));
     gleich('Ansicht zeichnet sich neu; Ruhepuls erst, wenn die Messungen der Nacht da sind', await kacheln(page), 'nv:aus no:ok nt:aus nr:gut');
@@ -159,7 +159,7 @@ lauf(async () => {
     gleich('zweites Öffnen: keine neue Nachricht', await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag)).length), 0);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     await nwKlick(page, 'nt'); await page.waitForTimeout(80);
-    gleich('Temperatur: keine Kurve, keine Nachricht, Abweichung zum Schnitt', [await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag)).length), (await text(page, '#ng-body')).includes('zum Schnitt')], [0, true]);
+    gleich('Temperatur: keine Kurve, keine Nachricht, Abweichung zum Schnitt', [await page.evaluate(() => window.__post.filter(o => o.art === 'nacht' && !/^stress/.test(o.tag)).length), (await text(page, '#ng-body')).includes('zum Normal')], [0, true]);
     await page.click('#ng-close'); await page.waitForTimeout(400);
     /* v257: Ablesen in den Phasen wie bei Apple (Phase in ihrer Farbe, Zeit daneben), ohne das Blatt zu öffnen; Tipp auf den Schlaf öffnet „Schlaf“, dahinter „Verlauf“ */
     await seite(page, 'nacht');
@@ -365,7 +365,7 @@ lauf(async () => {
     gleich('Blatt Ruhepuls (Wahl B): Ruhe 52, Ø Nacht 60, Tiefster 50, Höchster 74', await page.$$eval('#ng-body .figs .fig', l => l.map(f => f.innerText.replace(/\s+/g, ' ').replace(/ · \d\d:\d\d/, ''))), ['52/min Ruhe', '60/min Ø Nacht', '50/min Tiefster', '74/min Höchster']);
     gleich('Blatt: zwei Reihen mit je zwei Kacheln, nichts abgeschnitten', await page.$$eval('#ng-body .figs.vier .fig', l => { const r = l.map(f => f.getBoundingClientRect()); return [r.length, r[0].top === r[1].top, r[2].top === r[3].top, r[2].top > r[0].bottom, l.every(f => f.scrollWidth <= f.clientWidth + 1)]; }), [4, true, true, true, true]);
     gleich('Blatt (v299): die gestrichelten Linien sind der Bereich der Ruhewerte (38–44) und liegen unter dem tiefsten Punkt der Kurve (50)', await page.evaluate(() => { const k = document.querySelector('#ng-body > div.nk-card:first-of-type'), l = [...k.querySelectorAll('.nk-bd')].map(x => +x.getAttribute('y1')), pu = [...k.querySelectorAll('.nk-p')].map(c => +c.getAttribute('cy')); return [l.length, l.every(y => y > Math.max(...pu))]; }), [2, true]);
-    p.ok('Blatt: Bereich aus den Ruhewerten der Nächte davor', /Dein Bereich \(gestrichelt\): 38–44 \/min, aus 30 Nächten\./.test(await text(page, '#ng-body')), await text(page, '#ng-body .note:last-child'));
+    p.ok('Blatt: Bereich aus den Ruhewerten der Nächte davor', /Dein Bereich \(gestrichelt\): 38–44 \/min, aus 33 Nächten\./.test(await text(page, '#ng-body')), await text(page, '#ng-body .note:last-child'));
     await page.click('#ng-close'); await page.waitForTimeout(400);
     /* Gegenfall: Auskunft ohne Änderung holt nichts mehr; nur der Ruhepuls des Tages neu: der Ruhewert der Nacht bleibt und gilt nicht als alt */
     const n0 = (await posts()).length;
@@ -437,7 +437,7 @@ lauf(async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), kp = naechte();
     const stueck = src.slice(src.indexOf('const ER = ['), src.indexOf('function erTag('));
     const pk = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-    const zeile = n => src.slice(src.indexOf(n), src.indexOf('\n', src.indexOf(n))), slMin = zeile('const nNick = ') + '\n' + zeile('const slMin = ');   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
+    const zeile = n => src.slice(src.indexOf(n), src.indexOf('\n', src.indexOf(n))), slMin = zeile('const nNick = ') + '\n' + zeile('const slMin = ') + '\n' + zeile('const slOffen = ');   // v291: Schlaf der Erholung = geschlafene Zeit der Nacht
     /* Rechenstück aus dem Script mit einem festen Schlafbedarf (sbBedarf prüfen tests/schlaf.js und tests/nachrechnen.js); in diesen Daten gilt der Richtwert 480 */
     const mk = (kp2, bed = 480) => new Function('T', 'keyOf', 'addDays', 'parseKey', 'schnitt', 'clamp', 'sbBedarf', slMin + '\n' + stueck + '; return { erTeile, erStufe };')(
       { kp: kp2 }, key, (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), pk, a => a.reduce((x, y) => x + y, 0) / a.length, (n, a, b) => Math.min(b, Math.max(a, n)), () => bed);
@@ -447,9 +447,10 @@ lauf(async () => {
     gleich('Stufen (großer Bau 21.12.): optimal ab 90, gut ab 60, mäßig ab 30', [89, 90, 60, 59, 30, 29].map(rech.erStufe), [2, 3, 2, 1, 1, 0]);
     /* v335 (Analyse 23.12. auf sein Wort, sein „passt so“): Erholung = Körper × Schlaf. Körper = 75 + 15 je Schwankung (HRV und Ruhepuls je zur Hälfte), minus schwache Woche, minus Atmung.
        Ersetzt die Prüfungen zu v300/v301 (58 % und Kurve, Trend als Bonus, Schlaf mit Gewicht 15): Diese Regeln gibt es nicht mehr. Erhalten bleibt: robuster Bereich, 14 Nächte, Atmung
-       nur als Abzug. Erfundene Nächte: drei Werte im Wechsel, Median = der mittlere. Eine Schwankung: HRV 1,2533 · 20 · 0,22314 ÷ 30 = 0,18645 (ln), Puls 1,2533 · 20 · 2 ÷ 30 = 1,6711. */
+       nur als Abzug. Erfundene Nächte: drei Werte im Wechsel, Median = der mittlere. Eine Schwankung (v358: aus den 27 nächsten der 30 Nächte, zehnmal 0 und 17-mal der Abstand): HRV 1,52 · 17 · 0,22314 ÷ 27 = 0,21356 (ln),
+       Puls 1,52 · 17 · 2 ÷ 27 = 1,9141, Atmung 1,52 · 17 · 0,5 ÷ 27 = 0,47852. */
     {
-      const HEUTE = '2026-12-09', vor = i => key(new Date(2026, 11, 9 - i)), NZ = [36, 45, 56.25], NQ = [50, 52, 54], NR = [14, 14.5, 15], S1 = 0.186446, Q1 = 1.671067;
+      const HEUTE = '2026-12-09', vor = i => key(new Date(2026, 11, 9 - i)), NZ = [36, 45, 56.25], NQ = [50, 52, 54], NR = [14, 14.5, 15], S1 = 0.213557, Q1 = 1.914074;
       const bau = (n, aend) => { const o = {}; for (let i = n; i >= 0; i--) { const x = i ? { nz: NZ[i % 3], nq: NQ[i % 3], nr: NR[i % 3], sl: 480 } : { nz: 45, nq: 52, nr: 14.5, sl: 480 }; if (aend) aend(i, x); o[vor(i)] = x; } return o; };
       const e = (n, f, bed) => mk(bau(n, f), bed).erTeile(HEUTE), zahl = (n, f, bed) => { const q = e(n, f, bed); return q && q.p != null ? q.p : null; }, tut = f => (i, x) => { if (!i) f(x); };
       gleich('v335, Gegenfall: eine normale Nacht mit vollem Schlaf = 75, vier Zeilen', [zahl(30), e(30).teile.map(t => t.q.n)], [75, ['HRV', 'Ruhepuls', 'Atmung', 'Schlaf']]);
@@ -457,11 +458,17 @@ lauf(async () => {
         [zahl(30, tut(x => { x.nz = 45 * Math.exp(S1); x.nq = 52 - Q1; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(-S1); x.nq = 52 + Q1; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(2 * S1); }))], [90, 60, 90]);
       gleich('v335: Ruhepuls zählt so viel wie die HRV: je zwei Schwankungen schlechter = 60', [zahl(30, tut(x => { x.nq = 52 + 2 * Q1; })), zahl(30, tut(x => { x.nz = 45 * Math.exp(-2 * S1); }))], [60, 60]);
       gleich('v301, robust: zwei sehr schlechte Nächte vor drei Wochen verschieben das Normal nicht', zahl(32, (i, x) => { if (i === 21 || i === 22) { x.nz = 10; x.nq = 70; } }), 75);
-      /* Woche: sechs Nächte mit HRV 36. Schwankung jetzt 1,2533 · 26 · 0,22314 ÷ 36 = 0,20198 → je −1,105, halb −0,552 → −8,3 → 67. Gegenfall: sechs starke Nächte geben nichts dazu */
-      gleich('v335, Woche nur als Warnung: sechs schwache Nächte ziehen 8 ab, sechs starke geben nichts; mit zwei Nächten zählt sie nicht',
-        [zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 36; }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 56.25; }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) { x.nz = 36; if (i > 2) { delete x.nz; delete x.nq; } } })], [67, 75, 75]);
-      /* Atmung: Schwankung 1,2533 · 20 · 0,5 ÷ 30 = 0,41777 */
-      gleich('v335, Atmung: ruhiger und eine Schwankung schneller 0, zwei −2, zehn höchstens −6', [13, 14.5 + 0.41777, 14.5 + 2 * 0.41777, 14.5 + 10 * 0.41777].map(v => zahl(30, tut(x => { x.nr = v; }))), [75, 75, 73, 69]);
+      /* Woche: sechs Nächte mit HRV 36. Schwankung jetzt aus 33 von 36: 1,52 · 23 · 0,22314 ÷ 33 = 0,23639 → je −0,944, halb −0,472 → −7,1 → 68. Gegenfall: sechs starke Nächte geben nichts dazu */
+      gleich('v335, Woche nur als Warnung: sechs schwache Nächte ziehen 7 ab, sechs starke geben nichts; mit zwei Nächten zählt sie nicht',
+        [zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 36; }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.nz = 56.25; }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) { x.nz = 36; if (i > 2) { delete x.nz; delete x.nq; } } })], [68, 75, 75]);
+      /* Atmung (v358: 6 statt 2 Punkte je Schwankung ab der zweiten, höchstens 18): eine Schwankung = 0,47852 */
+      gleich('Atmung: ruhiger und eine Schwankung schneller 0, zwei −6, zehn höchstens −18', [13, 14.5 + 0.47852, 14.5 + 2 * 0.47852, 14.5 + 10 * 0.47852].map(v => zahl(30, tut(x => { x.nr = v; }))), [75, 75, 69, 57]);
+      /* v358, System-Audit (an v357 rot): Von den sechs Nächten davor ist nur eine da, mit 4 Std: 1 − 0,5 ÷ 3 ÷ 2 = 0,91667 → 68,75 → 69 (bis v357 galt sie für die ganze Woche: 56); alle sechs mit 4 Std: 0,75 → 56 */
+      gleich('v358: eine einzelne kurze Nacht gilt nicht für die ganze Woche ohne Uhr; Gegenfall: sechs kurze zählen voll', [zahl(36, (i, x) => { if (i >= 1 && i <= 6) { if (i === 6) x.sl = 240; else for (const k in x) delete x[k]; } }), zahl(36, (i, x) => { if (i >= 1 && i <= 6) x.sl = 240; })], [69, 56]);
+      /* Nickerchen: Tag ohne Nacht, nur 35 min Schlaf aus Health → keine Nacht (bis v357 Nacht mit 35 min: 75 · (1 − 0,92708 ÷ 6 ÷ 2) = 69). Ab 3 Std zählt es: 200 min → 1 − 0,58333 ÷ 12 = 0,95139 → 71 */
+      gleich('v358: ein Nickerchen ohne Nacht ist keine kurze Nacht; ab 3 Std schon', [35, 200].map(m => zahl(30, (i, x) => { if (i === 2) { for (const k in x) delete x[k]; x.sl = m; } })), [75, 71]);
+      /* Fieberwoche: drei Nächte mit Puls 70 verbreitern das Normal nicht: Puls 56 danach zieht so viel ab wie ohne sie (bis v357 weniger) */
+      { const f = krank => zahl(33, (i, x) => { if (krank && i >= 12 && i <= 14) x.nq = 70; if (!i) x.nq = 56; }); p.ok('v358: drei Fiebernächte machen die nächste schlechte Nacht nicht „normal“', Math.abs(f(true) - f(false)) <= 1, f(true) + ' / ' + f(false)); }
       /* Schlaf: 6 von 8 Std = 75 % → 56,25; sechs Nächte davor mit 6 Std: 1 − 0,25 ÷ 2 = 0,875 → 65,6; beides 49,2; 10 Std bringt nichts; 4 Std → 37,5 */
       gleich('v335, Schlaf als Anteil: 6 Std = 56, sechs kurze Nächte davor = 66, beides = 49, 10 Std = 75, 4 Std = 38',
         [zahl(30, tut(x => { x.sl = 360; })), zahl(30, (i, x) => { if (i >= 1 && i <= 6) x.sl = 360; }), zahl(30, (i, x) => { if (i <= 6) x.sl = 360; }), zahl(30, (i, x) => { x.sl = 600; }), zahl(30, tut(x => { x.sl = 240; }))], [56, 66, 49, 75, 38]);
@@ -659,7 +666,7 @@ lauf(async () => {
       gleich('Gegenfall: eine Auskunft ohne Nachfrage (Zurückkommen) zeichnet Training wie bisher neu', await probe(), false);
       await form(page, alle);
       gleich('die Nacht kommt: Gesundheit zeigt sie mit der Erholung, ohne die App zu verlassen', [await text(page, '#v-gewicht .mnav b'), !!(await page.$('#v-gewicht .kp b'))], ['Letzte Nacht', true]);
-      gleich('gespeichert: die Nacht von heute mit ihren Werten', sortiert((await gespeichert(page)).T.kp[TK]), sortiert((({ nq, ...r }) => r)(kp[TK])));   // v298: Den Ruhepuls der Nacht liefert die iPhone-App nicht, ihn rechnet Track. aus den Messungen
+      gleich('gespeichert: die Nacht von heute mit ihren Werten', sortiert((await gespeichert(page)).T.kp[TK]), sortiert((({ nq, ...r }) => Object.assign(r, { zo: -new Date(kp[TK].nb).getTimezoneOffset() }))(kp[TK])));   // zo (v358): Zeitzone beim Aufwachen; v298: Den Ruhepuls der Nacht liefert die iPhone-App nicht, ihn rechnet Track. aus den Messungen
       const n = await fragen(page);
       await vor(page, 200);
       gleich('Nacht da: noch zweimal nachgefragt (die Uhr liefert nach)', (await fragen(page)) - n, 2);

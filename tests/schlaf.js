@@ -65,7 +65,7 @@ lauf(async () => {
     const sub = await o.page.$('#v-gewicht [data-g="sub"][data-v="erholung"]'); if (sub) { await sub.click(); await o.page.waitForTimeout(100); }
     await o.page.click('#v-gewicht .gwk[data-v="nv"]'); await o.page.waitForTimeout(250);
     const t = await text(o.page, '#ng-body');
-    gleich('Blatt HRV: Schnitt aus 20 Nächten heißt „Ø 20 Nächte“', [/Ø 20 Nächte/.test(t), /Ø 30 Nächte/.test(t), o.fehler], [true, false, []]);
+    gleich('Blatt HRV: der Vergleich heißt „dein Normal“ und nennt 20 Nächte (v358; bis v357 „Ø 20 Nächte“)', [/dein Normal/.test(t), /aus 20 Nächten/.test(t), /Ø \d+ Nächte/.test(t), o.fehler], [true, true, false, []]);
     await o.browser.close();
     const kp = gut(60, 60.2); o = await seite(kp);
     gleich('Herzfrequenzabfall −0,3 % steht als „0 %“ da', [await kachel(o.page, 'hfa'), o.fehler], ['0%', []]);
@@ -160,6 +160,7 @@ lauf(async () => {
   }
   /* 4. Schlafbedarf (v335; sein Einwand 23.12.: „wenn ich 30 Tage 6 Std schlafe, aber Mangel habe, ist das ja nicht mein echter Schlafbedarf“): 8 Std für alle, angepasst nur aus
         ausgeruhten freien Nächten: Aufwachen Sa oder So, und in den vier Nächten davor (ab drei) fehlten im Schnitt höchstens 30 min zu 8 Std; ab sechs solchen Nächten ihr Median.
+        Seit v358 ohne diese Kante (System-Audit): Jede freie Nacht zählt so weit, wie er davor ausgeruht war, der Richtwert wie zehn Nächte.
         Bis v334 der Schnitt der Woche (5 × Werktag + 2 × frei) ÷ 7 samt Nächten mit Wecker. */
   {
     const woche = (ab, w = 390, f = 540, n = 20) => { const kp = {}; for (let i = n; i >= 0; i--) { const t = new Date(2026, 11, 9 - i); if (key(t) < ab) continue; const frei = [0, 6].indexOf(t.getDay()) >= 0, m = frei ? f : w, a = new Date(2026, 11, 8 - i, 23, 0).getTime();
@@ -171,14 +172,14 @@ lauf(async () => {
       /* Durchgang 20.12.: Die große Zahl stand ohne Luft auf der Karte (0 px); jetzt 12 wie in allen anderen Ebenen des Blatts (Regel v287, `.sl-hero + .card`) */
       r.push(await page.$eval('#sl-body > .hero', h => Math.round(h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom))); await browser.close(); return r; };
     /* Werktags 6:30, am Wochenende 9:00 nachgeholt: kein Bedarf ablesbar → 8:00 (bis v334 7:13). Bilanz 5 · (390 − 480) + 2 · 60 = −330 = −5:30; heute 480 + 60 */
-    gleich('Werktags zu kurz, am Wochenende nachgeholt: Bedarf bleibt 8:00, Bilanz −5:30, heute 9:00; im Blatt 12 Luft unter der großen Zahl', await zeig('2026-11-01'), ['−5:30Std', '9:00Std', '8:00 Richtwert für Erwachsene', 0, 12]);
+    gleich('Werktags zu kurz, am Wochenende nachgeholt: Bedarf bleibt 8:00, Bilanz −5:30, heute 9:00; im Blatt 12 Luft unter der großen Zahl', await zeig('2026-11-01'), ['−5:30Std', '9:00Std', '8:00 Richtwert für dein Alter', 0, 12]);
     /* Sein Beispiel: 30 Nächte mit 6:00 → 8:00 (bis v334 7:00). Bilanz 7 · −120 = −14:00 */
-    gleich('30 Nächte mit 6 Std: der Mangel wird nie zum Bedarf (8:00), Bilanz −14:00', await zeig('2026-11-01', 360, 360, 30), ['−14:00Std', '9:00Std', '8:00 Richtwert für Erwachsene', 0, 12]);
-    /* Ausgeruht: 27 Nächte ab 13.11., werktags 465, frei 495. Es zählen 21., 22., 28., 29.11., 5., 6.12. (der 14. und 15.11. haben keine drei Nächte davor) = sechs → 495 = 8:15.
-       Bilanz 5 · (465 − 495) + 0 = −150 = −2:30; heute 495 + 37,5 → 533 = 8:53. Bis v334 (5 · 465 + 2 · 495) ÷ 7 = 7:54 */
-    gleich('Ausgeruhte freie Nächte bestimmen den Bedarf: 8:15 ab sechs solchen Nächten', await zeig('2026-11-01', 465, 495, 26), ['−2:30Std', '8:53Std', '8:15 aus deinen ausgeruhten freien Nächten', 0, 12]);
-    /* Gegenfall: dieselben Nächte erst ab 20.11.: vier zählen → Richtwert. Bilanz 5 · −15 + 2 · 15 = −45; heute 480 + 11,25 → 491 = 8:11 */
-    gleich('Gegenfall: erst vier solche Nächte → Richtwert 8:00', await zeig('2026-11-20', 465, 495, 26), ['−0:45Std', '8:11Std', '8:00 Richtwert für Erwachsene', 0, 12]);
+    gleich('30 Nächte mit 6 Std: der Mangel wird nie zum Bedarf (8:00), Bilanz −14:00', await zeig('2026-11-01', 360, 360, 30), ['−14:00Std', '9:00Std', '8:00 Richtwert für dein Alter', 0, 12]);
+    /* Fast ausgeruht: 27 Nächte ab 13.11., werktags 465, frei 495. Es zählen 21., 22., 28., 29.11., 5., 6.12.: Sa g = (465 − 420) ÷ 60 = 0,75, So (3 · 465 + 480) ÷ 4 = 468,75 → 0,8125; n = 4,6875 →
+       480 + 15 · 4,6875 ÷ 14,6875 = 484,8 → 485. Bilanz 5 · −20 + 2 · 10 = −80 = −1:20; heute 485 + 20 = 505 = 8:25 */
+    gleich('Ausgeruhte freie Nächte ziehen den Bedarf langsam zu sich: 8:05 nach sechs mit 8:15', await zeig('2026-11-01', 465, 495, 26), ['−1:20Std', '8:25Std', '8:05 Richtwert, an deine freien Nächte angepasst', 0, 12]);
+    /* Dieselben Nächte erst ab 20.11.: vier zählen, n = 3,125 → 483,6 → 485: kein Sprung zwischen fünf und sechs Nächten mehr */
+    gleich('… nach vier solchen Nächten fast dasselbe, kein Sprung', await zeig('2026-11-20', 465, 495, 26), ['−1:20Std', '8:25Std', '8:05 Richtwert, an deine freien Nächte angepasst', 0, 12]);
 
     /* 4b. Seine Wahl 2A (20.12.): Bedarf selbst festlegen über die Zeile „Dein Bedarf“ im Blatt (E.slb in Minuten, 6–10 Std in Schritten von 15 min; fehlt = aus den Nächten).
            Dieselben Nächte (Richtwert 8:00). Festgelegt 7:30: Bilanz 5 · (390 − 450) + 2 · 60 = −180 = −3:00, Bedarf heute 450 + 180 ÷ 4 = 495 = 8:15.
@@ -191,7 +192,7 @@ lauf(async () => {
         return pg.$eval('#sl-body .sl-bz', z => z.querySelector('b').textContent + ' ' + z.querySelector('small').textContent); };
       const zu = pg => pg.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
       await nacht(page);
-      gleich('vorher: Richtwert', await blatt(page), '8:00 Richtwert für Erwachsene');
+      gleich('vorher: Richtwert', await blatt(page), '8:00 Richtwert für dein Alter');
       p.ok('die Zeile „Dein Bedarf“ ist ein Knopf und mindestens 44 hoch', await page.$eval('#sl-body .sl-bz', z => z.tagName === 'BUTTON' && z.getBoundingClientRect().height >= 44).catch(() => false));
       await page.click('#sl-body [data-slb]').catch(() => {}); await page.waitForTimeout(250);
       gleich('Tipp öffnet „Zahl wählen“: zuerst „Aus deinen Nächten“ (gewählt), dann 6:00 bis 10:00 in Schritten von 15 min',

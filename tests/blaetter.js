@@ -84,7 +84,7 @@ lauf(async () => {
     const h = await page.evaluate(B => { const f = eval(B); return [...document.querySelectorAll('#v-heute .tr-k')].map(b => [b.dataset.v, f(b), b.innerText]); }, '(' + KAPPEN + ')');
     p.ok('Heute: Erholung, Schlaf, Belastung in dieser Folge, Balken und Kappe so hoch wie die Zahl, Farbe nach der Stufe, ohne Prozent', h.map(q => q[0]).join() === 'erholung,schlaf,belastung' && h.every(q => pruef(q[1], q[0])) && !h.some(q => /%/.test(q[2])), JSON.stringify(h));
     const bel = h.find(q => q[0] === 'belastung');
-    p.ok('… das Ziel der Belastung steht als Satz darunter, kein Band und keine Linie im Bild', !!bel && /Ziel \d+–\d+/.test(bel[2]), JSON.stringify(bel));
+    p.ok('… darunter steht ein Wort (v358: Ziel nur, wenn trainiert ist oder der Plan heute etwas vorhat), kein Band und keine Linie im Bild', !!bel && /(Ziel \d+–\d+|kein Training|trainiert|viel Bewegung)$/.test(bel[2].trim()), JSON.stringify(bel));
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs button[data-v="erholung"]'); await kurz(page, 300);
     const seite = B => page.evaluate(B => { const s = document.querySelector('#v-gewicht .er-kopf'); return s && s.querySelector('.kp') ? eval(B)(s) : null; }, '(' + B + ')');
     const alle = [], erh = await seite(KAPPEN);
