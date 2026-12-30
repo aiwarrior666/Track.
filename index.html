@@ -1895,6 +1895,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .vk .gw-raster{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:24px} .vk .gwk{gap:4px;padding:0;border-radius:0;background:none;box-shadow:none} .vk .gwk b{font-size:var(--t-blatt);line-height:1.2;letter-spacing:-.055em} .vk .gwk b small{letter-spacing:0} .vk .nw-n{font-size:var(--t-neben)} .vk .gwk .nw-b{margin:12px 0 4px}
 .vk .gwk.aus b{color:var(--danger)} .vk .gwk.aus b small{color:var(--muted)} .vk .gwk.aus .nw-b i{opacity:.45}
 .vk .gwk:has(.nw-b em)>.gw-s{display:none} .vk .gwk>.nw-b.ohne{display:none} .vk .gwk>.gw-s{margin-top:4px;font-size:var(--t-etikett);font-weight:500;white-space:nowrap}   /* das Wort nur, wo keine Linie ist: Schlafscore, Bedarf, noch zu wenig Nächte */
+.vk .gwk>.bb-x{width:18px;height:18px;left:auto;right:-8px;top:-4px}   /* rechts vom Namen, links läge es darauf */
 .vw.zwei .gw-raster{gap:12px} .vw.zwei>.bb-x{display:none}   /* „–“ trägt jede der zwei Kacheln selbst; das der Hülle läge genau darauf */
 /* Kästen ohne Rand und Kacheln ohne Leuchtpunkt (seine Wahl B, 30.12.): eine Ebene heller genügt */
 :is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr-h,.tr-k,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk){--rand:0 0 0 0 transparent;--rand-a:0 0 0 0 transparent} .gwk .nw-n::before{display:none}
@@ -2277,7 +2278,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v358</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v359</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -10145,7 +10146,7 @@ function hRat(tk, e) {
 const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
 const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh') >= 0);
 /* Wochenziel (30.12., sein „alles einbauen“): Minuten dieser Woche gegen die zwei Nullpunkte von StrideAge (150 Ausdauer, 40 Kraft), gerechnet wie dort (alWerte): Ausdauer = Trainingsminuten der Uhr ohne die des
-   Krafttrainings. Ohne Trainingsminuten in den letzten 14 Tagen (keine Uhr) fehlt die Zeile. → [[Name, Minuten, Ziel]] */
+   Krafttrainings. Ohne Trainingsminuten in den letzten 14 Tagen (keine Uhr) fehlt die Zeile Ausdauer, die Kachel zeigt dann wieder die Punkte. → [[Name, Minuten, Ziel]] */
 function wzWoche(tk) {
   const tage = [], ziel = k => AL_TEILE.find(q => q.k === k).nul(), gym = istAn('kraft'), kp = d => T.kp[d] || {}; for (let d = keyOf(monOf(parseKey(tk))); d <= tk; d = keyOf(addDays(parseKey(d), 1))) tage.push(d);
   let uhr = false; if (istAn('gewicht')) for (let i = 0; i < 14; i++) if (kp(keyOf(addDays(parseKey(tk), -i))).ex > 0) uhr = true;
@@ -10185,7 +10186,7 @@ function hKacheln() {
       const lg = istAn('kraft') ? Object.keys(K.log || {}).filter(d => d <= tk && kDay(d).length).sort().pop() || '' : '', lr = istAn('cardio') ? tRuns().filter(r => r.d <= tk).map(r => r.d).sort().pop() || '' : '';
       const ts = !istAn('cardio') ? 'kraft' : !istAn('kraft') ? 'cardio' : lg && lg >= lr ? 'kraft' : 'cardio';
       const pkt = '<span class="hk-woche">' + woche.map(d => '<i class="' + (d > tk ? 'zuk' : sportAm(d) ? 'an' : '') + (d === tk ? ' heute' : '') + '"></i>').join('') + '</span>';
-      const wz = wzWoche(tk);   // ohne Uhr und ohne Gym wie bisher: je Tag ein Punkt
+      const wz = (l => l.length && l[0][0] === 'Ausdauer' ? l : [])(wzWoche(tk));   // ohne Trainingsminuten der Uhr wie bisher: Einheiten, Kilometer und je Tag ein Punkt
       l.push({ k: 'training', n: 'Training', v: String(gym + runs.length), u: gym + runs.length === 1 ? 'Einheit' : 'Einheiten', wz: wz.length, s: wz.length ? '' : [gym ? gym + ' × Gym' : '', km ? kg(km, 1) + ' km' : ''].filter(Boolean).join(' · ') || 'diese Woche noch nichts', al: wz.map(q => q[0] + ' ' + q[1] + ' von ' + q[2] + ' Minuten').join(', '), c: '', g: wz.length ? wzHTML(wz) : pkt, go: 'data-h="go" data-v="training" data-ts="' + ts + '"' });
     }
   }
