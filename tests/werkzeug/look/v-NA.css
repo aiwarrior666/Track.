@@ -1,0 +1,12 @@
+.vk>.vk-k{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)} .vk-k>b{font:600 15px/1.2 var(--display);color:var(--ink)} .st-kl>.vk-k{display:flex;justify-content:space-between;align-items:baseline} .blk>.vk+.gw-raster,.vw>.gw-raster{margin-top:12px} 
+/* A Ruhig: keine Ränder, keine Leuchtpunkte, Überschrift im Kasten, Werte als Zahlen */
+:root{--rand:0 0 0 0 transparent;--rand-a:0 0 0 0 transparent}
+.nw-n::before{display:none!important}
+.vk{display:grid;gap:18px;padding:16px}
+.vk .vk-g{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:20px 8px}
+.vk-z{display:grid;gap:3px} .vk-z>b{font:400 22px/1.15 var(--mono);letter-spacing:-.05em;white-space:nowrap} .vk-z small{font:400 12px var(--body);color:var(--muted);margin-left:4px;letter-spacing:0} .vk-z>i{font:400 13px var(--body);color:var(--muted)}
+.vk-z.aus>b{color:var(--danger)}
+.st-card .st-kl{gap:10px} .st-mini{margin-top:0} .st-card{padding-top:16px!important}
+.nk{display:grid;padding:16px} .nk>.vk-k{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)} .nk>.vk-k>b{font:600 15px/1.2 var(--display);color:var(--ink)} .nk .nk-aus{color:var(--danger)}
+.nk-zahl{gap:18px} .nk-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px} .nk-z{display:grid;gap:3px} .nk-z>b{font:400 20px/1.15 var(--mono);letter-spacing:-.05em;white-space:nowrap} .nk-z small{font:400 12px var(--body);color:var(--muted);margin-left:4px;letter-spacing:0} .nk-z>i{font:400 12px/1.25 var(--body);color:var(--muted)} .nk-z.aus>b{color:var(--danger)}
+.nk-zeile{gap:0;padding-bottom:6px} .nk-zeile>.vk-k{margin-bottom:6px} .nk-r{display:grid;grid-template-columns:124px minmax(0,1fr) 84px;gap:12px;align-items:center;height:44px} .nk-r>i{font:400 13px/1.2 var(--body);color:var(--muted);grid-column:1} .nk-r>.nw-b{grid-column:2;grid-row:1;width:100%;margin:0} .nk-r>em{grid-column:2;font:400 12px var(--body);color:var(--muted);text-align:center;white-space:nowrap} .nk-r>b{grid-column:3;grid-row:1;font:400 16px/1 var(--mono);letter-spacing:-.04em;text-align:right;white-space:nowrap} .nk-r>b small{font:400 12px var(--body);color:var(--muted);margin-left:4px;letter-spacing:0} .nk-r.aus>b{color:var(--danger)}

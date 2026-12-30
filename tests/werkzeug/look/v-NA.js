@@ -1,0 +1,8 @@
+/* Werte der Nacht in einem Kasten, aus den Kacheln der offenen Seite gelesen: zahl (wie A) oder zeile (wie B) */
+window.NK_=(form)=>{const v=document.querySelector('#v-gewicht');if(!v||v.hidden)return;const r=[...v.querySelectorAll('.gw-raster')].pop();if(!r)return;const w=[...r.querySelectorAll('.gwk:not(.sb-breit)')];if(!w.length)return;
+ const l=w.map(e=>{const b=e.querySelector('b'),u=b.querySelector('small'),s=e.querySelector('.gw-s'),nb=e.querySelector('.nw-b');return{n:e.querySelector('.nw-n').textContent,v:[...b.childNodes].filter(q=>q!==u).map(q=>q.textContent).join('').trim(),u:u?u.textContent:'',b:nb&&!nb.classList.contains('ohne')?nb.outerHTML:'',s:s?s.textContent:'',sc:s?s.className:'',c:/\baus\b/.test(e.className)?'aus':/\bgut\b/.test(e.className)?'gut':'',p:e.getAttribute('style')}});
+ const aus=l.filter(q=>q.c==='aus').length,k=document.createElement('div');k.className='card nk nk-'+form;const wort=aus?aus+' auffällig':'alle normal',sag=q=>q.s&&!/^normal$/.test(q.s)?q.s:'';
+ const kopf=`<span class="vk-k"><b>Werte der Nacht</b><span class="${aus?'nk-aus':''}">${wort}</span></span>`;
+ k.innerHTML=kopf+(form==='zahl'?`<span class="nk-g">${l.map(q=>`<span class="nk-z ${q.c}"><b>${q.v}<small>${q.u}</small></b><i>${q.n}</i></span>`).join('')}</span>`:l.map(q=>`<span class="nk-r ${q.c}" style="${q.p}"><i>${q.n}</i>${q.b||`<em>${sag(q)}</em>`}<b>${q.v}<small>${q.u}</small></b></span>`).join(''));
+ const h=v.querySelectorAll('h2.sec'),hh=[...h].find(x=>/Werte der Nacht/.test(x.textContent));if(hh)hh.remove();const sb=r.querySelector('.sb-breit');w.forEach(e=>e.remove());(r.parentElement).insertBefore(k,r.nextSibling);if(sb)k.style.marginTop='12px'};
+NK_('zahl');
