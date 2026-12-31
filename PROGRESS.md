@@ -3,7 +3,7 @@
 Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur, wenn es darum geht). Älteres: `ARCHIV.md`. Unter „Aktueller Stand“ die letzten fünf Versionen mit je ein bis zwei Sätzen; Einzelheiten (geänderte Sollwerte mit Grund) gleich ins Archiv. Was erledigt oder am iPhone gesehen ist, fällt weg.
 
 ## Aktueller Stand
-- **v359 (gebaut, NICHT veröffentlicht, wartet auf sein „bauen“):** Zweig `claude/nifty-lamport-bc197m`. Neuer Look (Erholung führt auf Heute, Werte je in einem Kasten) und sechs neue Teile (Wochenziel, Was dir guttut, kurze Morgenfrage, Jahr als Striche, Pulserholung, Kalenderpunkte blau). Alterungsrate im ersten Jahr: seine Wahl C. Fehlt noch: `alle.js`, Grenztage, seine Wahl zum Glas. Beim Übernehmen stößt diese Datei zusammen: die Fassung von `main` behalten, nur Neues aus dem Zweig ergänzen.
+- **v359 (31.12., auf sein „Bau 1“; wird gerade geprüft, noch nicht auf `main`):** neuer Look: Erholung führt auf Heute, Werte je in einem Kasten, Kästen aus Glas über einem weichen grauen Licht (`DESIGN.md`, „Glas“). Neu: Kreatin im Gym festhalten, Wochenziel, Was dir guttut, kurze Morgenfrage, Jahr als Striche, Kalenderpunkte blau, Alterungsrate im ersten Jahr nach seiner Wahl C; Pulserholung erst nach dem Bau am Mac.
 - **v358 (30.12., veröffentlicht):** Funde des System-Audits (`AUDIT-V357.md`; Regeln `PLAN-BELASTUNG.md`, „Stand v358“): Belastung ohne Kante, Ziel „so viel wie sonst, nie mehr“, keins an Ruhetagen, ein Rat überall, Schlafbedarf gleitend.
 - **v357 (29.12.):** eigenes Aussehen: Kappen statt Bögen, Stress als Zahl mit Kurve, Schlafphasen in den Farben von Apple Health, „StrideAge“ mit Verlauf, neu jeden Sonntag 12 Uhr. Regeln: `DESIGN.md`.
 - **v355, v356 (29.12.):** Wochen im Gym-Plan („Neue Woche starten“, „Frühere Wochen“), Funde des Prüfers behoben. `BEREICHE.md`, „Wochen im Plan“.
@@ -12,7 +12,6 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Umgebung in der Cloud: `node tests/live.js` geht nicht (Pages-Adresse gesperrt); Ersatz: der Lauf „pages build and deployment“ bei GitHub.
 
 ## Offen: seine Entscheidung oder Antwort
-- **Glas für v359** (Grau ist gewählt, offen ist der Grund, vierte Runde): 1 weiches Licht von oben, nach unten fast schwarz (Empfehlung), 2 einfarbig, 3 sanfter Verlauf. Bilder auf dem Zweig, `tests/werkzeug/look/glas/`. Danach sein „bauen“.
 - **Fragen am Morgen und Abend:** Stand 30.12. sind 3 von 30 beantwortet. Erst mit 30 lassen sich Schlafscore, Erholung, Grenzen des Rats und Gewicht der HRV im Stress prüfen (`PLAN-BELASTUNG.md`). Bis dahin bleibt der Schlafscore wie in v352 (sein Wort 26.12.).
 - **Installation:** Mit kostenloser Apple-ID läuft die App 7 Tage, also wohl bis etwa 5.1. Danach erneut am Mac `bash ~/Claude/GitHub/Track./ios/mac.sh`, weil SideStore seit 21.12. nicht installiert. Empfehlung: Apple-Entwicklerkonto (99 € im Jahr). Seine Antwort steht aus.
 - **Brust** im Generator immer mindestens 6 Sätze? Empfehlung ja (`PLAN-TRAINING.md`, „Aufteilung selbst wählen“).
@@ -22,7 +21,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Nur er kann löschen: sein Konto bei Codemagic und den Schlüssel dazu in der Umgebung „Meine-App“ (beides unbenutzt).
 
 ## Nächste Schritte
-- Nächste Sitzung: frischer Prüf-Agent über v358 (und v359, falls es übernommen wird).
+- Kreatin (v359): Er schrieb „kreativ“, gelesen als Kreatin (er will es ab etwa Februar nehmen). Widerspricht er: Zeile und Blatt umbenennen. Vorschlag offen: Zeiträume als Leiste unter den Kurven von Gewicht und Übungen.
 - Ende Januar: Wie oft kürzt er die Wochen des Trainingsplans? (`PLAN-TRAINING.md`, „Offen“)
 - Nicht wieder vorschlagen (seine Wahl 22.12.): Vitalwerte, „mäßig erholt“, Farben der Schlafphasen und Seite eines Laufs anders. Design-Check Runde 3 nur auf sein Wort (Liste im Gedächtnis, `projects/track/spaeter.md`).
 
@@ -33,11 +32,11 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
 Was er davon zeigt oder sagt, hier streichen. Ältere Punkte (v284 bis v353) liegen im Archiv: Er benutzt diese Teile seit Tagen, ohne etwas zu melden.
-1. **Heute:** Sind die drei Kappen und die Stress-Karte mit Kurve gut lesbar? An einem Tag ohne Training steht „Ruhetag“ oder „kein Training“ statt eines Ziels. Ein Bildschirmfoto.
-2. **Schlaf:** Ist „Tief“ auf Schwarz dunkel, aber noch zu sehen? Ein Bildschirmfoto.
+1. **Heute (v359):** Wirkt das Glas auch am echten Bildschirm? Zeigt der Verlauf oben feine Streifen, ruckelt es beim Scrollen, ist die graue Schrift gut lesbar? Steht seine Anordnung noch? Ein Bildschirmfoto oben, eins gescrollt. (Streifen: Ersatz einfarbig `#161619`.)
+2. **Schlaf, Erholung:** Werte der Nacht in einem Kasten, Tipp auf einen Wert öffnet das Blatt; ist „Tief“ noch zu sehen? Ein Bildschirmfoto.
 3. **StrideAge:** Am Sonntag nach 12 Uhr eine neue Zahl? Läuft die Linie in die Zukunft?
 4. **Belastung:** Wirkt die Zahl nach Gym, Lauf und Ruhetag richtig? Zählt Radfahren ohne Start an der Uhr im grünen Ring mit?
-5. **Gym:** Stimmen „Frühere Wochen“ mit seinen Trainings überein? „Neue Woche starten“, dann „Rückgängig“.
+5. **Gym:** Kreatin einmal an und wieder aus (hinterlässt nichts), Datum am Rad ändern: bleibt das Feld offen? Jahr mit einem Strich je Tag. Stimmen „Frühere Wochen“ mit seinen Trainings überein?
 6. **Stress:** An zwei Tagen je ein Bild von der Vergleichs-App und von Stride. zur selben Zeit.
 7. **App 4.6:** Neues Symbol da, Wechsel auf das helle geht (Einstellungen → Darstellung)? Karte eines Laufs mit Strecke? Gewicht eintragen und löschen: verschwindet es auch in Health?
 
