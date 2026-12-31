@@ -10210,7 +10210,7 @@ function kpHTML(k, tag, p, leer) {
   return '<span class="kp"><b>' + (p == null ? leer || '–' : p) + '</b><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + g + '</svg></span>';
 }
 /* Kreis (v360, seine Wahl B 31.12.: „fand es vorher viel besser mit den kreisen, brauchen andere lösung“): der Tag auf Heute als geschlossener Kreis, der mit dem Wert wächst; bei 100 füllt er den Rand. Die Zahl steht frei
-   daneben, nie darin; er öffnet und füllt sich nicht (DESIGN.md, „Eigenständig“). Ohne Wert nur der leere Rand, bei 0 ein Punkt; sonst ist der Durchmesser samt Strich genau die Zahl in Prozent des Rands. Die Woche steht auf den Seiten (kpHTML). st Strich in Einheiten der Zeichnung, am Bildschirm rund 3 px; der Ausschnitt 2 2 96 96 lässt den Rand bündig mit dem Innenrand des Kastens enden */
+   daneben, nie darin; er öffnet und füllt sich nicht (DESIGN.md, „Eigenständig“). Ohne Wert nur der leere Rand, bei 0 ein Punkt (so groß wie klein die 6, groß die 4); darüber ist der Durchmesser samt Strich genau die Zahl in Prozent des Rands. Die Woche steht auf den Seiten (kpHTML). st Strich in Einheiten der Zeichnung, am Bildschirm rund 3 px; der Ausschnitt 2 2 96 96 lässt den Rand bündig mit dem Innenrand des Kastens enden */
 function kreisHTML(k, p, leer, gross) {
   const s = p == null ? 0 : bewStufe(p), st = gross ? 2.6 : 4.8, R = 47.4, r = Math.max(gross ? 2 : 3.2, clamp(p || 0, 0, 100) / 100 * R), sw = Math.min(st, r), stil = ' style="' + (k === 'belastung' ? '--kc:var(--pf-belastung)' : s === 3 ? '--kc:url(#ks-sig);--ks:var(--sig-2)' : '--kc:' + BEW_F[s]) + '"';
   return '<span class="kp"><b>' + (p == null ? leer || '–' : p) + '</b><svg class="ks" viewBox="2 2 96 96" aria-hidden="true"><circle class="ks-r" cx="50" cy="50" r="' + R + '" stroke-width="' + (gross ? 0.9 : 1.7) + '"/>' +
@@ -10236,7 +10236,7 @@ function hTrio(tk, e, bq, rat) {   // rat: die Karte „Bereit für …“ (hRat
   /* Vor 5 Uhr gehören Schlaf und Erholung noch zur letzten Nacht, die Belastung zu heute */
   const ord = ['erholung', 'schlaf', 'belastung'], tagS = letzte && (letzte === tk || nachts) ? letzte : tk;
   const held = l.some(q => q.k === 'erholung'), z = l.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)).map((q, i) => '<button type="button" class="tr-k" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' von 100' + (q.s ? ', ' + q.s : '')) + '">' + kreisHTML(q.k, q.leer ? null : q.p, q.leer, held && !i) +
-    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>');
+    '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : held && !i ? '' : '<span class="tr-s">&nbsp;</span>') + '</button>');   // klein: Die Zeile des Worts bleibt auch leer stehen, sonst rutscht der Kreis an den Rand und die Kachel wächst nach der Antwort (Prüfer 31.12.)
   const drin = held && ((E.lay && E.lay.heute) || { h: [] }).h.indexOf('div-tr') < 0;   // den ganzen Kasten ausgeblendet: „Training heute“ steht für sich (Prüfer 31.12.: sonst verschwände es mit)
   return '<div class="tr">' + (held ? '<div class="tr-h">' + z.shift() + (drin ? rat || '' : '') + '</div>' : '') + z.join('') + '</div>' + (drin ? '' : rat || '');
 }
@@ -10256,7 +10256,7 @@ function hRat(tk, e) {
 const ovSetze = l => { const n = l.slice(); setE({ ovReihe: ovFolge().map(q => l.indexOf(q[0]) >= 0 ? n.shift() : q[0]) }); };
 const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh') >= 0);
 /* Wochenziel (30.12., sein „alles einbauen“): Minuten dieser Woche gegen die zwei Nullpunkte von StrideAge (150 Ausdauer, 40 Kraft), gerechnet wie dort (alWerte): Ausdauer = Trainingsminuten der Uhr ohne die des
-   Krafttrainings. Ohne Trainingsminuten in den letzten 14 Tagen (keine Uhr) fehlt die Zeile Ausdauer, die Kachel zeigt dann wieder die Punkte. → [[Name, Minuten, Ziel]] */
+   Krafttrainings, nie weniger als die Läufe des Tages (alAusdauer). Ohne Trainingsminuten in den letzten 14 Tagen (keine Uhr) fehlt die Zeile Ausdauer, die Kachel zeigt dann wieder die Punkte. → [[Name, Minuten, Ziel]] */
 function wzWoche(tk) {
   const tage = [], ziel = k => AL_TEILE.find(q => q.k === k).nul(), gym = istAn('kraft'), kp = d => T.kp[d] || {}; for (let d = keyOf(monOf(parseKey(tk))); d <= tk; d = keyOf(addDays(parseKey(d), 1))) tage.push(d);
   let uhr = false; if (istAn('gewicht')) for (let i = 0; i < 14; i++) if (kp(keyOf(addDays(parseKey(tk), -i))).ex > 0) uhr = true;
@@ -14365,7 +14365,7 @@ function alWerte(t, rueck) {   // rueck: für den Verlauf
   const uhr = tage.filter(d => { const y = T.kp[d]; return y && y.sc > 0 && (y.rp || y.ht || y.na || y.hh || y.ex); });
   setz('rp', mit('rp')); setz('sc', uhr.length >= 14 ? uhr.map(d => T.kp[d].sc) : mit('sc')); 
   /* Ausdauer (v353): Der Ring zählt das Gym mit (an allen seinen Gym-Tagen mindestens so viel wie die Einheit dauerte), die 150 Minuten gelten aber für Ausdauer. Also je Tag ohne die Minuten, die beim Krafttraining zählen (alAusdauer) */
-  if (uhr.length >= 14) o.ex = schnitt(uhr.map(alAusdauer)) * 7;   // Tage mit Uhr, ohne Minuten 0
+  if (uhr.length >= 14) o.ex = schnitt(tage.filter(d => uhr.indexOf(d) >= 0 || (istAn('cardio') && alLauf(d) > 0)).map(alAusdauer)) * 7;   // Tage mit Uhr (ohne Minuten 0), dazu Tage ohne Uhr, an denen er lief
   /* Kraft: ab der ersten Einheit der Schnitt je Woche, am Anfang auf mindestens 14 Tage verteilt. Bis dahin 0 Minuten (nie), sonst stünde, wer wenig trainiert, schlechter da als jemand, der es nie tut
      (Prüfer 24.12.). Im Verlauf ist die Zeit vor der ersten Einheit unbekannt, sonst sähe das erste Eintragen aus wie ein Sprung. Ist Gym ausgeschaltet, zählt der Teil nicht */
   if (istAn('kraft')) { const gym = alGymTage(); if (gym.length && gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / Math.max(14, ab.length); } else if (!rueck || !gym.length) { o.kr = 0; o.nie = true; } }
