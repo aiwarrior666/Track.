@@ -49,7 +49,7 @@ lauf(async () => {
   await bereich(p, 'heute'); await p.waitForTimeout(300); await p.evaluate(TAFEL);
   const st = await p.evaluate(() => { const c = (q, ps) => getComputedStyle(document.querySelector(q), ps), r = getComputedStyle(document.documentElement), v = n => r.getPropertyValue(n).trim();
     const probe = document.createElement('div'); document.body.appendChild(probe); const sh = n => { probe.style.boxShadow = 'var(' + n + ')'; return getComputedStyle(probe).boxShadow; };
-    const erg = { karte: [c('#g-card').backgroundColor, c('#g-card').boxShadow === sh('--rand'), c('#g-card', '::before').content],
+    const erg = { karte: [c('#g-card').backgroundColor, c('#g-card').boxShadow === sh('--rand-k'), c('#g-card', '::before').content],
       ghost: [c('#g-ghost').backgroundColor, c('#g-ghost').boxShadow === sh('--rand-s'), c('#g-ghost', '::before').content],
       chip: [c('#g-chip').backgroundColor, c('#g-chip').boxShadow === sh('--rand-s'), c('#g-chip', '::before').content],
       feld: [c('#g-feld').backgroundColor, /inset/.test(c('#g-feld').boxShadow)],
@@ -58,7 +58,7 @@ lauf(async () => {
       schweb: ['#g-bar', '#g-toast', '#g-pm'].map(q => /blur/.test(c(q).backdropFilter || c(q).webkitBackdropFilter || '') + ' ' + (q === '#g-bar' ? c(q, '::after').display !== 'none' : c(q, '::before').content !== 'none')).join(' | '),
       flaeche: v('--surface') };
     probe.remove(); return erg; });
-  P.ok('Gegenfall Karte: Fläche und Kante wie vor dem Glas, kein Ring', st.karte[0] !== 'rgba(0, 0, 0, 0)' && st.karte[1] && st.karte[2] === 'none', JSON.stringify(st.karte));
+  P.ok('Karte (31.12.): Glasscheibe mit der Kante der Kästen, kein Ring der Bedienteile', st.karte[0] !== 'rgba(0, 0, 0, 0)' && st.karte[1] && st.karte[2] === 'none', JSON.stringify(st.karte));
   P.ok('Gegenfall Kapsel-Knopf (.ghost): Fläche und Kante wie vor dem Glas, kein Ring', st.ghost[0] !== 'rgba(0, 0, 0, 0)' && st.ghost[1] && st.ghost[2] === 'none', JSON.stringify(st.ghost));
   P.ok('Gegenfall nicht gewählter Chip: Fläche und Kante wie vor dem Glas, kein Ring', st.chip[0] !== 'rgba(0, 0, 0, 0)' && st.chip[1] && st.chip[2] === 'none', JSON.stringify(st.chip));
   P.ok('Gegenfall Feld: behält seine Fläche und seine Kante', st.feld[0] !== 'rgba(0, 0, 0, 0)' && st.feld[1], JSON.stringify(st.feld));

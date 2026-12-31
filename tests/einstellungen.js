@@ -98,7 +98,7 @@ lauf(async () => {
   /* 9. Das Licht hinter der Seite (v150) ist seit der Ebenen-Regel (23.12.) weg, samt Schalter; Reihenfolge der Übersicht auf Heute (Training ganz nach oben gezogen) */
   await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await einstSeite(p, 'darst');
-  P.ok('Darstellung: kein Schalter „Licht“ mehr, die Seite ohne Verlauf', !(await p.$('#es-body [data-h="licht"]')) && await p.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && document.querySelectorAll('#es-body button').length > 0));
+  P.ok('Darstellung: kein Schalter „Licht“ mehr, hinter der Seite das eine graue Licht (31.12.)', !(await p.$('#es-body [data-h="licht"]')) && await p.evaluate(() => /^radial-gradient\(.*rgb\(37, 37, 42\) 0%.*rgb\(10, 10, 11\) 100%\)$/.test(getComputedStyle(document.body).backgroundImage) && document.querySelectorAll('#es-body button').length > 0));
   await einstSeite(p, 'heute');
   const ovr = () => p.evaluate(() => [...document.querySelectorAll('#es-ovr .prow')].map(x => x.textContent.trim()).join(' '));
   P.ok('Heute: Reihenfolge der Übersicht wie gewohnt (nur Bereiche, die an sind)', (await ovr()) === 'Gewicht Training', await ovr());   // v331: nur, was wirkt; die drei Bögen haben eine feste Folge (seine Wahl 4A)
