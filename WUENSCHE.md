@@ -127,6 +127,7 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
 - Pokal am Niveau (Rekordmonat) bleibt (sein „nein“ 5.12. auf die Frage, ob er mit v227 auch weg soll).
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- Aus der Nacht 16. bis 18.12., Antwort steht aus: Darf Farbiges im Menü „…“ weich durchschimmern (sonst deckend)? Was meint er mit „Anpassungsmöglichkeiten“ im Plan? „Größerer Text“ von iOS wirkt in der App nicht.
 
 ### Offene Fragen aus der Nacht 23./24.12. (von den Prüfern; je mit Empfehlung, nichts davon gebaut)
 - **Der Empfehlung gefolgt und trotzdem rot:** Beim Schritt nach oben rundet die Empfehlung die Wdh ab; das geschätzte Maximum fällt dadurch rechnerisch, der Satz wird rot. Empfehlung: Wer die Empfehlung erreicht, bekommt nie Rot, sondern neutral.
