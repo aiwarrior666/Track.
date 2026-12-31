@@ -12,6 +12,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Umgebung in der Cloud: `node tests/live.js` geht nicht (Pages-Adresse gesperrt); Ersatz: der Lauf „pages build and deployment“ bei GitHub.
 
 ## Offen: seine Entscheidung oder Antwort
+- **Runde Form statt der Kappen** (31.12.): Entwürfe A bis D liegen ihm vor (`WUENSCHE.md`, „Sammelliste“), Empfehlung B. Danach sein „bauen“.
 - **Fragen am Morgen und Abend:** Stand 30.12. sind 3 von 30 beantwortet. Erst mit 30 lassen sich Schlafscore, Erholung, Grenzen des Rats und Gewicht der HRV im Stress prüfen (`PLAN-BELASTUNG.md`). Bis dahin bleibt der Schlafscore wie in v352 (sein Wort 26.12.).
 - **Installation:** Mit kostenloser Apple-ID läuft die App 7 Tage, also wohl bis etwa 5.1. Danach erneut am Mac `bash ~/Claude/GitHub/Track./ios/mac.sh`, weil SideStore seit 21.12. nicht installiert. Empfehlung: Apple-Entwicklerkonto (99 € im Jahr). Seine Antwort steht aus.
 - **Brust** im Generator immer mindestens 6 Sätze? Empfehlung ja (`PLAN-TRAINING.md`, „Aufteilung selbst wählen“).
@@ -33,7 +34,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
 Was er davon zeigt oder sagt, hier streichen. Ältere Punkte (v284 bis v353) liegen im Archiv: Er benutzt diese Teile seit Tagen, ohne etwas zu melden.
-1. **Heute (v359):** Wirkt das Glas auch am echten Bildschirm? Zeigt der Verlauf oben feine Streifen, ruckelt es beim Scrollen, ist die graue Schrift gut lesbar? Steht seine Anordnung noch? Ein Bildschirmfoto oben, eins gescrollt. (Streifen: Ersatz einfarbig `#161619`.)
+1. **Heute (v359):** Bild vom 31.12.: „sieht alles gut aus“, keine Streifen im Verlauf zu sehen, Aufbau stimmt. Offen: Ruckelt es beim Scrollen? Ein Bild gescrollt.
 2. **Schlaf, Erholung:** Werte der Nacht in einem Kasten, Tipp auf einen Wert öffnet das Blatt; ist „Tief“ noch zu sehen? Ein Bildschirmfoto.
 3. **StrideAge:** Am Sonntag nach 12 Uhr eine neue Zahl? Läuft die Linie in die Zukunft?
 4. **Belastung:** Wirkt die Zahl nach Gym, Lauf und Ruhetag richtig? Zählt Radfahren ohne Start an der Uhr im grünen Ring mit?
