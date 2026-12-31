@@ -1821,9 +1821,11 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 /* Kopf von Heute: drei Zeichen (19.12., Varianten) */
 .tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}   /* Erholung führt, darunter zwei kleine Kacheln (seine Wahl B, 30.12.) */
 .tr-h{grid-column:1/-1;border-radius:var(--r-karte);background:var(--surface)} .tr-h .rt{margin:0 16px;padding:0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line)} .tr-h .rt-t{padding:16px 0}
-.tr-k{--w:76px;display:grid;grid-template:"n n" auto "z g" auto "s s" auto / minmax(0,1fr) auto;align-items:end;gap:12px 8px;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);color:var(--ink);font:inherit;text-align:left} .tr-k:last-child:nth-child(even){grid-column:auto}
-.tr>.tr-k:only-of-type{grid-column:1/-1} .tr-k .kp{display:contents} .tr-k .kp b{grid-area:z} .tr-k .kp svg{grid-area:g;width:var(--w);margin-right:calc(var(--w)*-.0865)}   /* die Balken enden bündig mit dem Innenrand: in der Zeichnung sind rechts 9 von 104 leer */
-.tr-h .tr-k{--w:158px;width:100%;grid-template:"n g" auto "z g" 1fr "s g" auto / minmax(0,1fr) auto;gap:8px 12px;padding:16px;background:none} .tr-h .tr-k .kp b{font-size:var(--t-held);line-height:.9;letter-spacing:-.07em;margin-left:-3px} .tr-h:has(.rt:not([hidden])) .tr-s{display:none} @media (max-width:360px){.tr-k{--w:60px} .tr-h .tr-k{--w:128px}}
+.tr-k{--w:56px;display:grid;grid-template:"n n" auto "z g" 1fr "s s" auto / minmax(0,1fr) auto;gap:4px 8px;padding:12px 16px;border:0;border-radius:var(--r-karte);background:var(--surface);color:var(--ink);font:inherit;text-align:left} .tr-k:last-child:nth-child(even){grid-column:auto}
+.tr>.tr-k:only-of-type{grid-column:1/-1} .tr-k .kp{display:contents} .tr-k .kp b{grid-area:z;align-self:center} .tr-k .kp svg{grid-area:g;align-self:end;width:var(--w);height:var(--w);margin-bottom:-12px}   /* das Wort hat seine eigene Zeile und bricht nie um; der Kreis ragt rechts 12 px hinein, so weit reicht kein Wort */
+.tr-h .tr-k{--w:112px;width:100%;grid-template:"n g" auto "z g" 1fr "s g" auto / minmax(0,1fr) auto;gap:8px 12px;padding:16px;background:none} .tr-h .tr-k .kp svg{align-self:center;margin:0} .tr-h .tr-k .kp b{font-size:var(--t-held);line-height:.9;letter-spacing:-.07em;margin-left:-3px} .tr-h:has(.rt:not([hidden])) .tr-s{display:none} @media (max-width:360px){.tr-k{--w:48px} .tr>.tr-k .kp svg{margin:0} .tr-h .tr-k{--w:96px}}
+/* Kreis des Tages (v360): Rand wie eine feine Glaskante, darin der getönte Kreis mit kräftigem Strich und dem Schein aller farbigen Teile */
+.ks-r{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.16)} .ks-k{fill:var(--kc);fill-opacity:.34;stroke:var(--kc);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ks,var(--kc)) 70%,transparent))}
 .tr-k:active{transform:scale(var(--nach))}
 .tr-n{grid-area:n;font-size:var(--t-text);font-weight:600;color:var(--muted)}
 .tr-s{grid-area:s;font-size:var(--t-neben);color:var(--muted)} .tr-s.sig-t{color:transparent}   /* „optimal“ im Signatur-Verlauf (sein Wort 21.12.); ohne diese Regel deckte die graue Schrift den Verlauf */
@@ -1962,7 +1964,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="g-rechts" x1=".85" x2="1"><stop offset="0"/><stop offset=".25" stop-opacity=".85"/><stop offset=".75" stop-opacity=".15"/><stop offset="1" stop-opacity="0"/></linearGradient>
 <mask id="g-auslauf" mask-type="alpha" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-rechts)"/></mask>
-<linearGradient id="kp-sig" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g-schein-k" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="80"><feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
+<linearGradient id="ks-sig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3B82F6"/><stop offset=".5" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="kp-sig" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1"><stop class="gf0" offset="0"/><stop class="gf1" offset="1"/></linearGradient><filter id="g-schein" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="280"><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g-schein-k" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="80"><feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="g-linie" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0"><stop class="gl0" offset="0"/><stop class="gl1" offset="1"/></linearGradient></defs></svg>
 <div id="bb-bar" hidden><span>Seite anpassen</span><button type="button" id="bb-fertig">Fertig</button></div>
 <div class="scroll" id="scroll">
 <div class="app">
@@ -2282,7 +2284,7 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div class="es-body" id="es-body"></div>
-    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v359</span><span class="ver" id="h-line" hidden></span></p>
+    <p class="foot" id="foot">Gespeichert auf diesem Gerät<span class="ver">v360</span><span class="ver" id="h-line" hidden></span></p>
   </div>
 </dialog>
 
@@ -10207,7 +10209,14 @@ function kpHTML(k, tag, p, leer) {
   }
   return '<span class="kp"><b>' + (p == null ? leer || '–' : p) + '</b><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + g + '</svg></span>';
 }
-/* Erholung groß mit dem Rat in einem Kasten, Schlafscore und Belastung klein darunter, je mit den Kappen der letzten sieben Tage (seine Wahl B, 30.12.; v357 alle drei gleich groß nebeneinander, davor drei Bögen). */
+/* Kreis (v360, seine Wahl B 31.12.: „fand es vorher viel besser mit den kreisen, brauchen andere lösung“): der Tag auf Heute als geschlossener Kreis, der mit dem Wert wächst; bei 100 füllt er den Rand. Die Zahl steht frei
+   daneben, nie darin; er öffnet und füllt sich nicht (DESIGN.md, „Eigenständig“). Ohne Wert nur der leere Rand, bei 0 ein Punkt; sonst ist der Durchmesser samt Strich genau die Zahl in Prozent des Rands. Die Woche steht auf den Seiten (kpHTML). st Strich in Einheiten der Zeichnung, am Bildschirm rund 3 px; der Ausschnitt 2 2 96 96 lässt den Rand bündig mit dem Innenrand des Kastens enden */
+function kreisHTML(k, p, leer, gross) {
+  const s = p == null ? 0 : bewStufe(p), st = gross ? 2.6 : 4.8, R = 47.4, r = Math.max(gross ? 2 : 3.2, clamp(p || 0, 0, 100) / 100 * R), sw = Math.min(st, r), stil = ' style="' + (k === 'belastung' ? '--kc:var(--pf-belastung)' : s === 3 ? '--kc:url(#ks-sig);--ks:var(--sig-2)' : '--kc:' + BEW_F[s]) + '"';
+  return '<span class="kp"><b>' + (p == null ? leer || '–' : p) + '</b><svg class="ks" viewBox="2 2 96 96" aria-hidden="true"><circle class="ks-r" cx="50" cy="50" r="' + R + '" stroke-width="' + (gross ? 0.9 : 1.7) + '"/>' +
+    (p == null ? '' : '<circle class="ks-k" cx="50" cy="50" r="' + (r - sw / 2).toFixed(2) + '" stroke-width="' + sw.toFixed(2) + '"' + stil + '/>') + '</svg></span>';
+}
+/* Erholung groß mit dem Rat in einem Kasten, Schlafscore und Belastung klein darunter, je mit dem wachsenden Kreis des Tages (v360; seine Wahl B, 30.12.; v357 alle drei gleich groß nebeneinander, davor drei Bögen). */
 /* Unter der Belastung auf Heute, wenn es kein Ziel gibt (v358: Ruhetag, vor dem Training ohne Plan, krank, zu wenig Verlauf): ein Wort statt einer Lücke; vor der Morgen-Antwort nichts */
 const blKurz = (tk, q) => mgZu(tk) ? '' : K.live && K.live.date === tk ? 'Training läuft' : blArt(tk) ? 'trainiert' : T.tp && T.tp.krank && tk >= T.tp.krank ? 'krank' : q.p >= 40 ? 'viel Bewegung' : (blPlan(tk) || {}).frei ? 'Ruhetag' : 'kein Training';
 function hTrio(tk, e, bq, rat) {   // rat: die Karte „Bereit für …“ (hRat); sie steht im Kasten der Erholung, ohne Erholung für sich darunter
@@ -10226,7 +10235,7 @@ function hTrio(tk, e, bq, rat) {   // rat: die Karte „Bereit für …“ (hRat
   if (l.length < 2) return '';   // einer allein steht unten als eigene Kachel (hKacheln)
   /* Vor 5 Uhr gehören Schlaf und Erholung noch zur letzten Nacht, die Belastung zu heute */
   const ord = ['erholung', 'schlaf', 'belastung'], tagS = letzte && (letzte === tk || nachts) ? letzte : tk;
-  const held = l.some(q => q.k === 'erholung'), z = l.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)).map(q => '<button type="button" class="tr-k" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' von 100' + (q.s ? ', ' + q.s : '')) + '">' + kpHTML(q.k, q.k === 'belastung' ? tk : tagS, q.leer ? null : q.p, q.leer) +
+  const held = l.some(q => q.k === 'erholung'), z = l.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)).map((q, i) => '<button type="button" class="tr-k" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' von 100' + (q.s ? ', ' + q.s : '')) + '">' + kreisHTML(q.k, q.leer ? null : q.p, q.leer, held && !i) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>');
   const drin = held && ((E.lay && E.lay.heute) || { h: [] }).h.indexOf('div-tr') < 0;   // den ganzen Kasten ausgeblendet: „Training heute“ steht für sich (Prüfer 31.12.: sonst verschwände es mit)
   return '<div class="tr">' + (held ? '<div class="tr-h">' + z.shift() + (drin ? rat || '' : '') + '</div>' : '') + z.join('') + '</div>' + (drin ? '' : rat || '');
@@ -10251,7 +10260,7 @@ const vwAus = () => !!(E.lay && E.lay.heute && E.lay.heute.h.indexOf('sec-h-erh'
 function wzWoche(tk) {
   const tage = [], ziel = k => AL_TEILE.find(q => q.k === k).nul(), gym = istAn('kraft'), kp = d => T.kp[d] || {}; for (let d = keyOf(monOf(parseKey(tk))); d <= tk; d = keyOf(addDays(parseKey(d), 1))) tage.push(d);
   let uhr = false; if (istAn('gewicht')) for (let i = 0; i < 14; i++) if (kp(keyOf(addDays(parseKey(tk), -i))).ex > 0) uhr = true;
-  const l = []; if (uhr) l.push(['Ausdauer', tage.reduce((a, d) => a + Math.max(0, (kp(d).ex || 0) - (gym ? alKraft(d) : 0)), 0), ziel('ex')]);
+  const l = []; if (uhr) l.push(['Ausdauer', tage.reduce((a, d) => a + alAusdauer(d), 0), ziel('ex')]);
   if (gym && alGymTage().length) l.push(['Kraft', tage.reduce((a, d) => a + alKraft(d), 0), ziel('kr')]);
   return l.map(q => [q[0], Math.round(q[1]), q[2]]);
 }
@@ -14324,6 +14333,14 @@ const AL_TEILE = [
 const alJahre = t => { if (!isKey(E.geb) || E.geb >= t) return null; const g = parseKey(E.geb), am = j => new Date(j, g.getMonth(), g.getDate(), 12), h = parseKey(t); let j = h.getFullYear(); if (am(j) > h) j--; return j - g.getFullYear() + (h - am(j)) / (am(j + 1) - am(j)); };   // nach dem Kalender: am 18. Geburtstag genau 18 (bis v347 Tage ÷ 365,2425, dort oft 17,999)
 /* Krafttraining an einem Tag in Minuten: Dauer der Einheit, sonst die der Uhr, sonst 45 (eine Einheit ohne Zeit) */
 const alKraft = d => { const u = ((K.uhr || {})[d] || {}).s || 0; if (!kDay(d).length) return Math.min(240, u / 60); const s = kDauer(d); return s ? Math.min(240, s / 60) : 45; };   // ohne Sätze zählt das Krafttraining der Uhr (bis v357 galt es als keins und dazu als Ausdauer)
+/* Ausdauer eines Tages in Minuten, für StrideAge und das Wochenziel (v360, sein „bauen“ 31.12.): die Trainingsminuten der Uhr ohne das Krafttraining, aber nie weniger als die Läufe dieses Tages. Zählt der Ring
+   weniger, als das Gym dauerte (Pausen zwischen den Sätzen, Gym ohne Uhr), schluckte der Abzug sonst den Lauf: Ring 70, Gym 60, Lauf 40 ergab 10 statt 40. Läufe je Tag einmal gezählt, bis sich T.runs ändert */
+let alLz = { r: null, m: {} };
+function alLauf(d) {
+  if (alLz.r !== T.runs) { alLz = { r: T.runs, m: {} }; for (const id in T.runs || {}) { const x = T.runs[id]; if (x) alLz.m[x.d] = (alLz.m[x.d] || 0) + x.s / 60; } }
+  return Math.min(600, alLz.m[d] || 0);
+}
+const alAusdauer = d => Math.max(istAn('cardio') ? alLauf(d) : 0, ((T.kp[d] || {}).ex || 0) - (istAn('kraft') ? alKraft(d) : 0), 0);
 const alGymTage = () => [...new Set(svGymTage().concat(Object.keys(K.uhr || {}).filter(d => (K.uhr[d] || {}).s)))].sort();
 /* Schlafrhythmus: wie stark die Mitte des Hauptschlafs in einer typischen Woche schwankt, in Minuten. Wie in der Studie (wenige Nächte je Mensch) die Standardabweichung je 7 Tage, ab 3 ganzen Nächten,
    höchstens 180, dann der Schnitt aller 7-Tage-Fenster ohne das unregelmäßigste Achtel; ab 14 Nächten. Eine einzelne verschobene Nacht (7 von 54 Fenstern) fällt so heraus, eine Fernreise (12) macht
@@ -14347,8 +14364,8 @@ function alWerte(t, rueck) {   // rueck: für den Verlauf
   /* Trainingsminuten kommen nur von der Uhr, Schritte zählt auch das iPhone allein (weniger). Tage vor der Uhr zählten bis v329 als „0 Minuten Training“ (Audit v329, 1-1) */
   const uhr = tage.filter(d => { const y = T.kp[d]; return y && y.sc > 0 && (y.rp || y.ht || y.na || y.hh || y.ex); });
   setz('rp', mit('rp')); setz('sc', uhr.length >= 14 ? uhr.map(d => T.kp[d].sc) : mit('sc')); 
-  /* Ausdauer (v353): Der Ring zählt das Gym mit (an allen seinen Gym-Tagen mindestens so viel wie die Einheit dauerte), die 150 Minuten gelten aber für Ausdauer. Also je Tag ohne die Minuten, die beim Krafttraining zählen, nie unter 0 */
-  const gm = istAn('kraft') ? alKraft : () => 0; if (uhr.length >= 14) o.ex = schnitt(uhr.map(d => Math.max(0, (T.kp[d].ex || 0) - gm(d)))) * 7;   // Tage mit Uhr, ohne Minuten 0
+  /* Ausdauer (v353): Der Ring zählt das Gym mit (an allen seinen Gym-Tagen mindestens so viel wie die Einheit dauerte), die 150 Minuten gelten aber für Ausdauer. Also je Tag ohne die Minuten, die beim Krafttraining zählen (alAusdauer) */
+  if (uhr.length >= 14) o.ex = schnitt(uhr.map(alAusdauer)) * 7;   // Tage mit Uhr, ohne Minuten 0
   /* Kraft: ab der ersten Einheit der Schnitt je Woche, am Anfang auf mindestens 14 Tage verteilt. Bis dahin 0 Minuten (nie), sonst stünde, wer wenig trainiert, schlechter da als jemand, der es nie tut
      (Prüfer 24.12.). Im Verlauf ist die Zeit vor der ersten Einheit unbekannt, sonst sähe das erste Eintragen aus wie ein Sprung. Ist Gym ausgeschaltet, zählt der Teil nicht */
   if (istAn('kraft')) { const gym = alGymTage(); if (gym.length && gym[0] <= t) { const ab = tage.filter(d => d >= gym[0]); o.kr = ab.reduce((a, d) => a + alKraft(d), 0) * 7 / Math.max(14, ab.length); } else if (!rueck || !gym.length) { o.kr = 0; o.nie = true; } }

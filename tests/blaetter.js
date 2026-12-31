@@ -40,6 +40,11 @@ const KAPPEN = b => {
   const vor = [...k.querySelectorAll('.kp-b:not(.heute)')].map(e => { const c = [...k.querySelectorAll('.kp-k')].find(q => q.getAttribute('x') === e.getAttribute('x')); return e.classList.contains('leer') ? null : [proz(n(e, 'height')), c ? f(c) : '']; });
   return { p: +(/\d+/.exec(k.querySelector('b').textContent) || [NaN])[0], text: k.querySelector('b').textContent, hoch: body && proz(n(body, 'height')), kappe: kp && proz(60 - n(kp, 'y')), a: kp && f(kp), z: body && f(body), vor, n: k.querySelectorAll('.kp-b').length, kreise: k.querySelectorAll('circle, path').length };
 };
+/* Kreis auf Heute, wie er am Bildschirm steht (v360, seine Wahl B 31.12.): Zahl, Durchmesser samt Strich in Prozent des Rands (gemessen, nicht aus dem Attribut), Farbe, Mitte auf Mitte, Zahl außerhalb des Rands */
+const KREIS = b => {
+  const k = b.querySelector('.kp'), t = k.querySelector('b'), R = k.querySelector('.ks-r'), i = k.querySelector('.ks-k'), m = e => { const r = e.getBoundingClientRect(), f = e.ownerSVGElement.getBoundingClientRect().width / e.ownerSVGElement.viewBox.baseVal.width; return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: +e.getAttribute('r') * 2 * f, s: +e.getAttribute('stroke-width') * f }; }, a = m(R), c = i && m(i), z = document.createRange(); z.selectNodeContents(t); const q = z.getBoundingClientRect();
+  return { p: +(/\d+/.exec(t.textContent) || [NaN])[0], text: t.textContent, d: c && Math.round((c.d + c.s) / a.d * 1000) / 10, strich: c && Math.round(c.s * 10) / 10, f: i && getComputedStyle(i).stroke, g: i && getComputedStyle(i).fill, mitte: !c || Math.hypot(a.x - c.x, a.y - c.y) < 0.6, frei: q.right <= a.x - a.d / 2, balken: k.querySelectorAll('rect, path, text').length };
+};
 
 lauf(async () => {
   const p = pruefer('Kacheln, Kappen, Blätter' + (URL ? ' (ALT)' : ''));
@@ -70,19 +75,19 @@ lauf(async () => {
     const st = await page.evaluate(() => { const l = [...document.querySelectorAll('dialog[open]:not(.zu) svg linearGradient')].filter(g => g.children.length === 4); return l.length ? [...l[l.length - 1].children].map(c => getComputedStyle(c).stopColor) : null; }); await zuB();
     p.ok('Kurve HRV der Nächte: oben kräftiger, im Bereich Familie Herz, unten heller', !!st && st.join() === [1, 0, 0, 2].map(i => rgb(FAM.herz[i])).join(), JSON.stringify(st));
     const x = await oeffnen({ uhr: UHR(), daten: daten(true), skript: huelle, url: URL }); await x.page.evaluate(() => window.TrackHuelle.info({ app: '4.5', health: 'an' })); await kurz(x.page, 400);
-    const b = await x.page.evaluate(B => { const e = document.querySelector('#v-heute .tr-k[data-v="schlaf"]'); return e ? [eval(B)(e), e.innerText.replace(/\s+/g, ' ')] : null; }, '(' + KAPPEN + ')');
-    p.ok('ab 90 „optimal“: Kappe und Balken im Signatur-Verlauf', !!b && b[0].p >= 90 && /optimal/.test(b[1]) && /#kp-sig/.test(b[0].a) && /#kp-sig/.test(b[0].z) && nah(b[0].hoch, b[0].p, 0.3) && nah(b[0].kappe, b[0].p, 0.3), JSON.stringify(b));
-    p.ok('… den Verlauf gibt es einmal, von Blau nach Violett', await x.page.evaluate(() => { const g = document.querySelectorAll('#kp-sig'); return g.length === 1 && [...g[0].children].map(c => c.getAttribute('stop-color').toUpperCase()).join() === '#3B82F6,#8B5CF6'; }));
+    const b = await x.page.evaluate(B => { const e = document.querySelector('#v-heute .tr-k[data-v="schlaf"]'); return e ? [eval(B)(e), e.innerText.replace(/\s+/g, ' ')] : null; }, '(' + KREIS + ')');
+    p.ok('ab 90 „optimal“: Kreis im Signatur-Verlauf', !!b && b[0].p >= 90 && /optimal/.test(b[1]) && /#ks-sig/.test(b[0].f) && /#ks-sig/.test(b[0].g) && nah(b[0].d, b[0].p, 0.4), JSON.stringify(b));
+    p.ok('… Verläufe für Kreis und Kappen gibt es je einmal, von Blau nach Violett', await x.page.evaluate(() => ['ks', 'kp'].every(n => { const g = document.querySelectorAll('#' + n + '-sig'); return g.length === 1 && [...g[0].children].map(c => c.getAttribute('stop-color').toUpperCase()).join() === (n === 'ks' ? '#3B82F6,#6366F1,#8B5CF6' : '#3B82F6,#8B5CF6'); })));
     await x.browser.close();
   }
 
-  /* 2. Kappen (v357): Balken und Kappe von heute genau so hoch wie die Zahl, Farbe nach 30/60/90, Belastung immer im Blau der Familie; sieben Balken; kein Prozent. Heute und die Köpfe von Erholung und Belastung;
+  /* 2. Heute (v360): ein Kreis, dessen Durchmesser die Zahl ist (100 = der Rand), die Zahl daneben, kein Balken, kein Prozent. Köpfe von Erholung und Belastung (v357): Kappen, Balken und Kappe von heute so hoch wie die Zahl, sieben Balken. Farbe nach 30/60/90, Belastung immer im Blau der Familie;
         die sechs Balken davor sind die Zahlen der sechs Nächte davor */
   {
-    const farbe = v => v >= 90 ? null : rgb(v >= 60 ? '#30D158' : v >= 30 ? '#FFD60A' : '#FF453A'), gleichF = (f, v, art) => art === 'belastung' ? f === rgb(FAM.belastung[0]) : farbe(v) ? f === farbe(v) : /#kp-sig/.test(f);
+    const farbe = v => v >= 90 ? null : rgb(v >= 60 ? '#30D158' : v >= 30 ? '#FFD60A' : '#FF453A'), gleichF = (f, v, art) => art === 'belastung' ? f === rgb(FAM.belastung[0]) : farbe(v) ? f === farbe(v) : /#k[ps]-sig/.test(f);
     const pruef = (q, art) => q.n === 7 && q.kreise === 0 && q.text === String(q.p) && nah(q.hoch, Math.max(q.p, 6.7), 0.3) && nah(q.kappe, Math.max(q.p, 6.7), 0.3) && gleichF(q.a, q.p, art) && gleichF(q.z, q.p, art) && q.vor.every(v => !v || gleichF(v[1], v[0], art));
-    const h = await page.evaluate(B => { const f = eval(B); return [...document.querySelectorAll('#v-heute .tr-k')].map(b => [b.dataset.v, f(b), b.innerText]); }, '(' + KAPPEN + ')');
-    p.ok('Heute: Erholung, Schlaf, Belastung in dieser Folge, Balken und Kappe so hoch wie die Zahl, Farbe nach der Stufe, ohne Prozent', h.map(q => q[0]).join() === 'erholung,schlaf,belastung' && h.every(q => pruef(q[1], q[0])) && !h.some(q => /%/.test(q[2])), JSON.stringify(h));
+    const h = await page.evaluate(B => { const f = eval(B); return [...document.querySelectorAll('#v-heute .tr-k')].map(b => [b.dataset.v, f(b), b.innerText]); }, '(' + KREIS + ')'), pruefK = (q, art, gross) => q.balken === 0 && q.mitte && q.frei && q.text === String(q.p) && nah(q.d, Math.max(q.p, gross ? 4.2 : 6.8), 0.3) && (q.p < 12 || nah(q.strich, gross ? 3 : 2.8, 0.15)) && gleichF(q.f, q.p, art) && gleichF(q.g, q.p, art);
+    p.ok('Heute: Erholung, Schlaf, Belastung in dieser Folge, Durchmesser des Kreises = Zahl, Mitte auf Mitte, Zahl frei daneben, Farbe nach der Stufe, ohne Prozent', h.map(q => q[0]).join() === 'erholung,schlaf,belastung' && h.every((q, i) => pruefK(q[1], q[0], !i)) && !h.some(q => /%/.test(q[2])), JSON.stringify(h));
     const bel = h.find(q => q[0] === 'belastung');
     p.ok('… darunter steht ein Wort (v358: Ziel nur, wenn trainiert ist oder der Plan heute etwas vorhat), kein Band und keine Linie im Bild', !!bel && /(Ziel \d+–\d+|kein Training|trainiert|viel Bewegung)$/.test(bel[2].trim()), JSON.stringify(bel));
     await bereich(page, 'gewicht'); await page.click('#v-gewicht .subtabs button[data-v="erholung"]'); await kurz(page, 300);
@@ -94,7 +99,7 @@ lauf(async () => {
     /* Die Balken davor sind wirklich die Nächte davor: Nacht i zeigt an Stelle 5 − j die Zahl der Nacht i + 1 + j */
     p.ok('… die sechs Balken davor sind die Zahlen der sechs Nächte davor', [0, 1, 2, 3, 4].every(i => [0, 1, 2, 3, 4, 5].every(j => { const v = da[i].vor[5 - j], n = da[i + 1 + j]; return !n || (v && nah(v[0], Math.max(n.p, 6.7), 0.3)); })), JSON.stringify([da[0].vor, da.map(q => q.p)]));
     await page.click('#v-gewicht .subtabs button[data-v="belastung"]'); await kurz(page, 300); const b2 = await seite(KAPPEN);
-    p.ok('Kopf der Belastung: Balken und Kappe wie auf Heute', !!b2 && pruef(b2, 'belastung') && JSON.stringify(b2) === JSON.stringify(bel[1]), JSON.stringify(b2));
+    p.ok('Kopf der Belastung: Kappen, dieselbe Zahl und Farbe wie der Kreis auf Heute', !!b2 && pruef(b2, 'belastung') && b2.p === bel[1].p && b2.a === bel[1].f, JSON.stringify(b2));
   }
 
   /* 3. Blatt eines Werts gegen die Handrechnung: 4 Wochen (seit 6A, vorher 30 Tage). Minuten: 25 × 30 + 90 + 12 + 120 = 972 / 28 = 34,7 → 35. Schritte: 26 × 10.000 + 4.000 + 16.000 = 280.000 / 28 = 10.000 */

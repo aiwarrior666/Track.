@@ -50,9 +50,9 @@ lauf(async () => {
       const d = await page.evaluate(() => getComputedStyle(document.querySelector('.mark .dot')).color);
       p.ok('2. Titelpunkt blau (' + b + ')', d === 'rgb(59, 130, 246)', d); }
     await bereich(page, 'heute'); await kurz(page);
-    /* Farbe der Kappe von heute (auch bei 0 gezeichnet) */
-    const bel = await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute .tr-k[data-v="belastung"] .kp-k.heute')).fill);
-    p.ok('2. Kappe der Belastung im Blau ihrer Familie (kein Orange)', bel === 'rgb(10, 132, 255)', bel);
+    /* Farbe des Kreises (seit v360, vorher Kappe; auch bei 0 als Punkt gezeichnet) */
+    const bel = await page.evaluate(() => getComputedStyle(document.querySelector('#v-heute .tr-k[data-v="belastung"] .ks-k')).stroke);
+    p.ok('2. Kreis der Belastung im Blau ihrer Familie (kein Orange)', bel === 'rgb(10, 132, 255)', bel);
     if (fehler.length) p.ok('2. ohne Seitenfehler', false, fehler.join(' | '));
     await browser.close();
   }

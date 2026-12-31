@@ -63,9 +63,9 @@ lauf(async () => {
     await bereich(page, 'heute'); gleich('Heute: Vitalwerte, Schlaf wie die große Zahl beim Schlaf', [await page.$$eval('#v-heute .vw .gwk > .nw-n', l => l.map(b => b.textContent)), await text(page, '#v-heute .vw .gwk[data-v="sl"] b')],
       [['HRV', 'Ruhepuls', 'Schlaf', 'Atemfrequenz', 'SpO₂', 'Temperatur', 'Gewicht'], '6:50Std']);   // seit Bausitzung 2 (6B) steht Gewicht im selben Raster
     /* Seine Wahl B 19.12.: Schlaf zeigt die Phasen der Nacht (vier Stücke, darunter Tief 1:25 und REM 1:35) statt einer Kurve; Erholung, wo es sie gibt, ihre Teile statt Kurve und Satz; Linien leuchten (#g-schein) */
-    /* Seine Wahl 4A 19.12.: oben Erholung und Schlaf(-score) mit Kappen (bis v356 Bögen); ohne Puls des Tages keine Belastung; Linie beim Gewicht mit Schein */
-    gleich('Heute: Erholung und Schlaf mit Kappen, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
-      return [[...document.querySelectorAll('#v-heute .tr-k')].map(k => k.dataset.v), document.querySelectorAll('#v-heute .kp-k.heute').length, !document.querySelector('#v-heute .hk-schlaf, #v-heute .hk-erholung'), !g || getComputedStyle(g).filter.includes('g-schein')]; }), [['erholung', 'schlaf'], 2, true, true]);
+    /* Seine Wahl 4A 19.12.: oben Erholung und Schlaf(-score) mit Kreis (seit v360; davor Kappen, bis v356 Bögen); ohne Puls des Tages keine Belastung; Linie beim Gewicht mit Schein */
+    gleich('Heute: Erholung und Schlaf mit Kreis, keine Belastung ohne Puls, Gewicht mit Schein', await page.evaluate(() => { const g = document.querySelector('#v-heute .hk-gewicht .hk-sp path:not(.g-end)');
+      return [[...document.querySelectorAll('#v-heute .tr-k')].map(k => k.dataset.v), document.querySelectorAll('#v-heute .ks-k').length, !document.querySelector('#v-heute .hk-schlaf, #v-heute .hk-erholung'), !g || getComputedStyle(g).filter.includes('g-schein')]; }), [['erholung', 'schlaf'], 2, true, true]);
     await bereich(page, 'gewicht');
     /* Fund 3: die Anordnung der Seite Schlaf bleibt gespeichert (E.lay.schlaf) */
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('takt.v1')); o.E = Object.assign({}, o.E, { lay: { schlaf: { o: [], h: ['div-ph-card'] } } }); localStorage.setItem('takt.v1', JSON.stringify(o)); });

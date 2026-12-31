@@ -1,4 +1,4 @@
-# Stride. (Repo Track.) – Projektwissen (App-Stand v359)
+# Stride. (Repo Track.) – Projektwissen (App-Stand v360)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
