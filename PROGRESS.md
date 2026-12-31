@@ -3,7 +3,7 @@
 Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur, wenn es darum geht). Älteres: `ARCHIV.md`. Unter „Aktueller Stand“ die letzten fünf Versionen mit je ein bis zwei Sätzen; Einzelheiten (geänderte Sollwerte mit Grund) gleich ins Archiv. Was erledigt oder am iPhone gesehen ist, fällt weg.
 
 ## Aktueller Stand
-- **v359 (31.12., auf sein „Bau 1“; wird gerade geprüft, noch nicht auf `main`):** neuer Look: Erholung führt auf Heute, Werte je in einem Kasten, Kästen aus Glas über einem weichen grauen Licht (`DESIGN.md`, „Glas“). Neu: Kreatin im Gym festhalten, Wochenziel, Was dir guttut, kurze Morgenfrage, Jahr als Striche, Kalenderpunkte blau, Alterungsrate im ersten Jahr nach seiner Wahl C; Pulserholung erst nach dem Bau am Mac.
+- **v359 (31.12., auf sein „Bau 1“ gebaut; frischer Prüfer über v358 und v359: sieben kleine Funde behoben, je mit Prüfung, am Stand davor rot gesehen):** neuer Look: Erholung führt auf Heute, Werte je in einem Kasten, Kästen aus Glas über einem weichen grauen Licht (`DESIGN.md`, „Glas“). Neu: Kreatin im Gym festhalten, Wochenziel, Was dir guttut, kurze Morgenfrage, Jahr als Striche, Kalenderpunkte blau, Alterungsrate im ersten Jahr nach seiner Wahl C; Pulserholung erst nach dem Bau am Mac.
 - **v358 (30.12., veröffentlicht):** Funde des System-Audits (`AUDIT-V357.md`; Regeln `PLAN-BELASTUNG.md`, „Stand v358“): Belastung ohne Kante, Ziel „so viel wie sonst, nie mehr“, keins an Ruhetagen, ein Rat überall, Schlafbedarf gleitend.
 - **v357 (29.12.):** eigenes Aussehen: Kappen statt Bögen, Stress als Zahl mit Kurve, Schlafphasen in den Farben von Apple Health, „StrideAge“ mit Verlauf, neu jeden Sonntag 12 Uhr. Regeln: `DESIGN.md`.
 - **v355, v356 (29.12.):** Wochen im Gym-Plan („Neue Woche starten“, „Frühere Wochen“), Funde des Prüfers behoben. `BEREICHE.md`, „Wochen im Plan“.
@@ -21,6 +21,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Nur er kann löschen: sein Konto bei Codemagic und den Schlüssel dazu in der Umgebung „Meine-App“ (beides unbenutzt).
 
 ## Nächste Schritte
+- **Wochenziel an Tagen mit Lauf und Gym** (Prüfer 31.12., aus dem Code gelesen): Ausdauer = Trainingsminuten der Uhr minus Dauer des Gyms. Zählt der Ring weniger Minuten, als das Gym dauerte, schluckt der Abzug den Lauf (Ring 70, Gym 60, Lauf 40 ergibt 10 statt mindestens 40). StrideAge rechnet genauso. Vorschlag: nie weniger als die Laufminuten des Tages, an beiden Stellen zugleich; Rechnung, also erst sein Ja.
 - Kreatin (v359): Er schrieb „kreativ“, gelesen als Kreatin (er will es ab etwa Februar nehmen). Widerspricht er: Zeile und Blatt umbenennen. Vorschlag offen: Zeiträume als Leiste unter den Kurven von Gewicht und Übungen.
 - Ende Januar: Wie oft kürzt er die Wochen des Trainingsplans? (`PLAN-TRAINING.md`, „Offen“)
 - Nicht wieder vorschlagen (seine Wahl 22.12.): Vitalwerte, „mäßig erholt“, Farben der Schlafphasen und Seite eines Laufs anders. Design-Check Runde 3 nur auf sein Wort (Liste im Gedächtnis, `projects/track/spaeter.md`).
