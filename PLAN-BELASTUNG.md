@@ -119,7 +119,7 @@ Jede Stelle gegen die Quellen geprüft; geändert nur, was die Quellen tragen. G
 - **Gehen** (`stGehen`): abgezogen wird, was es selbst kostet: 0,07 × Schritte je Minute ÷ (VO2max − 3,5) der Pulsreserve. 100 Schritte je Minute sind rund 3 METs (doi.org/10.1186/s12966-019-0769-6), Anteil Pulsreserve = Anteil Sauerstoffreserve (doi.org/10.1097/00005768-199703000-00018). Treppen, Tragen und Radfahren sieht die Regel nicht.
 - **Folge, ihm gesagt:** Nach hartem Training steht die Linie eine Weile auf „hoch“ (Puls bleibt hoch, HRV tief); der Ø liegt höher als bis v340.
 - **Frühere Tage** (seit v342 siehe oben): `stNachholen` rechnet die 30 Tage davor aus Health nach (Kennungen `sn1`, `sn2` der Nachricht `nacht`, zwei Stücke zu 12 Std, höchstens 3000 Schritt-Stücke je Stück). Antwortet Health nicht, kommt der Tag beim nächsten Start wieder dran.
-- **Offen:** frischer Prüfer über die Rechnung (sein Ja). Der Vorschlag darunter bleibt liegen: „bei Stress erstmal heute lassen“.
+- **Offen:** frischer Prüfer über die Rechnung. Der Vorschlag darunter bleibt liegen: „bei Stress erstmal heute lassen“.
 
 ## Belastung: große Analyse und Fassung zum Bauen (24.12., sein Wort: „belastung genauso durcharbeiten“; sein Ja 24.12.: „ja aber muss alles durchdacht sein“; gebaut in v344, Aussehen A)
 **Daten:** 42 Tage (Belastung, Sätze, Trainingsminuten, Puls), 24 Nachtkurven, zwei Rohtage. Zahlen seiner Tage nur im Chat. Verglichen: heute; nur Training; außerhalb erst ab 40 % oder 50 % der Reserve; mit und ohne die 2 Std nach dem Training; im Training dazu Edwards, Lucia und linear statt Banister.
@@ -293,7 +293,7 @@ Sein Wort: „… passt viel besser zu mir OBWOHL wir so viel arbeit rein stecke
 5. Üblicher Verlauf je Stunde (Median, mittlere Hälfte) aus denselben 30 Tagen; Satz und Streifen daraus. Aussehen: seine Wahl B (gestrichelte Linie).
 6. 30 Tage lang abends „Wie gestresst warst du heute?“ (1 bis 10) wie die Morgen-Abfrage; danach Gewicht und Nutzen daran prüfen.
 - **Preis der gelernten Skala:** Ein dauerhaft stressiger Monat wird zum neuen Normal. Dafür bleiben Ruhepuls, HRV und Erholung mit ihrem Bereich.
-- **Vor dem Bau:** Nur zwei Rohtage bisher, beide mit Training. Beim Bau prüfen: 50 und 100 aus vielen echten Tagen, Stufen 34 und 67 wach, danach ein frischer Prüfer (sein Ja).
+- **Vor dem Bau:** Nur zwei Rohtage bisher, beide mit Training. Beim Bau prüfen: 50 und 100 aus vielen echten Tagen, Stufen 34 und 67 wach, danach ein frischer Prüfer.
 
 ## Stress: neue Fassung (Vorschlag 23.12. abends; 24.12.: „erstmal heute lassen“, nicht gebaut)
 Nachgerechnet an seinen zwei Rohtagen vom Server (`track-tag-…`; Zahlen nicht hier, Repo öffentlich).
@@ -339,7 +339,7 @@ Nutzt Bevel alles aus Health? (nachgelesen 20.12., Bevels Hilfe 11258369, 112576
    - (c) Skala gegen die eigene Streuung; (d) Bewegung je Messung statt je Viertelstunde;
    - **gestrichen 21.12. (sein Wort):** „HRV als eigener Hauptteil“ (am Tag zu selten, in bewegten Stunden fast nie) und „nach Tageszeit“;
    - Nachholen der 60 Tage ohne neue Installation: Die Nachricht `nacht` liefert jede Spanne bis 16 Std, gespeichert werden nur Tageswerte (neue Felder in `T.kp`, `normT`).
-   Fertig, wenn an mindestens drei Rohtagen nachgerechnet, Handrechnungen in `tests/schlaf.js`, Grenztage, frischer Prüfer (sein Ja).
+   Fertig, wenn an mindestens drei Rohtagen nachgerechnet, Handrechnungen in `tests/schlaf.js`, Grenztage, frischer Prüfer.
 4. **iPhone-App 4.5 (nur am Mac zu bauen), mehr Quellen:** alle Trainings aus Health mit Beginn und Ende (auch Apples Trainings-App; Erlaubnis gibt es schon) zum Ausblenden; die Herzschläge hinter jeder HRV-Messung (`HKHeartbeatSeriesQuery`, neue Lese-Art: Health fragt einmal; eigene RMSSD auf jeder Uhr, Messfehler filtern; ob die Series 12 sie zu jeder 5-Minuten-Messung ablegt, zeigt erst der Bau); aktive Energie je Minute als Bewegung (Kraft und Rad haben keine Schritte). Fertig, wenn am Mac gebaut und am iPhone gesehen.
 5. ~~Wahlweise Live-Messung auf Zeit (Uhr-App)~~ **gestrichen 21.12.** (sein Wort, Audit „Bester Weg“): kein Gewinn für einen Ruhewert.
 
