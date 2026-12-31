@@ -3,16 +3,15 @@
 Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur, wenn es darum geht). Älteres: `ARCHIV.md`. Unter „Aktueller Stand“ die letzten fünf Versionen mit je ein bis zwei Sätzen; Einzelheiten (geänderte Sollwerte mit Grund) gleich ins Archiv. Was erledigt oder am iPhone gesehen ist, fällt weg.
 
 ## Aktueller Stand
+- **v360 (31.12., auf sein „bauen“; wird gerade geprüft):** Heute zeigt Erholung, Schlafscore und Belastung als wachsenden Kreis neben der Zahl (`DESIGN.md`, „Kreis des Tages“); die Seiten behalten die Balken der Woche. Ausdauer (Wochenziel und StrideAge) ist an keinem Tag weniger als die Läufe dieses Tages.
 - **v359 (31.12., veröffentlicht; `alle.js` und sieben Grenztage mit alter, morgen, belastung, schlaf, dazu, gym grün; frischer Prüfer über v358 und v359: sieben kleine Funde behoben):** neuer Look: Erholung führt auf Heute, Werte je in einem Kasten, Kästen aus Glas über einem weichen grauen Licht (`DESIGN.md`, „Glas“). Neu: Kreatin im Gym festhalten, Wochenziel, Was dir guttut, kurze Morgenfrage, Jahr als Striche, Kalenderpunkte blau, Alterungsrate im ersten Jahr nach seiner Wahl C; Pulserholung erst nach dem Bau am Mac.
 - **v358 (30.12., veröffentlicht):** Funde des System-Audits (`AUDIT-V357.md`; Regeln `PLAN-BELASTUNG.md`, „Stand v358“): Belastung ohne Kante, Ziel „so viel wie sonst, nie mehr“, keins an Ruhetagen, ein Rat überall, Schlafbedarf gleitend.
 - **v357 (29.12.):** eigenes Aussehen: Kappen statt Bögen, Stress als Zahl mit Kurve, Schlafphasen in den Farben von Apple Health, „StrideAge“ mit Verlauf, neu jeden Sonntag 12 Uhr. Regeln: `DESIGN.md`.
 - **v355, v356 (29.12.):** Wochen im Gym-Plan („Neue Woche starten“, „Frühere Wochen“), Funde des Prüfers behoben. `BEREICHE.md`, „Wochen im Plan“.
-- **v354 (26.12.):** Aufteilung selbst wählen in „Training planen“ und „Plan erstellen“.
 - **iPhone-App 4.6 läuft bei ihm seit 29.12.** (belegt: Der Server hat das Feld `sn`, das erst 4.6 schickt), am Mac per Kabel gebaut, Daten geblieben. Der Server bekommt seitdem wieder Daten. Sein neuer Gym-Plan mit Seitheben, Face Pulls und Bauch ist in der App.
 - Umgebung in der Cloud: `node tests/live.js` geht nicht (Pages-Adresse gesperrt); Ersatz: der Lauf „pages build and deployment“ bei GitHub.
 
 ## Offen: seine Entscheidung oder Antwort
-- **Runde Form statt der Kappen auf Heute** (31.12.): „erstmal B“, der wachsende Kreis (`WUENSCHE.md`, „Sammelliste“). Wartet auf sein „bauen“. Mit auf die Frage: Kreatin-Leiste unter den Kurven (erst Bilder), Wochenziel an Tagen mit Lauf und Gym.
 - **Fragen am Morgen und Abend:** Stand 30.12. sind 3 von 30 beantwortet. Erst mit 30 lassen sich Schlafscore, Erholung, Grenzen des Rats und Gewicht der HRV im Stress prüfen (`PLAN-BELASTUNG.md`). Bis dahin bleibt der Schlafscore wie in v352 (sein Wort 26.12.).
 - **Installation:** Mit kostenloser Apple-ID läuft die App 7 Tage, also wohl bis etwa 5.1. Danach erneut am Mac `bash ~/Claude/GitHub/Track./ios/mac.sh`, weil SideStore seit 21.12. nicht installiert. Empfehlung: Apple-Entwicklerkonto (99 € im Jahr). Seine Antwort steht aus.
 - **Brust** im Generator immer mindestens 6 Sätze? Empfehlung ja (`PLAN-TRAINING.md`, „Aufteilung selbst wählen“).
@@ -22,7 +21,6 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Nur er kann löschen: sein Konto bei Codemagic und den Schlüssel dazu in der Umgebung „Meine-App“ (beides unbenutzt).
 
 ## Nächste Schritte
-- **Wochenziel an Tagen mit Lauf und Gym** (Prüfer 31.12., aus dem Code gelesen): Ausdauer = Trainingsminuten der Uhr minus Dauer des Gyms. Zählt der Ring weniger Minuten, als das Gym dauerte, schluckt der Abzug den Lauf (Ring 70, Gym 60, Lauf 40 ergibt 10 statt mindestens 40). StrideAge rechnet genauso. Vorschlag: nie weniger als die Laufminuten des Tages, an beiden Stellen zugleich; Rechnung, also erst sein Ja.
 - Kreatin (v359): Vorschlag offen: Zeiträume als schmale Leiste unter den Kurven von Gewicht und Übungen (drei Varianten zeigen).
 - Ende Januar: Wie oft kürzt er die Wochen des Trainingsplans? (`PLAN-TRAINING.md`, „Offen“)
 - Nicht wieder vorschlagen (seine Wahl 22.12.): Vitalwerte, „mäßig erholt“, Farben der Schlafphasen und Seite eines Laufs anders. Design-Check Runde 3 nur auf sein Wort (Liste im Gedächtnis, `projects/track/spaeter.md`).
@@ -34,7 +32,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 
 ## Am iPhone noch zu prüfen (Rückmeldung steht aus)
 Was er davon zeigt oder sagt, hier streichen. Ältere Punkte (v284 bis v353) liegen im Archiv: Er benutzt diese Teile seit Tagen, ohne etwas zu melden.
-1. **Heute (v359):** Bild vom 31.12.: „sieht alles gut aus“, keine Streifen im Verlauf zu sehen, Aufbau stimmt. Offen: Ruckelt es beim Scrollen? Ein Bild gescrollt.
+1. **Heute (v360):** Wirken die Kreise, sind Zahl und Größe auf einen Blick klar? Ruckelt es beim Scrollen? Ein Bild oben, eins gescrollt. (v359: „sieht alles gut aus“, keine Streifen.)
 2. **Schlaf, Erholung:** Werte der Nacht in einem Kasten, Tipp auf einen Wert öffnet das Blatt; ist „Tief“ noch zu sehen? Ein Bildschirmfoto.
 3. **StrideAge:** Am Sonntag nach 12 Uhr eine neue Zahl? Läuft die Linie in die Zukunft?
 4. **Belastung:** Wirkt die Zahl nach Gym, Lauf und Ruhetag richtig? Zählt Radfahren ohne Start an der Uhr im grünen Ring mit?
