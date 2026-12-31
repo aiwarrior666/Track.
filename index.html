@@ -14317,7 +14317,7 @@ const AL_TEILE = [
     q: '7.000 gegen 2.000 Schritte: 47 % weniger Sterberisiko (Ding 2025, Lancet Public Health, 14 Studien). Unter 60 Jahren hilft mehr noch bis rund 10.000 (Paluch 2022).' },
   { k: 'ex', n: 'Ausdauertraining', w: x => Math.round(x) + ' min/Woche', plus: [30, '30 min mehr je Woche'], nul: () => 150, g: () => [0, 150],
     j: x => alRisiko([[0, 1], [75, 0.80], [225, 0.69]], Math.min(150, x), 150),
-    q: 'Trainingsminuten der Uhr ohne dein Gym, das zählt beim Krafttraining. Empfehlung: 150 Minuten je Woche. Darunter steigt das Sterberisiko (Arem 2015, JAMA Internal Medicine). Mehr bringt mit Messgeräten gemessen kaum noch etwas (Ekelund 2019, BMJ); es zeigt sich im VO2max.' },
+    q: 'Trainingsminuten der Uhr ohne dein Gym, das zählt beim Krafttraining. Deine Läufe zählen immer ganz. Empfehlung: 150 Minuten je Woche. Darunter steigt das Sterberisiko (Arem 2015, JAMA Internal Medicine). Mehr bringt mit Messgeräten gemessen kaum noch etwas (Ekelund 2019, BMJ); es zeigt sich im VO2max.' },
   { k: 'kr', n: 'Krafttraining', w: x => Math.round(x) + ' min/Woche', plus: [15, '15 min mehr je Woche'], nul: () => 40, g: () => [0, 40],
     j: x => alRisiko([[0, 1], [40, 0.85]], x, 40),
     q: 'Der größte Nutzen liegt bei 30 bis 60 Minuten je Woche, 10 bis 20 % weniger Sterberisiko (Momma 2022, BJSM, 16 Studien). Darüber kommt wenig dazu, ab 120 Minuten nichts mehr, und es schadet nicht (Zhang 2026, BJSM, 147.000 Menschen): Ab 40 Minuten zählt es 0, nie dagegen. Es zählen deine Einheiten unter Gym und Krafttraining, das nur die Uhr kennt.' },
