@@ -1,6 +1,6 @@
 # Stride. (Repo Track.) – Projektwissen (App-Stand v359)
 
-Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
+Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
 ## Dateien und Pflege
 - Diese Datei: nur was jede Sitzung braucht, unter 15 KB. Alles Weitere steht in den Nachschlagewerken; dort suchen und nur den passenden Abschnitt lesen.
@@ -19,8 +19,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - `PLAN-AUSBAU.md`: Planer und Finanzen ausgebaut (Repo `aiwarrior666/Planer.`), was bleibt; vor Arbeit an Stand, Eingang, Sicherung, Server lesen. Nicht wieder einbauen.
 - `PLAN-SERVER.md`: Plan Track. → Server; vor jeder Arbeit daran lesen und nachziehen.
 - `IPHONE.md`: vor jeder Arbeit an `ios/`, am Abschnitt „iPhone-Hülle“ im Script, am Bau, und bevor ihm etwas zu AltStore, Xcode, Kurzbefehlen, Widget, Health oder Sicherung gesagt wird.
-- Nach jedem Arbeitsschritt `PROGRESS.md` nachziehen (unter „Aktueller Stand“ nur die letzten fünf Versionen, die älteste nach `ARCHIV.md`, ihr Offenes in die Abschnitte darunter). Neue Entscheidungen mit kurzem Warum in den passenden Abschnitt der Nachschlagewerke; hierher nur, was jede Sitzung braucht. Veraltetes ersetzen statt anhängen; Stichpunkte, keine Code-Blöcke, keine Logs. Nach jedem veröffentlichten Thema Erledigtes und Doppeltes streichen.
-- Sichern: nach jedem Arbeitsschritt committen und hochladen, auch Zwischenstände (die Cloud-Umgebung wird nach einer Pause gelöscht). Am Ende jedes Chats die Projektdateien nachziehen, auch ohne Änderung am Code (seine Antworten, was er am iPhone sah, offene Fragen). Bei „zusammenfassen“, „compact“ oder „Pause“: erst nachziehen und hochladen, dann kurz bestätigen.
+- Nach jedem Arbeitsschritt, auch ohne Änderung am Code, `PROGRESS.md` nachziehen (Veraltetes ersetzen; nur die letzten fünf Versionen, ältere nach `ARCHIV.md`; Entscheidungen mit kurzem Warum ins passende Nachschlagewerk), dann committen und hochladen, auch Zwischenstände. Bei „Pause“ oder „zusammenfassen“ zuerst das.
 - Das Repository ist öffentlich: keine Schlüssel und Passwörter (auch nicht im Chat), keine Dateien von ihm (Exporte, Sicherungen), keine Kalendernamen, keine Zahlen aus seinen Bildschirmfotos (Kontostände, Verdienst, Gewicht). Auch keine Messzahlen, Uhrzeiten oder Dauern aus seinen Tagen. Bilder nur im Arbeitsordner der Sitzung (scratchpad). Einzige Ausnahme mit seinem Ja: seine drei Pläne in `tests/start-gym.json`; für Weiteres vorher fragen. Eigene Daten bekommt er als Datei im Format der Sicherung im Chat, nie eingecheckt.
 
 ## Projekt
@@ -53,9 +52,8 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 
 ## Zusammenarbeit im Projekt
 - **Erst sammeln, gebaut wird nur auf sein Wort** (30.12.: „immer warten mit bauen! eerst sammeln und auf mein wort bauen“): Wünsche und jede Wahl (auch „A“, „1“, „ja“ zu einem Bild) nur in `WUENSCHE.md` eintragen; Bilder und Entwürfe ja, `index.html` nein. Auf sein „bauen“: alles in einem Zug auf dem `claude/…`-Zweig, je Schritt committen und hochladen, dann hochzählen, `node tests/alle.js`, Grenztage, eine Veröffentlichung nach `main`, dann sagen, was er am iPhone prüfen soll.
-- Sparsam: Testausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
-- Möglichst immer clean (sein Wort 3.12.): ein Zeichen statt eines Worts, wo er es versteht (Rekord = goldener Pokal); keine Zusatzzeilen, Prozente oder Beschriftungen, die nichts Neues sagen. Im Zweifel weglassen.
-- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder zeigen, seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“. Vorher immer prüfen, ob es so aussehen darf (`DESIGN.md`, „Eigenständig“).
+- **Bausteine** (sein Wort 31.12.): Jede Rechnung und jedes Teil erst in Bausteine zerlegen und jeden einzeln prüfen (`REVIEW.md`, „Durchdacht“), dann zusammensetzen; auch wenn bei „bauen“ alles in einem Zug kommt.
+- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder zeigen, seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“; dazu immer D: rein von Claude, ohne Rücksicht auf seine Design-Regeln (sein Wort 31.12.). Vorher immer prüfen, auch bei D, ob es so aussehen darf (`DESIGN.md`, „Eigenständig“).
 - Server (sein Wort 9.12.): Was in Track. dazukommt und Sinn macht, kommt ohne Nachfrage mit auf den Server, und was Claude dort ablegt und Track. braucht, kommt in Track.; Server und Gedächtnis dabei maximal schnell halten (kleine Dokumente, Tägliches in `track-heute`). Plan und Liste: `PLAN-SERVER.md`.
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
 
@@ -64,7 +62,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (im Hintergrund, rund 15 Minuten). Währenddessen `index.html` nicht ändern. Rotes läuft von selbst einmal nach.
 - Rechnungen mit Datum (Monat, Jahr, Fenster über Tage, laufender Zeitraum) zusätzlich an Grenztagen: `node tests/grenzen.js [reihe …]` (sieben Tage von Monatsende bis Schaltjahr, ohne Angabe `gym`).
 - Vor jeder Fehlerkorrektur und jeder Änderung an Daten (Liste in `REVIEW.md`): festhalten, was erhalten bleiben muss; die neue Prüfung am alten Stand rot sehen; einen Gegenfall prüfen, in dem sich nichts ändern darf; den ganzen Weg gehen (eingeben, ändern, neu laden, sichern, getrennt einlesen) und den gespeicherten Stand prüfen, nicht nur die Anzeige. Tippflächen messen (`elementFromPoint`), Aussehen vorher und nachher im selben Zustand vergleichen.
-- Review (eigener, `/code-review`, Prüf-Agent): immer gegen die Prüfliste `REVIEW.md`. Nach neuer Rechnung oder neuem Datenmodell prüft zusätzlich ein frischer Agent: einer, bekommt nur Diff, `REVIEW.md` und diese Datei, nicht meine Begründung; rund 50 000–100 000 Tokens. Jeden Fund selbst nachprüfen. Vorher Zweck und Tokens nennen und sein Ja abwarten (sein Gedächtnis).
+- Review (eigener, `/code-review`, Prüf-Agent): immer gegen die Prüfliste `REVIEW.md`. Nach neuer Rechnung oder neuem Datenmodell prüft zusätzlich ein frischer Agent: einer, bekommt nur Diff, `REVIEW.md` und diese Datei, nicht meine Begründung; rund 50 000–100 000 Tokens. Ohne Rückfrage (sein Wort 31.12.). Jeden Fund selbst nachprüfen.
 
 ## Veröffentlichen
 - Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.

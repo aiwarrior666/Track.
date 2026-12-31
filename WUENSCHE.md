@@ -130,6 +130,7 @@ Aus `PROGRESS.md` am 22.12.2026 hierher, nichts gekürzt. Nicht zu Beginn lesen.
 - Pokal am Niveau (Rekordmonat) bleibt (sein „nein“ 5.12. auf die Frage, ob er mit v227 auch weg soll).
 
 ## Offene Vorschläge (nichts davon gebaut; nur auf Zuruf)
+- Aus der Nacht 16. bis 18.12., Antwort steht aus: Darf Farbiges im Menü „…“ weich durchschimmern (sonst deckend)? Was meint er mit „Anpassungsmöglichkeiten“ im Plan? „Größerer Text“ von iOS wirkt in der App nicht.
 
 ### Vergleich mit einer anderen Health-App (30.12., 27 Bilder; nur Funktionen, Aussehen immer eigen)
 - Sein Wort: „alles einbauen aber so dass wir dürfen“. Auf dem Zweig gebaut: Wochenziel, Was dir guttut, Pulserholung (braucht den Bau am Mac), kurze Morgenfrage, Jahr als Striche, Kalenderpunkte blau.
