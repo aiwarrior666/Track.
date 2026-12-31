@@ -12,7 +12,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Umgebung in der Cloud: `node tests/live.js` geht nicht (Pages-Adresse gesperrt); Ersatz: der Lauf „pages build and deployment“ bei GitHub.
 
 ## Offen: seine Entscheidung oder Antwort
-- **Runde Form statt der Kappen** (31.12.): Entwürfe A bis D liegen ihm vor (`WUENSCHE.md`, „Sammelliste“), Empfehlung B. Danach sein „bauen“.
+- **Runde Form statt der Kappen auf Heute** (31.12.): „erstmal B“, der wachsende Kreis (`WUENSCHE.md`, „Sammelliste“). Wartet auf sein „bauen“. Mit auf die Frage: Kreatin-Leiste unter den Kurven (erst Bilder), Wochenziel an Tagen mit Lauf und Gym.
 - **Fragen am Morgen und Abend:** Stand 30.12. sind 3 von 30 beantwortet. Erst mit 30 lassen sich Schlafscore, Erholung, Grenzen des Rats und Gewicht der HRV im Stress prüfen (`PLAN-BELASTUNG.md`). Bis dahin bleibt der Schlafscore wie in v352 (sein Wort 26.12.).
 - **Installation:** Mit kostenloser Apple-ID läuft die App 7 Tage, also wohl bis etwa 5.1. Danach erneut am Mac `bash ~/Claude/GitHub/Track./ios/mac.sh`, weil SideStore seit 21.12. nicht installiert. Empfehlung: Apple-Entwicklerkonto (99 € im Jahr). Seine Antwort steht aus.
 - **Brust** im Generator immer mindestens 6 Sätze? Empfehlung ja (`PLAN-TRAINING.md`, „Aufteilung selbst wählen“).
