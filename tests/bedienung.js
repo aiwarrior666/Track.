@@ -596,9 +596,9 @@ lauf(async () => {
     gleich('Tippfläche je Phase mindestens 44 px hoch', t, Array(4).fill([true, true]));
     const n = []; for (const q of l.map(x => x[0])) { await page.click('#v-gewicht .ph-l [data-v="' + q + '"]'); await page.waitForTimeout(350); n.push(await text(page, '#sl-title')); await blaetterZu(page); await page.waitForTimeout(250); }
     gleich('Tipp auf eine Phase öffnet ihr Blatt', n, ['Wach', 'REM', 'Kern', 'Tief']);
-    /* bleibt eine Kachel in der letzten Reihe allein, füllt sie die Zeile; Gegenfall (erste ausgeblendet durch einen Platzhalter mehr): zu zweit halb */
-    const b = await page.evaluate(() => { const r = document.querySelector('#v-gewicht .gw-raster'), w = () => Math.round(r.lastElementChild.getBoundingClientRect().width / r.getBoundingClientRect().width * 10) / 10, vor = [r.children.length, w()]; r.appendChild(r.lastElementChild.cloneNode(true)); return [vor, [r.children.length, w()]]; });
-    gleich('letzte Kachel allein: volle Breite; zu zweit: halbe', b, [[8, 1], [9, 0.5]]);
+    /* Seit v359 (seine Wahl, 30.12.: Nachtwerte „auch alle in kasten wie vital werte“) stehen die Werte in einem Kasten in drei festen Spalten; auch der letzte allein bleibt in seiner Spalte, statt wie die Kacheln davor die Zeile zu füllen */
+    const b = await page.evaluate(() => { const r = document.querySelector('#v-gewicht .vk .gw-raster'), k = [...r.children].map(e => e.getBoundingClientRect()), li = l => new Set(l.map(q => Math.round(q))).size; return [r.children.length % 3, li(k.map(q => q.left)), li(k.map(q => q.width)), Math.round(k[0].left) === Math.round(k[k.length - 1].left)]; });
+    gleich('Werte der Nacht im Kasten: drei gleich breite Spalten, der letzte allein bleibt links in seiner', b, [1, 3, 1, true]);
     gleich('keine Fehler', fehler, []); await browser.close();
   });
   teil('reiter', async () => {
