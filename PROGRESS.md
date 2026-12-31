@@ -22,7 +22,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 
 ## Nächste Schritte
 - **Wochenziel an Tagen mit Lauf und Gym** (Prüfer 31.12., aus dem Code gelesen): Ausdauer = Trainingsminuten der Uhr minus Dauer des Gyms. Zählt der Ring weniger Minuten, als das Gym dauerte, schluckt der Abzug den Lauf (Ring 70, Gym 60, Lauf 40 ergibt 10 statt mindestens 40). StrideAge rechnet genauso. Vorschlag: nie weniger als die Laufminuten des Tages, an beiden Stellen zugleich; Rechnung, also erst sein Ja.
-- Kreatin (v359): Er schrieb „kreativ“, gelesen als Kreatin (er will es ab etwa Februar nehmen). Widerspricht er: Zeile und Blatt umbenennen. Vorschlag offen: Zeiträume als Leiste unter den Kurven von Gewicht und Übungen.
+- Kreatin (v359): Vorschlag offen: Zeiträume als schmale Leiste unter den Kurven von Gewicht und Übungen (drei Varianten zeigen).
 - Ende Januar: Wie oft kürzt er die Wochen des Trainingsplans? (`PLAN-TRAINING.md`, „Offen“)
 - Nicht wieder vorschlagen (seine Wahl 22.12.): Vitalwerte, „mäßig erholt“, Farben der Schlafphasen und Seite eines Laufs anders. Design-Check Runde 3 nur auf sein Wort (Liste im Gedächtnis, `projects/track/spaeter.md`).
 
