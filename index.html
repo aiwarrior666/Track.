@@ -769,6 +769,7 @@ button.sl-bz{width:100%;min-height:44px;font:inherit;color:inherit;background:no
 .dl-t{margin:2px 0 14px;font-size:var(--t-wert);line-height:1.45;color:var(--mid)}
 #dl-body{display:flex;flex-direction:column;gap:12px}
 #dl-body .dl-t{margin-bottom:6px}
+.entries li.kr-f{display:grid;gap:12px;padding:12px 13px;border-top:0} .kr-f .es-geb{margin:0} .entries .kr-f>.ghost{display:block;min-height:44px;text-align:center;background:var(--fill)} #krsheet .es-al .es-geb{margin:0}
 .lastx .note b.dim{font:inherit;letter-spacing:normal;word-spacing:normal;color:var(--muted)}   /* „Leichte Woche“ ist Text, nicht Zahl */
 .blk[hidden]{display:none!important}
 .blk{-webkit-touch-callout:none}
@@ -2492,6 +2493,19 @@ try { if (window.webkit.messageHandlers.track) { var rand = (localStorage.getIte
       </button>
     </div>
     <div id="st-body"></div>
+  </div>
+</dialog>
+
+<!-- Kreatin (31.12.): ob er es gerade nimmt, seit wann, frühere Zeiträume. Von der Gym-Seite -->
+<dialog tabindex="-1" id="krsheet" aria-labelledby="kr-title">
+  <div class="es">
+    <div class="sh-head">
+      <div><h2 id="kr-title">Kreatin</h2><p class="ls-t" id="kr-sub"></p></div>
+      <button type="button" class="x" id="kr-close" aria-label="Schließen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <div class="es-body" id="kr-body"></div>
   </div>
 </dialog>
 
@@ -5623,6 +5637,8 @@ function normK(o) {
   /* Leichte Wochen (P6): Starttag → Endtag, Ende ≥ Start, höchstens 13 Tage dazwischen; null bleibt als gelöscht stehen (wie bei Übungen), höchstens 60 mit Wert (die jüngsten) */
   if (o && o.dl && typeof o.dl === 'object') { const ks = Object.keys(o.dl).filter(isKey).sort(), gut = ks.filter(d => { const e = o.dl[d]; return isKey(e) && e >= d && e <= keyOf(addDays(parseKey(d), 13)); }).slice(-60);
     ks.forEach(d => { if (gut.indexOf(d) >= 0) (out.dl = out.dl || {})[d] = o.dl[d]; else if (o.dl[d] === null) (out.dl = out.dl || {})[d] = null; }); }
+  /* Kreatin (31.12., Abschnitt „Kraft: Kreatin“): kr[Beginn] = letzter Tag, 1 = läuft noch; null bleibt als gelöscht stehen. Nur mit Einträgen; was sich überschneidet, fasst krListe() zusammen */
+  if (o && o.kr && typeof o.kr === 'object') Object.keys(o.kr).filter(isKey).sort().forEach(d => { const e = o.kr[d]; if (e === null || e === 1 || (isKey(e) && e >= d)) (out.kr = out.kr || {})[d] = e; });
   /* Training auf der Apple Watch je Tag (v103, gymUhr()): s = Dauer in Sekunden, hr = mittlerer Puls, h = Kennung des Trainings (damit eine zweite Lesung nachbessert) */
   out.uhr = {};
   if (o && o.uhr && typeof o.uhr === 'object') for (const d in o.uhr) { const u = o.uhr[d]; if (isKey(d) && u && typeof u === 'object' && u.s >= 60 && u.s <= 43200) out.uhr[d] = Object.assign({ s: Math.round(u.s) }, u.hr >= 30 && u.hr <= 250 ? { hr: Math.round(u.hr) } : {}, typeof u.h === 'string' && u.h ? { h: u.h.slice(0, 40) } : {}); }
@@ -6373,7 +6389,7 @@ function kraftHTML(curYM) {
   /* Einheiten in seiner Reihenfolge, jede mit einem Ring: in der laufenden Woche trainiert grün mit Haken, sonst leer. Seit G2 (16.12.) kein „dran“, keine Platznummer; jede lässt sich antippen und starten. */
   h += plans.length ? wochenHTML(plans) : '<p class="note">Lege einen Plan an, zum Beispiel Torso, und starte dein Training von hier.</p>';
   /* „Training planen“ steht seit 29.12. im Blatt hinter „Anpassen“ (sein Wort: „training planen button anders machen unter anpassen oder so“); läuft ein Plan, bleibt „Deine Woche“ hier */
-  h += (tpDa() || !anp ? tpEinstieg() : '') + (plans.length && !GYM ? '<ul class="entries" data-blk="pc-ein" data-n="Plan-Check"><li><button type="button" class="two es-wert" data-tp="check"><span class="l"><span>Plan-Check</span><small>Wie gut dein Plan zu deinem Ziel passt</small></span><b class="dim">' + pcKurz() + CHEV(1) + '</b></button></li></ul>' : '');
+  h += (tpDa() || !anp ? tpEinstieg() : '') + (plans.length && !GYM ? '<ul class="entries" data-blk="pc-ein" data-n="Plan-Check"><li><button type="button" class="two es-wert" data-tp="check"><span class="l"><span>Plan-Check</span><small>Wie gut dein Plan zu deinem Ziel passt</small></span><b class="dim">' + pcKurz() + CHEV(1) + '</b></button></li></ul>' : '') + (GYM ? '' : krZeileHTML());
   /* Übungen und Einheiten stehen seit v152 im Blatt „Plan“ (sein Wort 28.11.: „Übungen und Einheiten wegmachen, irgendwo anders hin, unter Plan-Einstellungen oder so“; v148 bis v151 eine Leiste hier) */
   return h;
 }
@@ -6389,6 +6405,7 @@ function kKlick(e) {
   else if (a === 'plan') openP(t.dataset.id || null);
   else if (a === 'gen') openG();   // P9: leeres Gym
   else if (a === 'ordnen') openO();
+  else if (a === 'kr') openKr();
   else if (a === 'dl') openDl();   // P6: Zeile „Leichte Woche“ unter dem Startknopf
   else if (a === 'woche') {   // neue Woche beginnen oder die begonnene, noch leere wieder zurücknehmen; „Rückgängig“ über data-undo
     if (performance.now() - woT < 700) return; woT = performance.now();
@@ -8306,6 +8323,78 @@ dldlg.addEventListener('click', e => {
 });
 /* Dritter Weg im Blatt Stillstand (P5): die leichte Woche, solange keine läuft und nur für eine Übung im Plan (wie „Ersatzübung“; die Woche gilt für den Plan) */
 stWege.push({ a: 'dl', html: id => dlAm(todayKey()) || !kPlans().some(pl => pl.items.some(it => it.id === id)) ? '' : '<li><button type="button" class="two" data-st="dl" aria-haspopup="dialog"><span class="l"><span>Leichte Woche</span><small>Eine Woche alles leichter</small></span><b class="dim">' + CHEV(1) + '</b></button></li>', tun: () => openDl() });
+
+/* ---------- Kraft: Kreatin ---------- */
+/* Sein Wunsch 31.12. („füge beim Training eine Option hinzu, ob man gerade …, damit man das tracken kann“): eine Zeile auf der Gym-Seite, dahinter ein Schalter, der Beginn und frühere Zeiträume.
+   Gespeichert wird nur, von wann bis wann (K.kr[Beginn] = letzter Tag, 1 = läuft). Aus heißt: heute war der letzte Tag. An und am selben Tag wieder aus hinterlässt nichts, aus und spätestens
+   am nächsten Tag wieder an läuft als derselbe Zeitraum weiter: Ein Vertippen macht aus einem Zeitraum nie zwei.
+   Wirkung: 3 g am Tag füllen den Muskel in rund 28 Tagen, nach dem Absetzen ist er nach rund 30 Tagen wieder wie davor [Hultman 1996, 10.1152/jappl.1996.81.1.232]; dabei steigen Körperwasser und
+   Gewicht [Powers 2003, PMC155510; Bone 2017, 10.1249/MSS.0000000000001174]. Darum der Satz zur Waage in den ersten und den letzten vier Wochen. Gerechnet wird damit nichts. */
+const krdlg = $('#krsheet'), KR_WO = 28;
+let krAuf = '';   // Beginn des aufgeklappten früheren Zeitraums
+/* Zeiträume, alt zuerst: { von, bis (null = läuft), k: Schlüssel in K.kr }; was sich überschneidet oder aneinanderstößt (zwei Geräte, eine eingelesene Sicherung), ist einer */
+function krListe() {
+  const l = [];
+  Object.keys(K.kr || {}).filter(d => K.kr[d]).sort().forEach(d => { const bis = K.kr[d] === 1 ? null : K.kr[d], z = l[l.length - 1];
+    if (z && (!z.bis || d <= keyOf(addDays(parseKey(z.bis), 1)))) { z.k.push(d); if (z.bis && (!bis || bis > z.bis)) z.bis = bis; } else l.push({ von: d, bis, k: [d] }); });
+  return l;
+}
+const krLauf = () => krListe().find(p => !p.bis) || null;
+const krTage = (p, t) => Math.max(1, dlTage(p.von, p.bis || t || todayKey()) + 1);
+const krDatum = d => (d.slice(0, 4) === todayKey().slice(0, 4) ? DF_SHORT : DF_YEAR).format(parseKey(d));
+/* Einen Zeitraum neu schreiben (p = der alte oder null; von leer = löschen) */
+function krSetz(p, von, bis) { const q = {}; if (p) p.k.forEach(d => { q[d] = null; }); if (von) q[von] = bis || 1; kdoc.patch({ kr: q }); }
+function krZeileHTML() {
+  const a = krLauf(), l = krListe(), z = l[l.length - 1];
+  return '<ul class="entries" data-blk="kr-ein" data-n="Kreatin"><li><button type="button" class="two es-wert" data-k="kr" aria-haspopup="dialog"><span class="l"><span>Kreatin</span>' +
+    (a ? '<small>seit ' + krDatum(a.von) + '</small>' : z ? '<small>zuletzt bis ' + krDatum(z.bis) + '</small>' : '') + '</span><b class="dim">' + (a ? 'Tag ' + krTage(a) : 'aus') + CHEV(1) + '</b></button></li></ul>';
+}
+function krSatz() {
+  const t = todayKey(), l = krListe(), a = krLauf(), z = l[l.length - 1];
+  if (a) return krTage(a) <= KR_WO ? 'In den ersten vier Wochen zeigt die Waage oft rund 1 kg mehr. Das ist Wasser im Muskel, kein Fett.' : '';
+  return z && dlTage(z.bis, t) <= KR_WO ? 'Es wirkt noch rund vier Wochen nach. Das Wasser im Muskel geht dabei zurück, die Waage zeigt oft rund 1 kg weniger.' : '';
+}
+const krFeld = (id, name, v, min) => '<label class="es-geb"><span>' + name + '</span><input type="date" id="' + id + '" max="' + todayKey() + '"' + (min ? ' min="' + min + '"' : '') + ' value="' + v + '"></label>';
+function krTexte() { const a = krLauf(), s = krSatz(), n = $('#kr-note'); $('#kr-sub').textContent = a ? 'Tag ' + krTage(a) : ''; $('#kr-sub').hidden = !a; if (n) { n.textContent = s; n.hidden = !s; } }
+function paintKr() {
+  const a = krLauf(), alt = krListe().filter(p => p.bis).reverse();
+  $('#kr-body').innerHTML = '<ul class="entries"><li><button type="button" class="two sch" role="switch" aria-checked="' + !!a + '" data-kr="an" data-undo="Kreatin ' + (a ? 'aus' : 'an') + '"><span class="l"><span>Nehme ich gerade</span></span><span class="sw" aria-hidden="true"></span></button></li></ul>' +
+    (a ? '<div class="card es-start es-al">' + krFeld('kr-von', 'Beginn', a.von) + '</div>' : '') + '<p class="note" id="kr-note"></p>' +
+    (alt.length ? secHTML('Früher') + '<ul class="entries">' + alt.map(p => { const auf = krAuf === p.von;
+      return '<li><button type="button" class="two es-wert" data-kr="auf" data-v="' + p.von + '" aria-expanded="' + auf + '"><span class="l"><span>' + krDatum(p.von) + ' bis ' + krDatum(p.bis) + '</span></span><b class="dim fold">' + krTage(p) + (krTage(p) === 1 ? ' Tag' : ' Tage') + CHEV_D + '</b></button></li>' +
+        (auf ? '<li class="kr-f">' + krFeld('kr-av', 'Beginn', p.von) + krFeld('kr-ab', 'Letzter Tag', p.bis) + '<button type="button" class="ghost danger" data-kr="weg" data-undo="Zeitraum gelöscht">Löschen</button></li>' : ''); }).join('') + '</ul>' : '');
+  krTexte();
+}
+function openKr() { krAuf = ''; paintKr(); openDlg(krdlg); krdlg.scrollTop = 0; }
+$('#kr-close').addEventListener('click', () => closeDlg(krdlg));
+krdlg.addEventListener('click', e => {
+  if (e.target === krdlg) return closeDlg(krdlg);
+  const b = e.target.closest('[data-kr]'); if (!b) return;
+  const w = b.dataset.kr, t = todayKey(), a = krLauf(), l = krListe(), z = l[l.length - 1];
+  if (w === 'an') {
+    if (a) krSetz(a, a.von >= t ? '' : a.von, t);
+    else if (z && z.bis >= keyOf(addDays(parseKey(t), -1))) krSetz(z, z.von);
+    else krSetz(null, t);
+    krAuf = '';
+  } else if (w === 'auf') krAuf = krAuf === b.dataset.v ? '' : b.dataset.v;
+  else if (w === 'weg') { const p = l.find(q => q.von === krAuf); if (p) krSetz(p, ''); krAuf = ''; }
+  paintKr(); if (w !== 'auf') renderTraining();
+  const f = krdlg.querySelector(w === 'auf' ? '[data-kr="auf"][data-v="' + b.dataset.v + '"]' : '[data-kr="an"]'); if (f) f.focus({ preventScroll: true });
+});
+/* Datum geändert: nur gespeichert und die Texte nachgezogen, das Feld selbst bleibt stehen (am iPhone meldet das Rad jeden Schritt, ein neu gezeichnetes Feld schlösse es) */
+krdlg.addEventListener('change', e => {
+  const id = e.target.id, l = krListe(), p = id === 'kr-von' ? krLauf() : id === 'kr-av' || id === 'kr-ab' ? l.find(q => q.von === krAuf) : null; if (!p) return;
+  const v = e.target.value, von = id === 'kr-ab' ? p.von : v, bis = id === 'kr-von' ? null : id === 'kr-ab' ? v : p.bis, nah = d => keyOf(addDays(parseKey(d), 1));
+  const f = !isKey(v) ? 'Bitte ein Datum wählen.' : von > todayKey() || (bis && bis > todayKey()) ? 'Das liegt in der Zukunft.' : bis && bis < von ? 'Der letzte Tag liegt vor dem Beginn.' :
+    l.some(q => q.von !== p.von && (!bis || q.von <= nah(bis)) && (!q.bis || von <= nah(q.bis))) ? 'Da steht schon ein anderer Zeitraum.' : '';
+  if (f) { e.target.value = id === 'kr-ab' ? p.bis : p.von; return melde(f); }
+  krSetz(p, von, bis);
+  if (id !== 'kr-von') { krAuf = von; const n = krListe().find(q => q.von === von), k = krdlg.querySelector('[data-kr="auf"][aria-expanded="true"]');
+    if (n && k) { k.dataset.v = von; k.querySelector('.l>span').textContent = krDatum(n.von) + ' bis ' + krDatum(n.bis); k.querySelector('b').firstChild.textContent = krTage(n) + (krTage(n) === 1 ? ' Tag' : ' Tage'); } }
+  krTexte(); renderTraining();
+});
+/* Für den Server: die Zeiträume und, solange einer läuft, seit wann */
+const krServer = () => (l => l.length ? l.map(p => Object.assign({ von: p.von }, p.bis ? { bis: p.bis } : { laeuft: true })) : undefined)(krListe());
 
 /* ---------- Kraft: Plan erstellen ---------- */
 /* Plan-Generator (Nacht 12./13.12., P4; Zahlen aus wissenschaft.md 4–5, konkurrenz.md Anhang A). Im Blatt „Plan“ unter „Einheit hinzufügen“ die Zeile „Plan erstellen lassen“:
@@ -14460,6 +14549,7 @@ function svGym() {
       return s && { uebung: K.ex[id].n, art: s.art === 'rueck' ? 'schwächer' : 'steht', seit_einheiten: s.n }; }).filter(Boolean)),
     nach_pause_leichter: E.pl === 0 ? false : undefined,
     tagesform: E.tf === 1 ? true : undefined,
+    kreatin: krServer(),   // nur, wenn er es festhält
     kraft_je_kg: (j => j && { was: 'Kraft geteilt durch Körpergewicht, heute gegen einen Monat davor (Stand der 30 Tage, ohne Übungen mit eigenem Körper)', prozent: svR(j.p * 100, 1), kraft_prozent: svR(j.kraft * 100, 1), gewicht_prozent: svR(j.kg * 100, 1), uebungen: j.n })((t => kraftJeKg(t, monatVor(t)))(todayKey())) || null };   // v242
 }
 const ART_LAUF = { z2: 'Zone 2', ll: 'Langer Lauf', tp: 'Tempo', is: 'Intervall', wk: 'Wettkampf' };   // seit 18.12. fünf Arten (bis dahin is = „Intervall/Schwelle“)
@@ -14565,7 +14655,7 @@ function svHeute() {
   if (istAn('kraft')) {
     const plans = kPlans(), r = plans.length ? planRunde(plans) : null, tage = svGymTage(), mo = keyOf(monOf(heute));
     o.gym = Object.assign(r ? { woche: planWochen(plans).length, offen: plans.filter(x => !r.done[x.id]).map(x => x.n), einheiten: plans.map(x => x.n) } : {},
-      { diese_woche: tage.filter(d => d >= mo).length, heute: kDay(tk).length > 0 || !!K.live, letzte: tage.slice(-5).reverse().map(d => { const e = svEinheit(d); return { tag: e[0], einheit: e[1], minuten: e[2], uebungen: e[4].length, saetze: e[4].reduce((a, u) => a + u[1].split(' ').length, 0) }; }) });
+      { diese_woche: tage.filter(d => d >= mo).length, heute: kDay(tk).length > 0 || !!K.live, letzte: tage.slice(-5).reverse().map(d => { const e = svEinheit(d); return { tag: e[0], einheit: e[1], minuten: e[2], uebungen: e[4].length, saetze: e[4].reduce((a, u) => a + u[1].split(' ').length, 0) }; }) }, (a => a ? { kreatin: { seit: a.von, tag: krTage(a, tk) } } : {})(krLauf()));
   }
   if (istAn('cardio')) {
     const runs = tRuns(), mo = keyOf(monOf(heute));
