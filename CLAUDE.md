@@ -1,6 +1,6 @@
 # Stride. (Repo Track.) – Projektwissen (App-Stand v358)
 
-Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
+Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
 
 ## Dateien und Pflege
 - Diese Datei: nur was jede Sitzung braucht, unter 15 KB. Alles Weitere steht in den Nachschlagewerken; dort suchen und nur den passenden Abschnitt lesen.
@@ -55,7 +55,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - **Erst sammeln, gebaut wird nur auf sein Wort** (30.12.: „immer warten mit bauen! eerst sammeln und auf mein wort bauen“): Wünsche und jede Wahl (auch „A“, „1“, „ja“ zu einem Bild) nur in `WUENSCHE.md` eintragen; Bilder und Entwürfe ja, `index.html` nein. Auf sein „bauen“: alles in einem Zug auf dem `claude/…`-Zweig, je Schritt committen und hochladen, dann hochzählen, `node tests/alle.js`, Grenztage, eine Veröffentlichung nach `main`, dann sagen, was er am iPhone prüfen soll.
 - Sparsam: Testausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
 - Möglichst immer clean (sein Wort 3.12.): ein Zeichen statt eines Worts, wo er es versteht (Rekord = goldener Pokal); keine Zusatzzeilen, Prozente oder Beschriftungen, die nichts Neues sagen. Im Zweifel weglassen.
-- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder zeigen, seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“. Vorher immer prüfen, ob es so aussehen darf (`DESIGN.md`, „Eigenständig“).
+- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder zeigen, seine Wahl abwarten; A, B, C groß über jeder Variante; links immer der heutige Stand, beschriftet „Heute“; dazu immer D: rein von Claude, ohne Rücksicht auf seine Design-Regeln (sein Wort 31.12.). Vorher immer prüfen, auch bei D, ob es so aussehen darf (`DESIGN.md`, „Eigenständig“).
 - Server (sein Wort 9.12.): Was in Track. dazukommt und Sinn macht, kommt ohne Nachfrage mit auf den Server, und was Claude dort ablegt und Track. braucht, kommt in Track.; Server und Gedächtnis dabei maximal schnell halten (kleine Dokumente, Tägliches in `track-heute`). Plan und Liste: `PLAN-SERVER.md`.
 - Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
 
