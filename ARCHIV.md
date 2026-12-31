@@ -2,6 +2,10 @@
 
 Verlauf, der nicht mehr jede Sitzung braucht: wird zu Beginn nicht gelesen, nur bei Bedarf durchsuchen. Verschoben am 11.12.2026 (Aufräumen nach dem System-Audit) aus `PROGRESS.md` und `BEREICHE.md`; nichts gekürzt.
 
+## v359, geänderte Sollwerte mit Grund (31.12.2026)
+- Glas statt fester Grautöne: `flaechen` (neu: Kasten nur auf Seite oder Blatt, Glaskante, jede Schrift 4,5 : 1, Gezogenes deckt), `aufbau`, `design`, `glas`, `graphen`, `auswahl`, `einstellungen`, `gym`. Nachtwerte im Kasten mit drei Spalten: `bedienung` (vorher füllte eine einzelne Kachel die Zeile). Sollwerte zu Look B vom 30.12.: `design`, `aufbau`, `darstellung` (Kante), `gesundheit`, `schlaf` (Folge der Vitalwerte), `graphen` (Rat im Kasten), `anpassen` (`hk-zwei`), `server`, `morgen` (zwei Spalten mehr), Schriftstufe 72.
+- Funde des frischen Prüfers (rund 309 000 Tokens), alle behoben und am Stand davor rot gesehen: ältere Sicherung startete beendetes Kreatin neu · einzelner Wert ohne Fläche beim Ziehen · „Training heute“ verschwand mit dem Kasten der Erholung · Morgenfrage blieb nach zwölf stehen · an und aus verlängerte einen gestern beendeten Zeitraum · Satz zur Waage nach zwei Tagen Einnahme · Blatt über Mitternacht; dazu das Datumsrad (Zwischenschritte in der Zukunft).
+
 ## Glas, Weg bis v359 (aus `WUENSCHE.md` und `DESIGN.md`, 31.12.2026, nichts gekürzt; Entwürfe `tests/werkzeug/look/glas/`)
 - **Sammelliste für den nächsten Bau (seit 30.12.; gebaut wird erst auf sein Wort „bauen“):**
   - v359 (neuer Look und sechs neue Teile) liegt fertig auf dem Zweig und wartet mit; vor der Veröffentlichung noch `alle.js` und Grenztage.
