@@ -74,6 +74,10 @@ lauf(async () => {
     P.ok('Einheit in Kacheln immer klein (auch „%“)' + b, fe.length >= 2 && fe.every(Boolean), fe.join());
     await p.click('#v-training .rows.one .row:nth-child(2)'); await p.waitForTimeout(300);
     P.ok('laufendes Training: das Wort „Pause“ in der Textschrift' + b, await p.evaluate(() => /Pause/.test(document.querySelector('#l-rest').textContent) && !/Mono/.test(getComputedStyle(document.querySelector('#l-rest')).fontFamily.split(',')[0])));
+    /* Glas (31.12.): Ein Kasten, den er gerade verschiebt, deckt; sonst liest man zwei Kästen übereinander. Losgelassen ist er wieder Glas */
+    await p.evaluate(d => { localStorage.clear(); localStorage.setItem('takt.v1', d); }, roh); await p.reload(); await p.waitForTimeout(300); await bereich(p, 'heute');
+    { const k = await (await p.$('#v-heute .vk')).boundingBox(), fl = () => p.evaluate(() => { const e = document.querySelector('#v-heute .vk'); return [e.classList.contains('zieht'), getComputedStyle(e).backgroundColor]; }); await p.mouse.move(k.x + 60, k.y + 20); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.move(k.x + 60, k.y - 40, { steps: 6 }); await p.waitForTimeout(100); const zug = await fl(); await p.mouse.up(); await p.waitForTimeout(400); const los = await fl();
+      P.ok('gezogener Kasten deckt, losgelassen wieder Glas' + b, zug[0] && /^rgb\(/.test(zug[1]) && !los[0] && /^rgba\(255, 255, 255, 0\.08/.test(los[1]), JSON.stringify([zug, los])); await p.click('#bb-fertig'); }
     fehler = fehler.concat(o.fehler); if (breite === 390) await o.browser.close();
   }
   await P.ende(o.browser, fehler);

@@ -779,7 +779,7 @@ body.bearb .view .blk *{pointer-events:none}
 body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 @keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}} @keyframes wackel-k{0%{rotate:-1deg}50%{rotate:1deg}100%{rotate:-1deg}}
 @media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s} body.bearb .view .gwk.blk:not(.zieht){animation-name:wackel-k;animation-duration:.26s}}   /* Kacheln wackeln wie Symbole etwas stärker */
-.blk.zieht{--glas:#2B2B2E;z-index:6;opacity:.92;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
+.blk.zieht{--surface:#2B2B2E;z-index:6;opacity:.92;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
 /* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
 /* wie der Home-Bildschirm von iOS (sein Video 19.12. abends): grauer Kreis mit „–“ oben links, keine gestrichelten Rahmen */
 .bb-x{position:absolute;top:-8px;left:-6px;z-index:4;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ink) 55%,var(--bg));display:grid;place-items:center;cursor:pointer}
