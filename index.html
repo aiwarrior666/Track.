@@ -62,7 +62,7 @@
     /* Glas (sein Wort 31.12.: „Bau 1“; löst die festen Grautöne der Ebenen vom 23.12. auf Seiten und in Kästen ab): Hinter der Seite liegt ein weiches Licht von oben (--licht, steht beim Scrollen still),
        jeder Kasten ist dieselbe Glasscheibe darauf (--glas), jeder Knopf und jedes Feld eine zweite (--knopf). So ist weiter alles, was auf etwas liegt, genau eine Stufe heller, egal wo es liegt.
        --ebene-1 ist das Ende des Lichts, --ebene-2 der Grund jedes Blatts (deckend, einfarbig), --griff die Greifleiste und leise Striche. Regel: DESIGN.md, „Glas“; geprüft von tests/flaechen.js. */
-    --ebene-1:#0A0A0B; --ebene-2:#17171A; --glas:rgba(255,255,255,.085); --knopf:rgba(255,255,255,.1); --griff:#3A3A3F;
+    --ebene-1:#0A0A0B; --ebene-2:#17171A; --glas:rgba(255,255,255,.085); --knopf:rgba(255,255,255,.1); --griff:#3A3A3F; --zug:#2B2B2E;
     --licht:radial-gradient(150% 640px at 50% -40px,#25252A 0%,#1A1A1D 40%,#0D0D0F 76%,var(--ebene-1) 100%);
     --bg:var(--ebene-1); --surface:var(--glas); --fill:var(--knopf); --glass:rgba(30,30,32,.62); --glass-sel:rgba(255,255,255,.12); --tab-cut:#1B1B1D; --sheet-fest:var(--ebene-2); --ink:#F5F5F7; --muted:#ABABB2; --line:rgba(255,255,255,.09);
     --sel:rgba(255,255,255,.16);
@@ -779,7 +779,7 @@ body.bearb .view .blk *{pointer-events:none}
 body.bearb .view .blk .blk,body.bearb .view .blk .bb-x{pointer-events:auto}
 @keyframes wackel{0%{rotate:-.35deg}50%{rotate:.35deg}100%{rotate:-.35deg}} @keyframes wackel-k{0%{rotate:-1deg}50%{rotate:1deg}100%{rotate:-1deg}}
 @media (prefers-reduced-motion:no-preference){body.bearb .view .blk:not(.zieht):not(.nw){animation:wackel .32s ease-in-out infinite}body.bearb .view .blk:nth-child(2n){animation-delay:-.16s} body.bearb .view .gwk.blk:not(.zieht){animation-name:wackel-k;animation-duration:.26s}}   /* Kacheln wackeln wie Symbole etwas stärker */
-.blk.zieht{--surface:#2B2B2E;z-index:6;opacity:.92;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
+.blk.zieht{--surface:var(--zug);z-index:6;opacity:.92;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
 /* seine Wahl B (10.12.): rotes „–“ oben rechts, jeder Block gestrichelt umrandet */
 /* wie der Home-Bildschirm von iOS (sein Video 19.12. abends): grauer Kreis mit „–“ oben links, keine gestrichelten Rahmen */
 .bb-x{position:absolute;top:-8px;left:-6px;z-index:4;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ink) 55%,var(--bg));display:grid;place-items:center;cursor:pointer}
@@ -1894,6 +1894,7 @@ button.st-card:active{transform:scale(var(--nach-gross))}
 .vk .gw-raster{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:24px} .vk .gwk{gap:4px;padding:0;border-radius:0;background:none;box-shadow:none} .vk .gwk b{font-size:var(--t-blatt);line-height:1.2;letter-spacing:-.055em} .vk .gwk b small{letter-spacing:0} .vk .nw-n{font-size:var(--t-neben)} .vk .gwk .nw-b{margin:12px 0 4px}
 .vk .gwk.aus b{color:var(--danger)} .vk .gwk.aus b small{color:var(--muted)} .vk .gwk.aus .nw-b i{opacity:.45}
 .vk .gwk:has(.nw-b em)>.gw-s{display:none} .vk .gwk>.nw-b.ohne{display:none} .vk .gwk>.gw-s{margin-top:4px;font-size:var(--t-etikett);font-weight:500;white-space:nowrap}   /* das Wort nur, wo keine Linie ist: Schlafscore, Bedarf, noch zu wenig Nächte */
+.vk .gwk.zieht{border-radius:var(--r-klein);background:var(--zug);box-shadow:0 0 0 8px var(--zug),0 18px 40px -8px rgba(0,0,0,.55)}   /* ein Wert im Kasten hat sonst keine Fläche: Gezogen deckt er, mit 8 px Luft */
 .vk .gwk>.bb-x{width:18px;height:18px;left:auto;right:-8px;top:-4px}   /* rechts vom Namen, links läge es darauf */
 .vw.zwei .gw-raster{gap:12px} .vw.zwei>.bb-x{display:none}   /* „–“ trägt jede der zwei Kacheln selbst; das der Hülle läge genau darauf */
 /* Kante der Kästen (Glas, 31.12.): oben und unten ein feiner heller Strich mit weichem Auslauf, an den Seiten fast nichts, außen haarfein dunkel. Ein Kasten in einem Kasten ist keine zweite Scheibe: keine Fläche, keine Kante.
@@ -8329,9 +8330,9 @@ stWege.push({ a: 'dl', html: id => dlAm(todayKey()) || !kPlans().some(pl => pl.i
    Gespeichert wird nur, von wann bis wann (K.kr[Beginn] = letzter Tag, 1 = läuft). Aus heißt: heute war der letzte Tag. An und am selben Tag wieder aus hinterlässt nichts, aus und spätestens
    am nächsten Tag wieder an läuft als derselbe Zeitraum weiter: Ein Vertippen macht aus einem Zeitraum nie zwei.
    Wirkung: 3 g am Tag füllen den Muskel in rund 28 Tagen, nach dem Absetzen ist er nach rund 30 Tagen wieder wie davor [Hultman 1996, 10.1152/jappl.1996.81.1.232]; dabei steigen Körperwasser und
-   Gewicht [Powers 2003, PMC155510; Bone 2017, 10.1249/MSS.0000000000001174]. Darum der Satz zur Waage in den ersten und den letzten vier Wochen. Gerechnet wird damit nichts. */
+   Gewicht [Powers 2003, PMC155510; Bone 2017, 10.1249/MSS.0000000000001174]. Darum der Satz zur Waage in den ersten vier Wochen und, nach mindestens zwei Wochen Einnahme (halb gefüllt), in den vier nach dem letzten Tag. Gerechnet wird damit nichts. */
 const krdlg = $('#krsheet'), KR_WO = 28;
-let krAuf = '';   // Beginn des aufgeklappten früheren Zeitraums
+let krAuf = '', krWar = null;   // Beginn des aufgeklappten früheren Zeitraums; krWar: { tag, von, bis } eines eben wieder eingeschalteten Zeitraums, damit „an“ und gleich wieder „aus“ nichts verlängert
 /* Zeiträume, alt zuerst: { von, bis (null = läuft), k: Schlüssel in K.kr }; was sich überschneidet oder aneinanderstößt (zwei Geräte, eine eingelesene Sicherung), ist einer */
 function krListe() {
   const l = [];
@@ -8352,7 +8353,7 @@ function krZeileHTML() {
 function krSatz() {
   const t = todayKey(), l = krListe(), a = krLauf(), z = l[l.length - 1];
   if (a) return krTage(a) <= KR_WO ? 'In den ersten vier Wochen zeigt die Waage oft rund 1 kg mehr. Das ist Wasser im Muskel, kein Fett.' : '';
-  return z && dlTage(z.bis, t) <= KR_WO ? 'Es wirkt noch rund vier Wochen nach. Das Wasser im Muskel geht dabei zurück, die Waage zeigt oft rund 1 kg weniger.' : '';
+  return z && krTage(z) >= KR_WO / 2 && dlTage(z.bis, t) <= KR_WO ? 'Es wirkt noch rund vier Wochen nach. Das Wasser im Muskel geht dabei zurück, die Waage zeigt oft rund 1 kg weniger.' : '';
 }
 const krFeld = (id, name, v, min) => '<label class="es-geb"><span>' + name + '</span><input type="date" id="' + id + '" max="' + todayKey() + '"' + (min ? ' min="' + min + '"' : '') + ' value="' + v + '"></label>';
 function krTexte() { const a = krLauf(), s = krSatz(), n = $('#kr-note'); $('#kr-sub').textContent = a ? 'Tag ' + krTage(a) : ''; $('#kr-sub').hidden = !a; if (n) { n.textContent = s; n.hidden = !s; } }
@@ -8372,8 +8373,8 @@ krdlg.addEventListener('click', e => {
   const b = e.target.closest('[data-kr]'); if (!b) return;
   const w = b.dataset.kr, t = todayKey(), a = krLauf(), l = krListe(), z = l[l.length - 1];
   if (w === 'an') {
-    if (a) krSetz(a, a.von >= t ? '' : a.von, t);
-    else if (z && z.bis >= keyOf(addDays(parseKey(t), -1))) krSetz(z, z.von);
+    if (a) { krSetz(a, a.von >= t ? '' : a.von, krWar && krWar.tag === t && krWar.von === a.von ? krWar.bis : t); krWar = null; }
+    else if (z && z.bis >= keyOf(addDays(parseKey(t), -1))) { krWar = { tag: t, von: z.von, bis: z.bis }; krSetz(z, z.von); }
     else krSetz(null, t);
     krAuf = '';
   } else if (w === 'auf') krAuf = krAuf === b.dataset.v ? '' : b.dataset.v;
@@ -8381,18 +8382,26 @@ krdlg.addEventListener('click', e => {
   paintKr(); if (w !== 'auf') renderTraining();
   const f = krdlg.querySelector(w === 'auf' ? '[data-kr="auf"][data-v="' + b.dataset.v + '"]' : '[data-kr="an"]'); if (f) f.focus({ preventScroll: true });
 });
-/* Datum geändert: nur gespeichert und die Texte nachgezogen, das Feld selbst bleibt stehen (am iPhone meldet das Rad jeden Schritt, ein neu gezeichnetes Feld schlösse es) */
+/* Datum geändert: nur gespeichert und die Texte nachgezogen, das Feld selbst bleibt stehen (am iPhone meldet das Rad jeden Schritt, ein neu gezeichnetes Feld schlösse es).
+   Passt ein Schritt nicht (Anfang Januar erst der Tag, dann der Monat: kurz in der Zukunft), wird er nur nicht gespeichert; gemeldet und zurückgesetzt wird erst, wenn er das Feld verlässt */
+function krFalsch(el) {
+  const id = el.id, l = krListe(), p = id === 'kr-von' ? krLauf() : id === 'kr-av' || id === 'kr-ab' ? l.find(q => q.von === krAuf) : null; if (!p) return null;
+  const v = el.value, von = id === 'kr-ab' ? p.von : v, bis = id === 'kr-von' ? null : id === 'kr-ab' ? v : p.bis, nah = d => keyOf(addDays(parseKey(d), 1));
+  return { p, von, bis, alt: id === 'kr-ab' ? p.bis : p.von, f: !isKey(v) ? 'Bitte ein Datum wählen.' : von > todayKey() || (bis && bis > todayKey()) ? 'Das liegt in der Zukunft.' : bis && bis < von ? 'Der letzte Tag liegt vor dem Beginn.' :
+    l.some(q => q.von !== p.von && (!bis || q.von <= nah(bis)) && (!q.bis || von <= nah(q.bis))) ? 'Da steht schon ein anderer Zeitraum.' : '' };
+}
+krdlg.addEventListener('focusout', e => { const w = krFalsch(e.target); if (w && w.f) { e.target.value = w.alt; melde(w.f); } });
 krdlg.addEventListener('change', e => {
-  const id = e.target.id, l = krListe(), p = id === 'kr-von' ? krLauf() : id === 'kr-av' || id === 'kr-ab' ? l.find(q => q.von === krAuf) : null; if (!p) return;
-  const v = e.target.value, von = id === 'kr-ab' ? p.von : v, bis = id === 'kr-von' ? null : id === 'kr-ab' ? v : p.bis, nah = d => keyOf(addDays(parseKey(d), 1));
-  const f = !isKey(v) ? 'Bitte ein Datum wählen.' : von > todayKey() || (bis && bis > todayKey()) ? 'Das liegt in der Zukunft.' : bis && bis < von ? 'Der letzte Tag liegt vor dem Beginn.' :
-    l.some(q => q.von !== p.von && (!bis || q.von <= nah(bis)) && (!q.bis || von <= nah(q.bis))) ? 'Da steht schon ein anderer Zeitraum.' : '';
-  if (f) { e.target.value = id === 'kr-ab' ? p.bis : p.von; return melde(f); }
-  krSetz(p, von, bis);
-  if (id !== 'kr-von') { krAuf = von; const n = krListe().find(q => q.von === von), k = krdlg.querySelector('[data-kr="auf"][aria-expanded="true"]');
-    if (n && k) { k.dataset.v = von; k.querySelector('.l>span').textContent = krDatum(n.von) + ' bis ' + krDatum(n.bis); k.querySelector('b').firstChild.textContent = krTage(n) + (krTage(n) === 1 ? ' Tag' : ' Tage'); } }
+  const w = krFalsch(e.target); if (!w || w.f) return;
+  krSetz(w.p, w.von, w.bis);
+  if (e.target.id !== 'kr-von') { krAuf = w.von; const n = krListe().find(q => q.von === w.von), k = krdlg.querySelector('[data-kr="auf"][aria-expanded="true"]');
+    if (n && k) { k.dataset.v = w.von; k.querySelector('.l>span').textContent = krDatum(n.von) + ' bis ' + krDatum(n.bis); k.querySelector('b').firstChild.textContent = krTage(n) + (krTage(n) === 1 ? ' Tag' : ' Tage'); } }
   krTexte(); renderTraining();
 });
+/* Über Mitternacht offen: Tag, Satz und die Grenze der Felder gehen mit, das Feld selbst bleibt */
+let krTagAlt = '';
+function krMit() { const t = todayKey(); if (krTagAlt === t || !krdlg.open) { krTagAlt = t; return; } krTagAlt = t; krdlg.querySelectorAll('input[type="date"]').forEach(i => { i.max = t; }); krTexte(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) krMit(); }); setInterval(krMit, 30000);
 /* Für den Server: die Zeiträume und, solange einer läuft, seit wann */
 const krServer = () => (l => l.length ? l.map(p => Object.assign({ von: p.von }, p.bis ? { bis: p.bis } : { laeuft: true })) : undefined)(krListe());
 
@@ -10219,7 +10228,8 @@ function hTrio(tk, e, bq, rat) {   // rat: die Karte „Bereit für …“ (hRat
   const ord = ['erholung', 'schlaf', 'belastung'], tagS = letzte && (letzte === tk || nachts) ? letzte : tk;
   const held = l.some(q => q.k === 'erholung'), z = l.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)).map(q => '<button type="button" class="tr-k" data-h="erh" data-v="' + q.k + '" aria-label="' + q.n + (q.leer ? (zu ? ', erst nach deiner Antwort' : ', ' + (q.s || 'noch keine Zahl')) : ' ' + q.p + ' von 100' + (q.s ? ', ' + q.s : '')) + '">' + kpHTML(q.k, q.k === 'belastung' ? tk : tagS, q.leer ? null : q.p, q.leer) +
     '<span class="tr-n">' + q.n + '</span>' + (q.s ? '<span class="tr-s' + (q.st === 3 ? ' sig-t' : '') + '">' + esc(q.s) + '</span>' : '') + '</button>');
-  return '<div class="tr">' + (held ? '<div class="tr-h">' + z.shift() + (rat || '') + '</div>' : '') + z.join('') + '</div>' + (held ? '' : rat || '');
+  const drin = held && ((E.lay && E.lay.heute) || { h: [] }).h.indexOf('div-tr') < 0;   // den ganzen Kasten ausgeblendet: „Training heute“ steht für sich (Prüfer 31.12.: sonst verschwände es mit)
+  return '<div class="tr">' + (held ? '<div class="tr-h">' + z.shift() + (drin ? rat || '' : '') + '</div>' : '') + z.join('') + '</div>' + (drin ? '' : rat || '');
 }
 /* Karte unter den drei Werten (v332, seine Wahl 1B vom 22.12.: Heute sagt, was zu tun ist): der Rat aus der Erholung, darunter die offene Einheit der Runde, rechts „Starten“.
    Offen = in dieser Runde weder trainiert noch übersprungen (planRunde); bei mehreren die, die am längsten her ist (noch nie zuerst), bei Gleichstand seine Reihenfolge.
@@ -10785,7 +10795,7 @@ function gleicheNamen(kk) {
 function dateiLeer(d) {
   if (!d || d.app !== 'takt') return false;   // keine Sicherung: das meldet importData
   const w = normW(d.W), t = normT(d.T), k = normK(d.K), n = normN(d.N), m = normMF(d.MF), obj = o => !!o && typeof o === 'object' && Object.keys(o).length > 0;
-  return !((Array.isArray(d.routines) && d.routines.length) || obj(d.LY) || obj(d.MY) || (obj(d.E) && live(d.E)) || live(w.entries) || w.goal != null || live(t.runs) || live(t.kp) || live(t.vo) || live(k.log) || live(k.ex) || live(k.plans || {})
+  return !((Array.isArray(d.routines) && d.routines.length) || obj(d.LY) || obj(d.MY) || (obj(d.E) && live(d.E)) || live(w.entries) || w.goal != null || live(t.runs) || live(t.kp) || live(t.vo) || live(k.log) || live(k.ex) || live(k.plans || {}) || live(k.kr || {}) || live(t.mg || {})
     || live(n.tasks) || live(n.notes) || live(n.work.e) || live(n.uni.e) || live(n.wp) || ['fixed', 'budgets', 'cats', 'acc', 'goals'].some(q => live(m[q] || {})));
 }
 function importData(d) {
@@ -10859,6 +10869,8 @@ function importRoh(d) {
   if (tt.tp && T.tp) { tt.tp = Object.assign({}, tt.tp, { w: Object.assign({}, stripNull(T.tp.w || {}), tt.tp.w) }); tdoc.patch({ tp: null }); }   // Trainingsplan: Die Antworten der Datei gelten ganz (sonst bliebe ein Rennen des Geräts neben „Fitness“ stehen), Wochen ergänzen sich
   tdoc.patch(tt);
   const kk = stripNull(normK(d.K)); delete kk.live; delete kk.wl; if (K.wl) kk.wl = null;   // wl gilt nur für das letzte Training auf diesem Gerät
+  /* Kreatin: „läuft“ in einer älteren Sicherung sagt nichts über das Ende. Was das Gerät über diesen Beginn schon weiß (beendet, verschoben, gelöscht), gilt (Prüfer 31.12.: ein beendeter Zeitraum lief wieder) */
+  for (const d in kk.kr || {}) if (kk.kr[d] === 1 && K.kr && d in K.kr) delete kk.kr[d];
   /* drAlt (18.12., Prüfer): Eine Sicherung von Track. ohne drAlt stammt von vor der Regel, alle ihre Einheiten zählten den 4. Satz als Drop. Dann gilt der Tag nach ihrer letzten Einheit,
      höchstens der Tag, den das Gerät schon hat, nie früher (sonst kippten neuere Einheiten). Übernahmen aus Alpha Progression bringen keinen Tag mit. */
   if (!d.alpha && !(d.K && isKey(d.K.drAlt))) { const ls = Object.keys(kk.log || {}).filter(t => kk.log[t] && live(kk.log[t])).sort(), nach = ls.length ? keyOf(addDays(parseKey(ls[ls.length - 1]), 1)) : ''; if (nach && nach > (K.drAlt || '')) kk.drAlt = nach; }
@@ -11550,14 +11562,14 @@ document.addEventListener('click', e => {
     if (!b.parentElement.closest('.ovs, .nws, .gw-raster') && ![...layBox(view).children].some(c => c !== b && c.classList.contains('blk') && !c.hidden)) { haptik('fehler'); if (!ruhig()) b.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '0' }], { duration: 260 }); return; }
     haptik('mittel');
     const weg = () => { if (b.matches('.ov, .hk, .vw-hk')) { setE({ aus: Object.assign({}, E.aus, { [k.slice(3)]: 1 }) }); layNeu(view); return; }
-      const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); if (k === 'sec-h-erh') { layNeu(view); return; } b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
+      const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.concat([k]) }); if (k === 'sec-h-erh' || k === 'div-tr') { layNeu(view); return; } b.hidden = true; layAn(view); if (view === 'heute') heuteFuellen(); };
     if (ruhig()) weg(); else b.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.86)' }], { duration: 180, easing: 'ease-in' }).onfinish = weg;
     return; }
   if (a) { e.stopPropagation(); haptik('wahl'); const s = bearb;
     if (a.dataset.bb === 'std') { laySetze(s, null); if (s === 'heute') setE({ ovReihe: null, aus: {} }); layNeu(view); return; }
     const k = a.dataset.bk;
     if (/^ov-/.test(k) && s === 'heute') { const u = Object.assign({}, E.aus); delete u[k.slice(3)]; setE({ aus: u }); layNeu(view); return; }
-    const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.filter(q => q !== k) }); if (k === 'sec-h-erh') { layNeu(view); return; }
+    const L = (E.lay && E.lay[s]) || { o: [], h: [] }; laySetze(s, { o: L.o, h: L.h.filter(q => q !== k) }); if (k === 'sec-h-erh' || k === 'div-tr') { layNeu(view); return; }
     const b = layBox(view).querySelector('.blk[data-blk="' + k + '"]'); if (b) { b.hidden = false; layAn(view); if (!ruhig()) b.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: KAL_EASE }); }
     return; }
   if (t.closest && t.closest('.view')) { e.stopPropagation(); e.preventDefault(); }
@@ -11616,7 +11628,8 @@ function zugEnde() {
 }
 document.addEventListener('pointerdown', e => {
   if (zug || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const t = e.target, b = t.closest && t.closest('.view .blk');
+  const t = e.target; let b = t.closest && t.closest('.view .blk');
+  if (b && b.matches('.tr-h > .rt')) b = b.parentElement.closest('.blk');   // „Training heute“ hat allein keinen anderen Platz: Es zieht den ganzen Kasten mit
   if (!b || t.closest('.bb-x, svg.scrub, input, textarea, select, .griff, [contenteditable]') || !layBox(view).contains(b) || !laySeite(view)) return;
   if (zLang) clearTimeout(zLang.t);
   zLang = { x: e.clientX, y: e.clientY, t: setTimeout(() => { const z = zLang; zLang = null; if (!bearb) { if (!bbAn()) return; haptik('mittel'); } else haptik('wahl'); zugStart(b, z.y, z.x); }, bearb ? 150 : 500) };
@@ -12633,7 +12646,7 @@ function nSpaet(tag) {
 function nMerk() { const tk = todayKey(), x = T.kp[tk]; if (!x || !x.nb || !ST.dat || ST.dat.tag !== tk) return; const f = nStand(tk) === 'frage'; if (f !== (x.nx === x.nb)) kpLeise(tk, { nx: f ? x.nb : null }); }
 /* „unterwegs“ endet nach 90 min und die Morgen-Abfrage um 12 Uhr, ohne dass neue Daten kommen: Die offene Seite zeichnet sich dann selbst neu (Prüfer 23.12.); ebenso sonntags um 12 Uhr, wenn StrideAge neu gerechnet wird (v357) */
 let nsAlt = '';
-setInterval(() => { if (document.hidden || document.body.classList.contains('bearb')) return; nMerk(); const tk = todayKey(), k = tk + '|' + mgZu(tk) + '|' + abZu() + '|' + nStand(tk) + '|' + alWoche(), erst = !nsAlt; if (k === nsAlt) return; nsAlt = k;
+setInterval(() => { if (document.hidden || document.body.classList.contains('bearb')) return; nMerk(); const tk = todayKey(), k = tk + '|' + mgZu(tk) + '|' + !!mgKurz(tk) + '|' + abZu() + '|' + nStand(tk) + '|' + alWoche(), erst = !nsAlt; if (k === nsAlt) return; nsAlt = k;
   if (!erst) { if (!$('#v-heute').hidden) renderHome(); if (!$('#v-gewicht').hidden) renderWeight(); } }, 2e4);
 /* Karte mit der Frage (Heute und die Seiten Schlaf und Erholung) */
 const nFrageHTML = tag => { if (nStand(tag) !== 'frage') return ''; const x = T.kp[tag], a = slAbw(tag), sp = !!a && a.auf > -90;   // sp: die Uhr kam erst in der Nacht an den Arm
@@ -13615,7 +13628,8 @@ function mgPruef() {
 const mgFertig = o => { const tk = mgHeute; tdoc.patch({ mg: { [tk]: o } }); mgErg = !!((o.s && mgTage().length >= MG_SOLL) || (o.a && abTage().length >= MG_SOLL) || (o.t && abTr().length >= MG_SOLL)); if (mgErg) mgMalen(); else closeDlg(mgdlg); renderHome(); renderWeight(); };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
   if (a === 'auf' || a === 'ab') return openMg(a === 'ab' ? 'a' : 'm');
-  if (a === 'k') { const tk = todayKey(), r = erTag(tk); haptik('wahl'); tdoc.patch({ mg: { [tk]: Object.assign({ g: +b.dataset.v }, r ? { er: r.p } : {}) } }); renderHome(); return; }
+  if (a === 'k') { const tk = todayKey(), r = erTag(tk); if (!mgKurz(tk)) return renderHome();   // seit mittags offen: zählt nicht mehr als Morgen (Prüfer 31.12.)
+    haptik('wahl'); tdoc.patch({ mg: { [tk]: Object.assign({ g: +b.dataset.v }, r ? { er: r.p } : {}) } }); renderHome(); return; }
   /* Blieb das Blatt bis nach Mitternacht offen, gehört die Antwort nicht mehr zu diesem Morgen (der Abend geht bis 3 Uhr) */
   if (mgHeute !== mgTag()) return closeDlg(mgdlg);
   /* Abend: „Überspringen“ gilt nur der gezeigten Frage (v346), die andere kommt noch, und Beantwortetes bleibt */
