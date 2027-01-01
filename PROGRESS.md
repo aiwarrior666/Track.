@@ -3,7 +3,7 @@
 Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur, wenn es darum geht). Älteres: `ARCHIV.md`. Unter „Aktueller Stand“ die letzten fünf Versionen mit je ein bis zwei Sätzen; Einzelheiten (geänderte Sollwerte mit Grund) gleich ins Archiv. Was erledigt oder am iPhone gesehen ist, fällt weg.
 
 ## Aktueller Stand
-- **v360 (31.12., veröffentlicht; `alle.js` und sieben Grenztage mit alter, dazu, morgen grün; frischer Prüfer: zwei Funde behoben):** Heute zeigt Erholung, Schlafscore und Belastung als wachsenden Kreis neben der Zahl (`DESIGN.md`, „Kreis des Tages“); die Seiten behalten die Balken der Woche. Ausdauer (Wochenziel und StrideAge) ist an keinem Tag weniger als die Läufe dieses Tages.
+- **v360 (31.12., veröffentlicht; `alle.js` und sieben Grenztage mit alter, dazu, morgen grün; frischer Prüfer: zwei Funde behoben; GitHub-Tests grün):** Heute zeigt Erholung, Schlafscore und Belastung als wachsenden Kreis neben der Zahl (`DESIGN.md`, „Kreis des Tages“); die Seiten behalten die Balken der Woche. Ausdauer (Wochenziel und StrideAge) ist an keinem Tag weniger als die Läufe dieses Tages.
 - **v359 (31.12., veröffentlicht; `alle.js` und sieben Grenztage mit alter, morgen, belastung, schlaf, dazu, gym grün; frischer Prüfer über v358 und v359: sieben kleine Funde behoben):** neuer Look: Erholung führt auf Heute, Werte je in einem Kasten, Kästen aus Glas über einem weichen grauen Licht (`DESIGN.md`, „Glas“). Neu: Kreatin im Gym festhalten, Wochenziel, Was dir guttut, kurze Morgenfrage, Jahr als Striche, Kalenderpunkte blau, Alterungsrate im ersten Jahr nach seiner Wahl C; Pulserholung erst nach dem Bau am Mac.
 - **v358 (30.12., veröffentlicht):** Funde des System-Audits (`AUDIT-V357.md`; Regeln `PLAN-BELASTUNG.md`, „Stand v358“): Belastung ohne Kante, Ziel „so viel wie sonst, nie mehr“, keins an Ruhetagen, ein Rat überall, Schlafbedarf gleitend.
 - **v357 (29.12.):** eigenes Aussehen: Kappen statt Bögen, Stress als Zahl mit Kurve, Schlafphasen in den Farben von Apple Health, „StrideAge“ mit Verlauf, neu jeden Sonntag 12 Uhr. Regeln: `DESIGN.md`.
@@ -12,6 +12,7 @@ Nur Stand und Offenes, unter 15 KB. Wünsche und Vorschläge: `WUENSCHE.md` (nur
 - Umgebung in der Cloud: `node tests/live.js` geht nicht (Pages-Adresse gesperrt); Ersatz: der Lauf „pages build and deployment“ bei GitHub.
 
 ## Offen: seine Entscheidung oder Antwort
+- **Glas wieder weg?** (1.1.) Seine zwei Sätze sind nicht eindeutig, Rückfrage läuft; Entwürfe A bis D ohne Glas liegen ihm vor (`WUENSCHE.md`, „Sammelliste“).
 - **Fragen am Morgen und Abend:** Stand 30.12. sind 3 von 30 beantwortet. Erst mit 30 lassen sich Schlafscore, Erholung, Grenzen des Rats und Gewicht der HRV im Stress prüfen (`PLAN-BELASTUNG.md`). Bis dahin bleibt der Schlafscore wie in v352 (sein Wort 26.12.).
 - **Installation:** Mit kostenloser Apple-ID läuft die App 7 Tage, also wohl bis etwa 5.1. Danach erneut am Mac `bash ~/Claude/GitHub/Track./ios/mac.sh`, weil SideStore seit 21.12. nicht installiert. Empfehlung: Apple-Entwicklerkonto (99 € im Jahr). Seine Antwort steht aus.
 - **Brust** im Generator immer mindestens 6 Sätze? Empfehlung ja (`PLAN-TRAINING.md`, „Aufteilung selbst wählen“).

@@ -1,0 +1,2 @@
+:root{--licht:linear-gradient(transparent,transparent)!important;--ebene-1:#0A0A0B!important;--bg:#0A0A0B!important;--surface:#17171A!important;--fill:#17171A!important;--cut:#17171A!important;--muted:#A1A1A6!important;--mid:#8A8A90!important;--rand-k:0 0 0 0 transparent!important;--rand-a:0 0 0 0 transparent!important}
+:is(.card,.row,.entries,.fig,.kx,.prow,.remind,.reminds,.hk,.gwk,.rt,.tr-h,.tr-k,.er,.pf,.folds,.ov,.nws,.k-flaeche,.w-graph,.c-wo,.c-lk,.rows.one){--fill:#212124!important}
